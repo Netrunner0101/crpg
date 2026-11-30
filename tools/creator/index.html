@@ -96,6 +96,20 @@
     .sizebox .row { margin: 4px 0; }
     details summary { cursor: pointer; color: var(--dim); margin: 10px 0 6px; }
     .empty { color: var(--dim); padding: 30px 0; }
+    .rulesec { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 4px; max-width: 1100px; }
+    .rulesec h3 { margin: 8px 0 2px; font-size: 15px; }
+    .rulesec .grid { margin: 8px 0; }
+    .dim { color: var(--dim); font-size: 12px; }
+    .hints .ok { color: var(--good); }
+    .err { color: #f0b0a8; }
+    table.stats { border-collapse: collapse; margin: 6px 0; font-size: 13px; }
+    table.stats th, table.stats td { border: 1px solid var(--line); padding: 3px 8px; text-align: right; }
+    table.stats th:first-child, table.stats td:first-child { text-align: left; }
+    table.stats .cur { background: #3a2f22; color: var(--accent); }
+    .barrow { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 13px; }
+    .barrow .barlabel { width: 70px; color: var(--dim); }
+    .barrow .bar { display: inline-block; height: 12px; border-radius: 3px; }
+    @media (max-width: 760px) { .barrow .bar { max-width: 50vw; } }
   </style>
 </head>
 <body>
@@ -105,6 +119,7 @@
   <select id="ruleset" aria-label="Game system">
     <option value="heroic">Heroic d20 rules</option>
     <option value="pool">Dice Pool d6 rules</option>
+    <option value="custom">My own rules (Rules Studio)</option>
   </select>
   <span class="spacer"></span>
   <button id="btnNew">New…</button>

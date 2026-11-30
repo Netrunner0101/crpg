@@ -17,6 +17,13 @@ const engine = new Engine({ ruleset: rulesets.heroic, difficulty: 'normal' }); /
 
 Both big systems are ordinary data objects plus an `install(engine)` hook for the parts that are easier in JavaScript (bleeding out, sustained powers, wounds). Copy either file to start your own.
 
+**Without code:** the Creator's **Rules Studio** builds a system from a JSON description: any die from d4 to d100, roll-over, roll-under, hit-counting pools, keep-highest pools or strong/partial/miss bands, your own attributes, formulas, classes and resources. See [CREATOR.md](CREATOR.md#the-rules-studio) and [`rulesets/custom.js`](../rulesets/custom.js):
+
+```js
+import { buildRuleset, RULE_PRESETS } from './rulesets/index.js';
+const ruleset = buildRuleset({ ...RULE_PRESETS.d10_pool.rules, name: 'Neon Pool', hitOn: 8 });
+```
+
 Projects made with the two earlier bundled systems open automatically with these ones (`srd5e` → `heroic`, `fitd` → `pool`; classes, weapons and damage types are renamed; see `src/create/migrate.js`).
 
 ---

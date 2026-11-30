@@ -4,7 +4,8 @@
 import { Creator, migrateProject, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, OBJECTIVE_TYPES, MAP_SIZES, MAP_LIMITS, MAP_FILLS, PROP_PRESETS, exampleProject, emptyProject, createStore, newId, slug } from '../../src/index.js';
 import { AsciiRenderer, IsoRenderer, sceneFromMapSpec } from '../../src/render/index.js';
 import { storyUI } from './story.js';
-import { rulesets } from '../../rulesets/index.js';
+import { rulesUI } from './rules.js';
+import { rulesets, rulesetFor, normalizeRules, RULE_PRESETS } from '../../rulesets/index.js';
 
 const RULESETS = { heroic: rulesets.heroic, pool: rulesets.pool };
 const STORE = 'crpg-creator-project';      // offline copy of the open project
@@ -69,7 +70,7 @@ function download(name, data) {
 
 function load(project) {
   project = migrateProject(project);
-  const rs = RULESETS[project.ruleset] ?? RULESETS.heroic;
+  const rs = rulesetFor(project);
   project.uid ??= newId();
   creator = new Creator(rs, project);
   $('projectName').value = P().name;
@@ -96,6 +97,45 @@ const questOptions = () => [['', '(choose a quest)'], ...P().quests.map((q) => [
 const mapOptions = () => P().maps.map((m) => [m.id, m.name]);
 
 const go = (list, id) => { sel = { list, id }; render(); };
+
+/** Rebuild the ruleset after the Rules Studio changed project.rules. */
+function rulesChanged(rerender) {
+  const p = P();
+  creator = new Creator(rulesetFor(p), p);
+  save();
+  if (rerender) render();
+}
+
+/** Switch the project to home-made rules (`spec`), keeping its content. */
+function switchRules(next) {
+  const p = structuredClone(P());
+  if (next === 'custom' || typeof next === 'object') {
+    p.ruleset = 'custom';
+    p.rules = typeof next === 'object' ? next : (p.rules ?? normalizeRules(RULE_PRESETS.d20_over.rules));
+  } else {
+    p.ruleset = next;
+    delete p.rules;
+  }
+  const kitNext = rulesetFor(p).create;
+  const classes = Object.keys(kitNext.classes);
+  const armory = kitNext.armory();
+  const custom = new Set([...p.weapons, ...p.armor].map((x) => x.id));
+  const keep = (id) => (!id || custom.has(id) || armory[id] ? id : '');
+  for (const c of [...p.characters, ...p.enemies]) { c.weapon = keep(c.weapon); c.armor = keep(c.armor); }
+  for (const c of p.characters) if (!classes.includes(c.class)) c.class = classes[0];
+  const keepSel = sel;
+  load(p);
+  sel = keepSel;
+  rulesPage.reset();
+  render();
+}
+
+const rulesPage = rulesUI({
+  h, options, P,
+  creator: () => creator,
+  changed: rulesChanged,
+  useRules: (spec) => switchRules(spec),
+});
 const story = storyUI({
   h, options, P, kit, save, itemOptions, go,
   creator: () => creator,
@@ -309,8 +349,11 @@ function topicsEditor(spec, onChange) {
 // ======================================================================= sidebar
 function renderNav() {
   const nav = $('nav');
-  nav.replaceChildren(h('button', { class: `entry storyentry${sel.list === 'story' ? ' sel' : ''}`, onclick: () => go('story', null) },
-    h('span', { class: 'g' }, '📖'), ' Story ', h('small', {}, 'opening, chapters, endings, flags')));
+  nav.replaceChildren(
+    h('button', { class: `entry storyentry${sel.list === 'rules' ? ' sel' : ''}`, onclick: () => go('rules', null) },
+      h('span', { class: 'g' }, '⚙'), ' Rules ', h('small', {}, `${creator.ruleset.name}: dice, attributes, classes`)),
+    h('button', { class: `entry storyentry${sel.list === 'story' ? ' sel' : ''}`, onclick: () => go('story', null) },
+      h('span', { class: 'g' }, '📖'), ' Story ', h('small', {}, 'opening, chapters, endings, flags')));
   for (const [list, def] of Object.entries(LISTS)) {
     nav.append(h('h3', {}, `${def.title} (${P()[list].length})`,
       h('button', { title: `Add ${def.one}`, onclick: () => {
@@ -336,6 +379,7 @@ function render() {
   const key = `${sel.list}:${sel.id}:${!!sel.creating}`;
   if (key !== lastSel) { lastSel = key; if (ed.getBoundingClientRect().top < 0) scrollTo({ top: 0 }); }
   if (sel.list === 'story') { mapUI.m = null; ed.append(story.storyEditor()); return; }
+  if (sel.list === 'rules') { mapUI.m = null; ed.append(rulesPage.rulesEditor()); return; }
   const def = LISTS[sel.list];
   const spec = P()[sel.list].find((s) => s.id === sel.id);
   if (sel.list !== 'maps' || !spec) { mapUI.m = null; }
@@ -785,22 +829,16 @@ $('ruleset').addEventListener('change', (e) => {
   if (!confirm('Switch the rules system? Classes, tiers and weapons are re-interpreted by the new rules; your story, maps and characters are kept.')) {
     e.target.value = creator.ruleset.id; return;
   }
-  const p = structuredClone(P());
-  p.ruleset = e.target.value;
-  const next = RULESETS[p.ruleset].create;
-  const classes = Object.keys(next.classes);
-  const armory = next.armory();
-  const custom = new Set([...p.weapons, ...p.armor].map((x) => x.id));
-  const keep = (id) => (!id || custom.has(id) || armory[id] ? id : '');
-  for (const c of [...p.characters, ...p.enemies]) { c.weapon = keep(c.weapon); c.armor = keep(c.armor); }
-  for (const c of p.characters) if (!classes.includes(c.class)) c.class = classes[0];
-  load(p);
+  switchRules(e.target.value);
+  if (e.target.value === 'custom') go('rules', null);
 });
 $('btnNew').addEventListener('click', () => {
   const choice = prompt('Start a new project:\n  1 = the example "The Bandit Camp"\n  2 = empty project\n(your current project will be replaced; save it first if you want to keep it)', '1');
   if (choice === null) return;
-  const rs = RULESETS[$('ruleset').value];
-  load(choice.trim() === '2' ? { ...emptyProject(rs.id), maps: [] } : exampleProject(rs));
+  const rs = rulesetFor(P());
+  const fresh = choice.trim() === '2' ? { ...emptyProject(rs.id), maps: [] } : exampleProject(rs);
+  if (rs.rules) { fresh.ruleset = 'custom'; fresh.rules = structuredClone(rs.rules); }
+  load(fresh);
 });
 $('btnSave').addEventListener('click', () => download(`${creator.build().id}.project.json`, P()));
 $('btnExport').addEventListener('click', () => {

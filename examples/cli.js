@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout, argv } from 'node:process';
 import { Engine, validateModule, sheet } from '../src/index.js';
-import { rulesets } from '../rulesets/index.js';
+import { rulesets, rulesetFor } from '../rulesets/index.js';
 import { rulesetId as rulesetAlias } from '../src/create/migrate.js';
 import { loadAdventure, SUPPORTED } from './adventure/index.js';
 
@@ -33,7 +33,7 @@ if (!customModule && !SUPPORTED.includes(rulesetId)) {
 }
 const SAVE_FILE = `crpg-save-${customModule ? customModule.id : rulesetId}.json`;
 
-const engine = new Engine({ ruleset: rulesets[rulesetId], seed, difficulty });
+const engine = new Engine({ ruleset: customModule ? rulesetFor(customModule) : rulesets[rulesetId], seed, difficulty });
 if (customModule) engine.loadModule(customModule);
 else await loadAdventure(engine, (f) => JSON.parse(readFileSync(new URL(`./adventure/${f}`, import.meta.url), 'utf8')));
 const problems = validateModule(engine);

@@ -17,7 +17,8 @@ npm start
 
 Open <http://localhost:8080/tools/creator/> (or your Railway domain + `/tools/creator/`). It starts with an example game, *The Bandit Camp*, to explore and change.
 
-1. **Choose the rules system** (top bar): Heroic d20 or Dice Pool d6. You can switch later; classes, tiers and gear are re-interpreted by the new rules.
+1. **Choose the rules system** (top bar): Heroic d20, Dice Pool d6, or **My own rules**. You can switch later; classes, tiers and gear are re-interpreted by the new rules.
+   - **⚙ Rules** (top of the sidebar) is the **Rules Studio**: make your own system without code (see [below](#the-rules-studio)).
 2. **Characters**: set the *role*:
    - **Player character**: starts in your party (the game starts where you place them).
    - **Companion**: can be recruited (free, or for a price; a Persuade option is added automatically).
@@ -37,6 +38,39 @@ The status bar always says what is still missing ("Place your player character o
 - **▶ Play** publishes the game and opens it. With Supabase, the status bar shows a **share link** anyone can open.
 - **Export game** downloads the playable module (`*.json`). Play it with `node examples/cli.js --module my-game.json`, or load it in your own front-end with `engine.loadModule(module); engine.newGame()`.
 - Each form has a **Preview** showing exactly what the engine receives.
+
+## The Rules Studio
+
+![The Rules Studio: dice, attributes and formulas](rules-studio.png)
+
+Open **⚙ Rules** in the sidebar and press **Create my rules** (or pick *My own rules* in the top bar). Start from a preset and change anything:
+
+| Preset | The roll |
+|---|---|
+| d20 + bonus vs target | `1d20 + bonus ≥ target`, natural 20 critical, natural 1 fumble |
+| d100 roll-under | `1d100 ≤ skill − difficulty`, 5 or less critical, 96+ fumble |
+| 3d6 roll-under | `3d6 ≤ skill` |
+| d6 pool, count 5s and 6s | skill × d6, every 5+ is a hit |
+| d10 pool, count 7+ | skill × d10, every 7+ is a hit |
+| d6 pool, keep the highest | 6 strong, 4–5 partial (half damage), else a miss |
+| 2d6 + bonus | 10+ strong, 7–9 partial, 6− miss |
+| d12 / d8 + bonus | smaller dice, smaller numbers |
+
+What you can change:
+
+- **Dice**: how a roll works (roll-over, roll-under, count hits, keep highest, strong/partial/miss), the die (**d4, d6, d8, d10, d12, d20, d100**), how many dice and whether to add them or keep the highest/lowest, criticals, fumbles, the usual difficulty.
+- **Attributes**: add, rename or remove them and set their starting values. Choose which attribute melee, ranged, talking and dodging use. Renaming updates formulas and classes.
+- **Formulas**: hit points, defense, damage bonus, speed and initiative, written with your attribute ids (`8 + vigor * 2 + (level - 1) * 4`). A table shows what each class and a sample boss get, live.
+- **Turns, weapons and armor**: actions and quick actions per turn, weapon damage dice per kind, whether armor makes you harder to hit or **soaks** damage, XP per level, the name of your money, and how much enemy tiers add.
+- **Extra resources**: mana, stamina, sanity, ammo… with a maximum formula.
+- **Classes**: starting attributes, weapon and armor.
+- **Dice tester**: rolls the attack 2,000 times and shows the chance of each outcome, plus a success table for nearby difficulties. *Roll once* shows the dice.
+
+![The dice tester](rules-tester.png)
+
+The rules are saved in the project (`project.rules`) and in the exported game (`module.rules`), so the web player and `node examples/cli.js --module my-game.json` play them as they are. The status bar reports broken formulas ("Hit points formula: Unknown variable…") before you play.
+
+From code: `buildRuleset(rules)` in [`rulesets/custom.js`](../rulesets/custom.js) turns the same JSON into a ruleset; `RULE_PRESETS` holds the presets.
 
 ## The Creator API
 

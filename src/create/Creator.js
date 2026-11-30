@@ -22,6 +22,7 @@
 import { Engine } from '../core/Engine.js';
 import { validateModule } from '../core/Validate.js';
 import { migrateProject } from './migrate.js';
+import { rulesProblems } from '../../rulesets/custom.js';
 
 /** Map paint palette: character → tile. Ruleset-neutral. */
 export const TILE_PALETTE = {
@@ -180,6 +181,9 @@ export class Creator {
     this.ruleset = ruleset;
     this.kit = ruleset.create ?? {};
     this.project = { ...emptyProject(ruleset.id), ...migrateProject(structuredClone(project)), ruleset: ruleset.id };
+    // a home-made rules system travels inside the project (and the exported game)
+    if (ruleset.rules) this.project.rules = structuredClone(ruleset.rules);
+    else delete this.project.rules;
     for (const k of LISTS) this.project[k] ??= [];
     this.project.story = { ...emptyStory(), ...(this.project.story ?? {}) };
   }
@@ -389,6 +393,7 @@ export class Creator {
       description: p.description ?? `Made with the Creator for ${this.ruleset.name ?? this.ruleset.id}.`,
       tiles: {}, items: {}, templates: {}, dialogues: {}, quests: {}, maps: {}, checks: {},
     };
+    if (this.ruleset.rules) mod.rules = structuredClone(this.ruleset.rules);
 
     // tiles
     for (const t of [...Object.values(TILE_PALETTE), EXIT_TILE]) {
@@ -830,6 +835,7 @@ export class Creator {
       }
     }
     problems.push(...this.storyProblems());
+    if (this.ruleset.rules) problems.push(...rulesProblems(this.ruleset.rules, Engine).map((x) => `Rules: ${x}`));
     let mod;
     try {
       mod = this.build();

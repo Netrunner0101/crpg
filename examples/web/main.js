@@ -1,6 +1,6 @@
 // Browser front-end. Like the CLI, this is only a view over the engine.
 import { Engine, validateModule, sheet, vitality, createStore } from '../../src/index.js';
-import { rulesets } from '../../rulesets/index.js';
+import { rulesets, rulesetFor } from '../../rulesets/index.js';
 import { rulesetId as rulesetAlias } from '../../src/create/migrate.js';
 import { loadAdventure } from '../adventure/index.js';
 import { AsciiRenderer, IsoRenderer, sceneFromEngine, isoDirection } from '../../src/render/index.js';
@@ -20,7 +20,7 @@ if (params.get('game')) {
   try { custom = JSON.parse(localStorage.getItem('crpg-custom-module') ?? 'null'); } catch { custom = null; }
 }
 const wanted = rulesetAlias(custom?.ruleset ?? params.get('ruleset') ?? 'heroic');
-const rulesetId = rulesets[wanted] ? wanted : 'heroic';
+const rulesetId = rulesets[wanted] || (custom && wanted === 'custom') ? wanted : 'heroic';
 const saveKey = `${custom ? `game-${params.get('game') ?? custom.id}` : `sample-${rulesetId}`}-slot1`;
 const difficulty = params.get('difficulty') ?? 'normal';
 const files = {};
@@ -29,7 +29,7 @@ let engine;
 let selectedAction = null;
 
 async function newGame(save) {
-  engine = new Engine({ ruleset: rulesets[rulesetId], difficulty });
+  engine = new Engine({ ruleset: custom ? rulesetFor(custom) : rulesets[rulesetId], difficulty });
   if (custom) engine.loadModule(custom);
   else await loadAdventure(engine, read);
   const problems = validateModule(engine);

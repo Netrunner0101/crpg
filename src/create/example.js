@@ -1,4 +1,7 @@
 import { Creator } from './Creator.js';
+import { MODEL_PRESETS } from '../render/model.js';
+
+const M = (id) => structuredClone(MODEL_PRESETS[id].model);
 
 /**
  * A small but complete example project, "The Bandit Camp", built with the
@@ -82,11 +85,11 @@ export function exampleProject(ruleset) {
   c.enemy({ name: 'Wolf', tier: 'minion', level: 1, weapon: armory.bite ? 'bite' : undefined, glyph: 'w', color: '#aab7b8', aggro: 0 });
 
   // ---- objects
-  c.object({ name: 'Bed', kind: 'shrine', glyph: '&', text: 'You sleep in the mayor\'s spare bed.' });
-  c.object({ name: 'Warning Sign', kind: 'sign', text: 'KEEP OUT. Bandit territory.' });
-  c.object({ name: 'Campfire', kind: 'shrine', rest: 'short', glyph: '*', color: '#f39c12', text: 'You catch your breath by the dying campfire. (short rest)' });
-  c.object({ name: 'Strongbox Door', kind: 'door', key: 'iron_key' });
-  c.object({ name: 'Bandit Strongbox', kind: 'chest', gold: 25, loot: [{ item: 'healing_potion', qty: 2 }] });
+  c.object({ name: 'Bed', kind: 'shrine', glyph: '&', text: 'You sleep in the mayor\'s spare bed.', model: M('bed') });
+  c.object({ name: 'Warning Sign', kind: 'sign', text: 'KEEP OUT. Bandit territory.', model: M('sign') });
+  c.object({ name: 'Campfire', kind: 'shrine', rest: 'short', glyph: '*', color: '#f39c12', text: 'You catch your breath by the dying campfire. (short rest)', model: M('campfire') });
+  c.object({ name: 'Strongbox Door', kind: 'door', key: 'iron_key', model: M('iron_door') });
+  c.object({ name: 'Bandit Strongbox', kind: 'chest', gold: 25, loot: [{ item: 'healing_potion', qty: 2 }], model: M('chest') });
   c.object({ name: 'Tripwire', kind: 'trap', damage: small ? 1 : '1d6', text: 'You stumble over a tripwire!' });
 
   // ---- world

@@ -177,3 +177,40 @@ test('every preset draws from every side, in every animation', async () => {
     }
   }
 });
+
+test('Object Studio: shapes are cleaned up and every preset model draws from every angle', async () => {
+  const { drawModel, MODEL_PRESETS, normalizeShape, defaultModel, SHAPES } = await import('../src/render/model.js');
+  assert.deepEqual(normalizeShape({ type: 'nonsense', w: -4, color: 'red', pattern: 'x' }),
+    { type: 'box', x: 0, y: 0, z: 0, w: 1, d: 12, h: 12, turn: 0, color: '#9a8a7a', pattern: 'plain' });
+  const calls = { fill: 0 };
+  const ctx = new Proxy({}, {
+    get: (t, k) => (k in t ? t[k] : k === 'fill' ? () => { calls.fill++; } : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}),
+    set: (t, k, v) => { t[k] = v; return true; },
+  });
+  for (const [id, p] of Object.entries(MODEL_PRESETS)) {
+    for (const rot of [0, 45, 90, 200, 315]) {
+      const before = calls.fill;
+      const top = drawModel(ctx, p.model, 100, 100, { rot, time: 0.5, selected: 0 });
+      assert.ok(top < 100, `${id}: has height`);
+      assert.ok(calls.fill > before, `${id}: draws faces at ${rot}°`);
+    }
+  }
+  for (const type of Object.keys(SHAPES)) drawModel(ctx, [{ type }], 0, 0);
+  assert.ok(defaultModel('door').length >= 1);
+});
+
+test('object models travel from the Creator to the game and survive a save', async () => {
+  const { Creator, Engine, exampleProject } = await import('../src/index.js');
+  const { sceneFromEngine } = await import('../src/render/scene.js');
+  const c = new Creator(rulesets.heroic, exampleProject(rulesets.heroic));
+  const mod = c.build();
+  assert.ok(mod.templates.bandit_strongbox.model.length >= 3);
+  const e = new Engine({ ruleset: rulesets.heroic, seed: 1 });
+  e.loadModule(mod);
+  e.newGame();
+  const bed = [...e.entities.values()].find((x) => x.template === 'bed');
+  assert.ok(bed.model.length >= 3);
+  assert.ok(JSON.parse(JSON.stringify(bed.toJSON())).model.length >= 3);
+  const scene = sceneFromEngine(e, { fog: false });
+  assert.ok(scene.entities.find((x) => x.key === bed.id).model);
+});

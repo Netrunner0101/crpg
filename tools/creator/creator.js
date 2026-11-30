@@ -6,6 +6,8 @@ import { AsciiRenderer, IsoRenderer, sceneFromMapSpec } from '../../src/render/i
 import { storyUI } from './story.js';
 import { rulesUI } from './rules.js';
 import { lookStudio } from './looks.js';
+import { modelStudio } from './objects.js';
+import { defaultModel } from '../../src/render/model.js';
 import { weaponShape } from '../../src/render/look.js';
 import { rulesets, rulesetFor, normalizeRules, RULE_PRESETS } from '../../rulesets/index.js';
 
@@ -169,7 +171,7 @@ const LISTS = {
   items: { title: 'Items', one: 'item', help: 'Potions heal; keys open doors; treasure is just valuable.',
     add: () => creator.item({ name: 'New Item', kind: 'potion' }), sub: (s) => s.kind, glyph: () => '!' },
   objects: { title: 'Objects', one: 'object', help: 'Chests, doors, signs, rest spots, levers and traps. Place them on a map in World.',
-    add: () => creator.object({ name: 'New Chest', kind: 'chest' }), sub: (s) => OBJECT_KINDS[s.kind]?.label ?? s.kind,
+    add: () => creator.object({ name: 'New Chest', kind: 'chest', model: defaultModel('chest') }), sub: (s) => OBJECT_KINDS[s.kind]?.label ?? s.kind,
     glyph: (s) => s.glyph || OBJECT_KINDS[s.kind]?.glyph || 'o' },
   quests: { title: 'Quests', one: 'quest', help: 'Stages with objectives (talk, defeat, collect, use, reach a place), branches on the player\'s choices, and endings with rewards.',
     add: () => creator.quest({ name: 'New Quest', start: { how: 'topic' }, stages: [{ id: 's1', text: 'Do the thing.', objectives: [] }, { id: 's2', text: 'Done!', end: 'complete' }] }),
@@ -413,6 +415,10 @@ function render() {
   if (sel.list === 'characters' || sel.list === 'enemies') {
     ed.append(h('h3', {}, '🎨 Look'), h('p', { class: 'help' }, 'Build how it looks: pick a preset, then change the body, sizes, colors, clothes and extras. Highlighted choices without a mark are automatic (guessed from the name).'),
       lookStudio({ h, options, spec, kind: sel.list === 'enemies' ? 'enemy' : 'npc', onChange: () => save(), gear: () => gearOf(spec) }));
+  }
+  if (sel.list === 'objects' && spec.kind !== 'trap') {
+    ed.append(h('h3', {}, '🧱 Model'), h('p', { class: 'help' }, 'Build how it looks from 3D shapes: start from the library, add boxes, cylinders, balls, cones, ramps and flames, then size, color and place them. What it does (chest, door, sign…) is set above.'),
+      modelStudio({ h, options, spec, onChange: () => { save(); if (mapUI.renderer) redrawMap?.(); } }));
   }
   const uses = creator.usages(spec.id);
   if (uses.length) {

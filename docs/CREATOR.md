@@ -27,6 +27,7 @@ Open <http://localhost:8080/tools/creator/> (or your Railway domain + `/tools/cr
 3. **Enemies**: pick a **tier** (minion / normal / elite / boss) and **level**. The rules system works out HP, defense, attack bonus and XP (Heroic d20), or wound threshold, threat and clocks (Dice Pool d6). Set *notices you within N tiles* to make them attack on sight.
 4. **Weapons / Armor / Items**: describe them simply (light/medium/heavy/ranged, magic bonus). Each rules system also has a standard armory of weapons and armor.
 5. **Objects**: chests (loot), doors (optionally locked by a key item), signs, rest spots (bed, campfire, shrine), levers (open a wall), traps (hidden), decorations.
+   - **🧱 Model** (on every object except traps): the **Object Studio**. See [below](#the-object-studio).
 6. **Quests**: stages with **objectives** linked to things in your game (talk to *Mayor Edda*, defeat ×3 *Bandit*, carry the *Iron Key*, use the *Strongbox*, reach the *Old Well* area, a story flag). When the objectives are done the quest moves on by itself. **Branches** send it different ways ("if the flag *spared the chief* is set, go to *Mercy*"), and a quest can have several endings that complete or fail it, each with its own reward. Choose **how it starts**: a quest giver (the conversation topic is made for you), at the start of the game, on entering a map, after another quest, or when a flag is set. The **Quest flow** graph shows the whole quest; click a box to jump to that stage.
 7. **Story** (top of the sidebar): the opening text, chapters and endings (each happens when a quest starts / is completed / fails, a map is entered or a flag is set), and the story flags. Conversation topics can **set a flag** and can be shown only when a flag is (or isn't) set, which is how the player's choices steer the story.
 8. **World**: a new map asks for a **size** (tiny 12×10 up to huge 64×48, or custom up to 128×96) and a starting ground (room, outdoors, cave, open, empty); maps can be resized later from a corner or the center. Paint terrain with the brush, rectangle, **room** (floor with walls around) or fill tools (Ctrl+Z undoes). The **Place** palette lists your characters, enemies and objects; quick buttons create a new NPC, companion, minion, boss, chest, door, campfire, trap, barrel… and put it in your hand. Add **exits** to other maps, drag **encounter zones** for random fights and **story areas** for quests. Switch between the **top-down** and the **isometric** view; both can be painted (in isometric, right-drag pans and the wheel zooms). The *Inspect* tool shows what stands on a tile and which quests use it.
@@ -56,6 +57,22 @@ Every character and enemy has a **🎨 Look** panel. It is a small 2.5D model bu
 Choices with a dashed border are automatic; click one to make it yours. The look is saved as `look` on the character or enemy and drawn the same way in the game. In the game, a figure walking up the screen shows its back.
 
 ![All the presets, from the front and the back, with attack and hit frames](looks.png)
+
+## The Object Studio
+
+![The Object Studio: a well built from cylinders, boxes and a pyramid roof](object-studio.png)
+
+Every object (except hidden traps) has a **🧱 Model** panel: build how it looks from simple 3D shapes. What it *does* (chest, door, sign, rest spot, lever…) is still chosen in the form above, so the look and the behavior are separate.
+
+- **Start from** a library of 25 props: chest, barrel, crate, door, iron gate, campfire, bed, lever, signpost, statue, pillar, tree, pine, rock, table, altar, well, lamp post, cauldron, throne, terminal, car wreck, fence, bone pile.
+- **Add a shape**: box, cylinder, ball, cone, pyramid, ramp or flame (animated, it glows).
+- **Each shape** has a color, a surface pattern (plain, wood, metal, stone, rust, cloth, leaves, glow), a position on the tile (X, Y and Lift), a size (width, depth, height) and a turn in degrees. **⧉** duplicates it, **🗑** deletes it.
+- **Preview**: the tile and its neighbours in the isometric view. Turn the view with the slider or **⟲ ⟳** to check every side; the mouse wheel zooms. Click a shape to select it (it is outlined), **drag to move it**, hold **Shift** while dragging to lift it.
+- **↺ Simple look** removes the model; the object is then drawn as before from its kind and color.
+
+One tile spans X and Y from −16 to 16; a wall is 40 high. The model is saved as `model` on the object (a list of shapes, see [`src/render/model.js`](../src/render/model.js)) and drawn the same way in the Creator's map view and in the game.
+
+![The model library](models.png)
 
 ## The Rules Studio
 
@@ -144,7 +161,7 @@ Ids are made from names (`'Father Aldo'` → `father_aldo`). `c.rename(id, newNa
 | `weapon` | `name, kind: light \| medium \| heavy \| ranged, damage, damageType, range, bonus, value` |
 | `armor` | `name, weight: light \| medium \| heavy \| shield, bonus, value` |
 | `potion / item` | `name, heal` (potion), `kind: key \| treasure \| misc`, `value` |
-| `object` | `name, kind: chest \| door \| sign \| shrine \| lever \| trap \| decoration, text, gold, loot, key, rest, opensX, opensY, damage` |
+| `object` | `model: [{type, x, y, z, w, d, h, turn, color, pattern}], name, kind: chest \| door \| sign \| shrine \| lever \| trap \| decoration, text, gold, loot, key, rest, opensX, opensY, damage` |
 | `quest` | `name, description, start: {how: topic \| gameStart \| enterMap \| afterQuest \| flag, npc, ask, answer, map, quest, flag}, stages: [text \| {id, text, objectives, branches: [{cond: {kind, value}, to}], next, end: complete \| fail, reward}], reward: {xp, gold, item}` |
 | `map` | `name, rows: [...]` or `size: 'medium' \| {w,h}, ground: 'room' \| 'outdoors' \| 'cave' \| 'open' \| 'empty'`; `placements:[{ref,x,y}], exits:[{x,y,to,tx,ty}], encounters:[{x,y,w,h,chance,enemies,text}], areas:[{id,name,x,y,w,h}], intro` |
 | `prop` | `c.prop('chest' \| 'door' \| 'campfire' \| 'bed' \| 'lever' \| 'trap' \| 'barrel' \| 'statue' …, extra)` |

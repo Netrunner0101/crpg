@@ -711,6 +711,7 @@ export class Creator {
       name: o.name, glyph: o.glyph || look.glyph, color: o.color || look.color,
       faction: 'neutral', ai: 'passive', tags: ['object', ...list(o.tags)],
     };
+    if (Array.isArray(o.model) && o.model.length) t.model = structuredClone(o.model);
     const flag = `opened_${o.id}`;
     switch (o.kind) {
       case 'chest': {

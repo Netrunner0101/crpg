@@ -14,6 +14,7 @@
  */
 import { resolveLook } from './look.js';
 import { drawFigure, shadowSize } from './figure.js';
+import { drawModel } from './model.js';
 import { TILE_W, TILE_H, WALL_H, toScreen, pickTile, mapBounds, tileStyle, shade, noise, depthKey, occludes, visibleTiles } from './iso.js';
 
 const RING = { party: '#5cc46a', start: '#e0a040', ally: '#5ca0e0', enemy: '#e05a4a', npc: '#e0c040' };
@@ -206,7 +207,7 @@ export class IsoRenderer {
       }
     }
     // gentle animation (water, the active fighter's ring) at a low frame rate
-    const animated = s.entities.some((e) => e.active) || (s.overlays ?? []).some((o) => o.kind === 'exit') || this.hasWater;
+    const animated = s.entities.some((e) => e.active || e.model?.some((sh) => sh.type === 'flame')) || (s.overlays ?? []).some((o) => o.kind === 'exit') || this.hasWater;
     if (animated && this.time - (this.lastAnim ?? 0) > 0.08) { this.lastAnim = this.time; moving = true; }
     return moving;
   }
@@ -499,7 +500,11 @@ export class IsoRenderer {
       ctx.beginPath(); ctx.ellipse(c.x, c.y, 17, 8.5, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]); ctx.lineWidth = 1; ctx.globalAlpha = 1;
     }
-    if (e.kind === 'object') { this.prop(e, c, color); return; }
+    if (e.kind === 'object') {
+      if (e.model?.length) drawModel(ctx, e.model, c.x, c.y, { time: this.time });
+      else this.prop(e, c, color);
+      return;
+    }
 
     // a little figure drawn from its look (skin, hair, outfit, weapon...)
     const look = this.lookOf(e);

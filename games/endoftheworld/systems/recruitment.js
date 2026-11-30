@@ -6,6 +6,10 @@
  * party is full the effect is refused (event party:full). Newcomers go to the
  * reserve when 4 are already active. The hero is always active.
  *
+ * Experience: party XP is split among the active members; reserves train on
+ * the side and get half a share. A newcomer starts with at least 80% of the
+ * hero's XP, so late recruits are not left behind.
+ *
  *   formulas: partySize(), activeCount()
  *   JS:       engine.eotw.party.active(), .reserve(), .activate(id), .bench(id), .swap(a, b)
  */
@@ -79,6 +83,33 @@ export function plugin() {
           if (spot) engine.world.place(m, spot.x, spot.y);
         }
       }
+
+      // only the active members walk into a fight (the order log stays honest too)
+      const startCombat = engine.startCombat.bind(engine);
+      engine.startCombat = (opts) => {
+        const all = engine.state.party;
+        if (all.length <= MAX_ACTIVE) return startCombat(opts);
+        engine.state.party = all.slice(0, MAX_ACTIVE);
+        try { return startCombat(opts); } finally { engine.state.party = all; }
+      };
+
+      // XP: split among the active members, half a share for each reserve
+      const alive = (m) => !m.hasTag('dead');
+      engine.events.on('effect:giveXP', (p) => {
+        if ((p.effect.on ?? 'party') !== 'party' || ids().length <= MAX_ACTIVE) return;
+        p.cancel = true;
+        const amount = Number(engine.eval(p.effect.amount, p.ctx));
+        const active = party.active().filter(alive);
+        const share = Math.floor(amount / Math.max(1, active.length));
+        for (const m of active) engine.grantXP(m, share);
+        for (const m of party.reserve().filter(alive)) engine.grantXP(m, Math.floor(share / 2));
+      });
+      // late recruits catch up
+      engine.events.on('party:join', ({ entity }) => {
+        const hero = engine.party[0];
+        const floor = Math.floor((hero?.xp ?? 0) * 0.8);
+        if (hero && entity !== hero && entity.xp < floor) engine.grantXP(entity, floor - entity.xp);
+      }, { priority: 5 });
 
       // full party: refuse joinParty
       engine.events.on('effect:joinParty', (p) => {

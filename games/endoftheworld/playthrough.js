@@ -67,3 +67,44 @@ export function playPodium(engine) {
   chat(engine, 'vancey', ['Expose Vancey on live TV', 'Justice.']);
   return engine;
 }
+
+/** Reelsville: Candy, Rex and Background Guy #4, the film, the reel, the extras, Dusty. */
+export function playReelsville(engine) {
+  if (engine.world.map.id !== 'reelsville') engine.world.enter('reelsville', 3, 12);
+  chat(engine, 'max_cutt', ["What's the movie about?", "I'm in. Roll camera.", 'Bye.']);
+  chat(engine, 'candy', YES);
+  chat(engine, 'rex', YES);
+  chat(engine, 'bg_guy', ["You're hired.", "Let's go."]);
+  const { party } = engine.eotw;
+  party.activate('rex');
+  party.activate('candy');
+  chat(engine, 'craft_services', ['Snack and nap', 'Bye.']);
+  chat(engine, 'head_writer', [PASS('[Comedian]', '[Persuasion] "They died'), 'Bye.']);
+  use(engine, 'writers_trash');
+  // scene two, and the stolen reel in the backlot shed
+  chat(engine, 'projectionist_pete', ["I'll get your reel back.", 'Bye.']);
+  clear(engine, 'backlot_stuntman');
+  chat(engine, 'craft_services', ['Snack and nap', 'Bye.']);
+  clear(engine, 'reel_thief');
+  use(engine, 'reel_canister');
+  chat(engine, 'projectionist_pete', ['Enjoy.']);
+  // extras
+  chat(engine, 'assistant_director', ["I'll find extras.", 'Bye.']);
+  for (let i = 0; i < 3; i++) {
+    const extra = engine.world.entitiesOnMap().find((e) => e.template === 'wannabe_extra' && e.position);
+    chat(engine, extra.id, ["Here's 5 coin", 'Break a leg.']);
+  }
+  chat(engine, 'assistant_director', ['Bye.']);
+  // Dusty, the safety terminal, the editing bay
+  chat(engine, 'dusty', ['Let me find out', 'Bye.']);
+  chat(engine, 'film_editor', ['[Deceit] Cutt sent me', 'Bye.']);
+  chat(engine, 'safety_terminal', ['Hit it until it agrees.', 'Log off.']);
+  chat(engine, 'dusty', ['Stay alive']);
+  use(engine, 'textbook_crate');
+  // the final scene
+  chat(engine, 'craft_services', ['Snack and nap', 'Bye.']);
+  walkTo(engine, 28, 9);
+  autoBattle(engine);
+  chat(engine, 'max_cutt', [PASS('Hand me the studio. Or', 'Make me the star'), PASS('Meeting adjourned.', "I'm a star.")]);
+  return engine;
+}

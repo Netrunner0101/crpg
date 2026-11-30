@@ -5,16 +5,19 @@
  * Any character, NPC or enemy template may carry an optional `look`:
  *
  *   "look": {
- *     "body": "humanoid",     // humanoid | small | large | beast | critter | blob | skeleton
+ *     "body": "humanoid",     // humanoid | small | large | beast | critter | insect | blob | skeleton
  *     "build": "normal",      // slim | normal | broad   (humanoids)
  *     "skin": "#e0b48a",      // skin, fur, scales or slime
  *     "hair": "#6b3a1e",
  *     "hairStyle": "short",   // none | short | long | ponytail | spiky | mohawk
  *     "beard": false,
  *     "headgear": "none",     // none | hood | helmet | crown | horns | hat | bandana
+ *                             // wasteland: gasmask | goggles | beanie | facewrap
  *     "outfit": "#2e5d8a",    // clothes or armor
  *     "trim": "#d4ac0d",      // belt, collar, cape edge
  *     "cape": false,
+ *     "gear": [],             // pads | vest | bandolier | backpack (one or a list)
+ *     "grime": false,         // dirt, patches and a torn hem (wasteland)
  *     "ears": "round",        // round | pointy
  *     "eyes": "#1b1b1b"
  *   }
@@ -26,25 +29,41 @@
  */
 import { noise, parseColor } from './iso.js';
 
-export const BODIES = ['humanoid', 'small', 'large', 'beast', 'critter', 'blob', 'skeleton'];
+export const BODIES = ['humanoid', 'small', 'large', 'beast', 'critter', 'insect', 'blob', 'skeleton'];
 export const BUILDS = ['slim', 'normal', 'broad'];
 export const HAIR_STYLES = ['none', 'short', 'long', 'ponytail', 'spiky', 'mohawk'];
-export const HEADGEAR = ['none', 'hood', 'helmet', 'crown', 'horns', 'hat', 'bandana'];
+export const HEADGEAR = ['none', 'hood', 'helmet', 'crown', 'horns', 'hat', 'bandana', 'gasmask', 'goggles', 'beanie', 'facewrap'];
+export const GEAR = ['pads', 'vest', 'bandolier', 'backpack'];
 
 const SKINS = ['#f3d2b3', '#e0b48a', '#c68e5e', '#a0673f', '#6e4428', '#f0c8a0'];
 const HAIRS = ['#2b1d14', '#5a3a22', '#8a5a2b', '#c9a15a', '#d8d0c0', '#7a2e1e', '#1b1b1b'];
 
 /** Creature-type tags that say what body to draw (class tags like "hound" do not). */
-const TAG_BODIES = { beast: 'beast', undead: 'skeleton', ooze: 'blob', vermin: 'critter', swarm: 'critter', giant: 'large' };
+const TAG_BODIES = { beast: 'beast', undead: 'skeleton', ooze: 'blob', vermin: 'critter', swarm: 'insect', insect: 'insect', giant: 'large', mutant: 'large' };
+
+/**
+ * Post-apocalyptic people, guessed from their names when no look says
+ * otherwise: [name pattern, defaults].
+ */
+const WASTELAND = [
+  [/\b(raiders?|marauders?|bandits?|psychos?|warlords?)\b/, { hairStyle: 'mohawk', gear: ['pads'], grime: true, outfit: '#5a3e2b', trim: '#8a3324' }],
+  [/\b(ghouls?|irradiated|rotters?)\b/, { skin: '#9aa37a', hairStyle: 'none', grime: true, eyes: '#d8c040', outfit: '#5a4a3a', trim: '#3b2a17' }],
+  [/\b(mutants?|behemoths?)\b/, { skin: '#7f9a5a', hairStyle: 'none', gear: ['pads'], grime: true, outfit: '#4a4436' }],
+  [/\b(scav(enger)?s?|wanderers?|wastelanders?|drifters?|nomads?)\b/, { headgear: 'goggles', gear: ['backpack'], grime: true, outfit: '#7a6a4f', trim: '#8a5a2b' }],
+  [/\b(survivors?|settlers?|refugees?)\b/, { headgear: 'beanie', grime: true, outfit: '#5f6b4a', trim: '#7a2e1e' }],
+  [/\b(soldiers?|troopers?|militia|rangers?|guards?)\b/, { headgear: 'helmet', gear: ['vest'], outfit: '#4f5a3a', trim: '#2b2018' }],
+  [/\b(stalkers?|cultists?|purifiers?)\b/, { headgear: 'gasmask', gear: ['bandolier'], grime: true, outfit: '#3d3f3a', trim: '#6b4a2b' }],
+];
 
 /** Guess what kind of body a creature has from its name/id, then its creature-type tags. */
 export function guessBody(text, tags = []) {
   const s = String(text).toLowerCase().replace(/_/g, ' ');
   if (/\b(slime|ooze|jelly|blob|pudding)/.test(s)) return 'blob';
   if (/\b(skeleton|bones?|lich)\b/.test(s)) return 'skeleton';
-  if (/\b(rats?|spiders?|beetles?|bats?|snakes?|crabs?|scorpions?|insects?)\b/.test(s)) return 'critter';
-  if (/\b(wol(f|ves)|dogs?|wargs?|bears?|boars?|cats?|lions?|tigers?|panthers?|fox(es)?|horses?)\b/.test(s)) return 'beast';
-  if (/\b(ogres?|trolls?|giants?|golems?|brutes?|minotaurs?)\b/.test(s)) return 'large';
+  if (/roach|\b(ants?|beetles?|spiders?|scorpions?|insects?|bugs?|crabs?|ticks?|mantis|flies|fly|wasps?|locusts?)\b/.test(s)) return 'insect';
+  if (/\b(rats?|bats?|snakes?|mole ?rats?|lizards?|weasels?)\b/.test(s)) return 'critter';
+  if (/\b(wol(f|ves)|dogs?|mutts?|hounds?|wargs?|bears?|boars?|cats?|lions?|tigers?|panthers?|fox(es)?|horses?|coyotes?|hyenas?)\b/.test(s)) return 'beast';
+  if (/\b(ogres?|trolls?|giants?|golems?|brutes?|minotaurs?|mutants?|behemoths?|abominations?)\b/.test(s)) return 'large';
   if (/\b(goblins?|kobolds?|gnomes?|halflings?|imps?|child|dwar(f|ves))\b/.test(s)) return 'small';
   for (const t of tags) if (TAG_BODIES[t]) return TAG_BODIES[t];
   return 'humanoid';
@@ -65,7 +84,9 @@ function lum(c) {
  * still differ.
  */
 export function resolveLook(who = {}) {
-  const given = who.look ?? {};
+  const s0 = `${who.name ?? ''} ${who.template ?? ''}`.toLowerCase().replace(/_/g, ' ');
+  const theme = WASTELAND.find(([re]) => re.test(s0))?.[1] ?? {};
+  const given = { ...theme, ...(who.look ?? {}) };
   const key = String(who.template ?? who.name ?? 'someone');
   const text = `${who.name ?? ''} ${who.template ?? ''}`;
   const tags = who.tags ?? [];
@@ -92,6 +113,8 @@ export function resolveLook(who = {}) {
     outfit,
     trim: given.trim ?? (greenish ? '#3b2a17' : '#2b2018'),
     cape: given.cape ?? false,
+    gear: (Array.isArray(given.gear) ? given.gear : given.gear ? [given.gear] : []).filter((g) => GEAR.includes(g)),
+    grime: !!given.grime,
     ears: given.ears ?? (greenish || /elf|imp/.test(s) ? 'pointy' : 'round'),
     eyes: given.eyes ?? (body === 'skeleton' ? '#e05a4a' : creature ? '#f1c40f' : '#1b1b1b'),
     custom: !!who.look, // the designer chose this look (hide the map letter)
@@ -100,12 +123,17 @@ export function resolveLook(who = {}) {
 
 /**
  * What a held weapon looks like, from its item definition:
- * none | dagger | sword | axe | hammer | staff | bow | claws.
+ * none | dagger | sword | axe | hammer | staff | bow | claws,
+ * and for modern or post-apocalyptic games pistol | rifle | pipe.
  */
 export function weaponShape(item) {
   if (!item) return 'none';
-  const n = `${item.id ?? ''} ${item.name ?? ''}`.toLowerCase();
+  const n = `${item.id ?? ''} ${item.name ?? ''}`.toLowerCase().replace(/_/g, ' ');
   if (/bite|claw|fang|sting|natural|unarmed|fist/.test(n)) return 'claws';
+  if (/pistol|revolver|handgun|magnum|blaster|\b9mm\b|flare ?gun/.test(n)) return 'pistol';
+  if (/rifle|shotgun|smg|carbine|musket|\bgun\b|launcher|minigun|\bak\b/.test(n)) return 'rifle';
+  if (/pipe|crowbar|\bbat\b|wrench|rebar|tire ?iron|plank/.test(n)) return 'pipe';
+  if (/machete|cleaver|knife/.test(n)) return 'dagger';
   if (item.ranged || /bow|crossbow|sling/.test(n)) return 'bow';
   if (/staff|wand|rod/.test(n)) return 'staff';
   if (/axe/.test(n)) return 'axe';

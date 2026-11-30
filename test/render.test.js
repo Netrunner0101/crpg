@@ -117,3 +117,26 @@ test('the Creator passes a chosen look into the game', async () => {
   const mod = c.build();
   assert.deepEqual(mod.templates[e.id].look, { skin: '#8a7a5a', headgear: 'horns' });
 });
+
+test('post-apocalyptic looks: gear, guns and wasteland creatures', async () => {
+  const { resolveLook, guessBody, weaponShape } = await import('../src/render/look.js');
+  const raider = resolveLook({ name: 'Raider' });
+  assert.equal(raider.hairStyle, 'mohawk');
+  assert.deepEqual(raider.gear, ['pads']);
+  assert.equal(raider.grime, true);
+  assert.equal(resolveLook({ name: 'Scavenger' }).headgear, 'goggles');
+  assert.equal(resolveLook({ name: 'Raider', look: { hairStyle: 'short' } }).hairStyle, 'short'); // the designer wins
+  assert.deepEqual(resolveLook({ name: 'X', look: { gear: 'vest' } }).gear, ['vest']);
+  assert.deepEqual(resolveLook({ name: 'X', look: { gear: ['vest', 'jetpack'] } }).gear, ['vest']);
+  assert.equal(resolveLook({ name: 'X', look: { headgear: 'gasmask' } }).headgear, 'gasmask');
+  assert.equal(guessBody('Mutant Brute'), 'large');
+  assert.equal(guessBody('Radroach'), 'insect');
+  assert.equal(guessBody('Giant Ant'), 'insect');
+  assert.equal(guessBody('Rad Dog'), 'beast');
+  assert.equal(guessBody('Mole Rat'), 'critter');
+  assert.equal(weaponShape({ name: '10mm Pistol' }), 'pistol');
+  assert.equal(weaponShape({ name: 'Hunting Rifle', ranged: true }), 'rifle');
+  assert.equal(weaponShape({ id: 'pipe_rifle' }), 'rifle');
+  assert.equal(weaponShape({ name: 'Lead Pipe' }), 'pipe');
+  assert.equal(weaponShape({ name: 'Machete' }), 'dagger');
+});

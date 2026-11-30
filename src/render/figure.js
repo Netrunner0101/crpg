@@ -13,6 +13,9 @@ import { shade } from './iso.js';
 const STEEL = '#c9d1d6';
 const WOOD = '#6b4a2b';
 const GOLD = '#e2b33c';
+const GUNMETAL = '#3b3f42';
+const RUST = '#8a5a3a';
+const SCRAP = '#8c8478';
 const BOOT = '#2b2018';
 
 const SCALE = { small: 0.78, humanoid: 1, skeleton: 1, large: 1.32 };
@@ -22,6 +25,7 @@ export function drawFigure(ctx, look, x, y, opts = {}) {
   switch (look.body) {
     case 'beast': return beast(ctx, look, x, y, opts, 1);
     case 'critter': return beast(ctx, look, x, y, opts, 0.62);
+    case 'insect': return insect(ctx, look, x, y, opts);
     case 'blob': return blob(ctx, look, x, y, opts);
     default: return humanoid(ctx, look, x, y, opts);
   }
@@ -32,6 +36,7 @@ export function shadowSize(look) {
   if (look.body === 'large') return [20, 9];
   if (look.body === 'beast') return [19, 8];
   if (look.body === 'critter') return [12, 5.5];
+  if (look.body === 'insect') return [14, 6];
   if (look.body === 'small') return [12, 6];
   return [15, 7];
 }
@@ -72,6 +77,17 @@ function humanoid(ctx, L, x, y, { facing = 1, bob = 0, weapon = 'none', shield =
     ctx.beginPath(); ctx.ellipse(hx - f * (r + 1.5 * s), hy + 2 * s, 2.4 * s, 5 * s, f * 0.3, 0, Math.PI * 2); ctx.fill();
   }
 
+  const gear = new Set(L.gear ?? []);
+  // a backpack peeks out behind the body, with a bedroll on top
+  if (gear.has('backpack') && !bones) {
+    const bx = x - f * tw * 0.55;
+    ctx.fillStyle = '#5e4e32';
+    roundRect(ctx, bx - 7 * s, torsoTop + 1 * s, 14 * s, 17 * s, 3 * s); ctx.fill();
+    ctx.fillStyle = '#8a3324';
+    roundRect(ctx, bx - 8 * s, torsoTop - 3 * s, 16 * s, 5 * s, 2.5 * s); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.moveTo(bx - 3 * s, torsoTop - 3 * s); ctx.lineTo(bx - 3 * s, torsoTop + 2 * s); ctx.stroke();
+  }
+
   // legs and boots
   const legW = bones ? 2.4 * s : 5 * w;
   const gap = bones ? 3 * s : 1 * s;
@@ -108,6 +124,23 @@ function humanoid(ctx, L, x, y, { facing = 1, bob = 0, weapon = 'none', shield =
     ctx.beginPath(); ctx.moveTo(x - 4 * s, torsoTop + 0.5); ctx.lineTo(x, torsoTop + 5 * s); ctx.lineTo(x + 4 * s, torsoTop + 0.5); ctx.closePath(); ctx.fill();
     ctx.fillStyle = GOLD;
     ctx.fillRect(x - 1.5 * s, torsoTop + torsoH - 6 * s, 3 * s, 2.6 * s);
+    if (L.grime) grime(ctx, L, x, torsoTop, torsoH, tw, s);
+    if (gear.has('vest')) {
+      ctx.fillStyle = shade(L.outfit, 0.55);
+      roundRect(ctx, x - tw + 1.5 * s, torsoTop + 2 * s, tw * 2 - 3 * s, torsoH - 8 * s, 3 * s); ctx.fill();
+      ctx.fillStyle = shade(L.outfit, 0.72);
+      for (const d of [-1, 1]) roundRect(ctx, x + d * tw * 0.45 - 3 * s, torsoTop + 7 * s, 6 * s, 5 * s, 1 * s), ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.moveTo(x, torsoTop + 2 * s); ctx.lineTo(x, torsoTop + torsoH - 6 * s); ctx.stroke();
+    }
+    if (gear.has('bandolier')) {
+      ctx.strokeStyle = '#5a3d22'; ctx.lineWidth = 3 * s;
+      ctx.beginPath(); ctx.moveTo(x - tw + 1, torsoTop + 2 * s); ctx.lineTo(x + tw - 1, torsoTop + torsoH - 6 * s); ctx.stroke(); ctx.lineWidth = 1;
+      ctx.fillStyle = GOLD;
+      for (let i = 1; i <= 4; i++) {
+        const t = i / 5;
+        ctx.fillRect(x - tw + 1 + t * (tw * 2 - 2) - 0.8 * s, torsoTop + 2 * s + t * (torsoH - 8 * s) - 2.4 * s, 1.6 * s, 3.2 * s);
+      }
+    }
   }
 
   // arms: the far arm, then the near arm with the weapon hand
@@ -134,6 +167,22 @@ function humanoid(ctx, L, x, y, { facing = 1, bob = 0, weapon = 'none', shield =
   ctx.fillStyle = L.skin;
   ctx.beginPath(); ctx.arc(handX, handY, 2.4 * s, 0, Math.PI * 2); ctx.fill();
   if (weapon === 'bow') bow(ctx, handX + f * 5 * s, handY - 2 * s, s, f);
+  // scrap-metal shoulder pads over both arms
+  if (gear.has('pads')) {
+    for (const ax of [backX, frontX]) {
+      ctx.fillStyle = shade(SCRAP, ax === frontX ? 1 : 0.8);
+      ctx.beginPath(); ctx.ellipse(ax, armTop + 1.5 * s, armW * 0.95 + 1.5 * s, 4 * s, 0, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = RUST;
+      ctx.fillRect(ax - armW * 0.9, armTop + 0.5 * s, armW * 0.7, 1.6 * s);
+      ctx.fillStyle = '#2b2018';
+      ctx.beginPath(); ctx.arc(ax + armW * 0.4, armTop - 0.5 * s, 0.8 * s, 0, Math.PI * 2); ctx.fill();
+      // spikes for the meanest raiders
+      if (L.hairStyle === 'mohawk') {
+        ctx.fillStyle = '#d0ccc4';
+        ctx.beginPath(); ctx.moveTo(ax - 1.5 * s, armTop - 1.5 * s); ctx.lineTo(ax, armTop - 6 * s); ctx.lineTo(ax + 1.5 * s, armTop - 1.5 * s); ctx.fill();
+      }
+    }
+  }
 
   // head
   let top = hy - r;
@@ -174,6 +223,10 @@ function humanoid(ctx, L, x, y, { facing = 1, bob = 0, weapon = 'none', shield =
     ctx.fillStyle = L.eyes;
     for (const d of [-2.4, 2.4]) { ctx.beginPath(); ctx.arc(ex + d * s, hy - 0.4 * s, 1.05 * s, 0, Math.PI * 2); ctx.fill(); }
   }
+  if (L.grime && !bones) {
+    ctx.fillStyle = 'rgba(60,40,20,0.35)';
+    ctx.beginPath(); ctx.ellipse(hx - f * 3 * s, hy + 2.5 * s, 2.4 * s, 1.4 * s, 0.4, 0, Math.PI * 2); ctx.fill();
+  }
   if (L.beard) {
     ctx.fillStyle = L.hair;
     ctx.beginPath(); ctx.moveTo(hx - r + 0.5, hy + 1 * s); ctx.quadraticCurveTo(hx, hy + r + 7 * s, hx + r - 0.5, hy + 1 * s);
@@ -181,7 +234,7 @@ function humanoid(ctx, L, x, y, { facing = 1, bob = 0, weapon = 'none', shield =
   }
 
   // hair on top
-  if (L.headgear !== 'hood' && L.headgear !== 'helmet') top = hair(ctx, L, hx, hy, r, s, f) ?? top;
+  if (!['hood', 'helmet', 'beanie'].includes(L.headgear)) top = hair(ctx, L, hx, hy, r, s, f) ?? top;
   top = headgear(ctx, L, hx, hy, r, s, f) ?? top;
   return top;
 }
@@ -268,8 +321,74 @@ function headgear(ctx, L, hx, hy, r, s, f) {
       ctx.beginPath(); ctx.moveTo(hx - f * r, hy - 3 * s); ctx.lineTo(hx - f * (r + 5 * s), hy); ctx.lineTo(hx - f * (r + 3 * s), hy - 4.5 * s); ctx.closePath(); ctx.fill();
       return hy - r - 1 * s;
     }
+    case 'gasmask': {
+      ctx.fillStyle = '#3a3d38';
+      ctx.beginPath(); ctx.arc(hx, hy + 0.5 * s, r + 0.4 * s, Math.PI * 1.1, Math.PI * 1.9, true); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#26282a'; ctx.lineWidth = 1.4 * s;
+      ctx.beginPath(); ctx.moveTo(hx - r, hy - 2 * s); ctx.lineTo(hx + r, hy - 2 * s); ctx.stroke(); ctx.lineWidth = 1; // strap
+      const ex = hx + f * 2.2 * s;
+      for (const d of [-2.8, 2.8]) {
+        ctx.fillStyle = '#1e2022'; ctx.beginPath(); ctx.arc(ex + d * s, hy - 0.5 * s, 2.5 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9fc4b8'; ctx.beginPath(); ctx.arc(ex + d * s, hy - 0.5 * s, 1.6 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(ex + d * s - 0.5 * s, hy - 1.1 * s, 0.5 * s, 0, Math.PI * 2); ctx.fill();
+      }
+      // the filter can, pointing the way we look
+      ctx.fillStyle = '#55595c';
+      ctx.beginPath(); ctx.ellipse(hx + f * 3 * s, hy + 5 * s, 2.8 * s, 2.4 * s, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2b2d2f';
+      ctx.beginPath(); ctx.ellipse(hx + f * 3.6 * s, hy + 5.2 * s, 1.5 * s, 1.3 * s, 0, 0, Math.PI * 2); ctx.fill();
+      return null;
+    }
+    case 'goggles': {
+      ctx.strokeStyle = '#2b2018'; ctx.lineWidth = 1.6 * s;
+      ctx.beginPath(); ctx.moveTo(hx - r, hy - 2.6 * s); ctx.lineTo(hx + r, hy - 2.6 * s); ctx.stroke(); ctx.lineWidth = 1;
+      const ex = hx + f * 2.2 * s;
+      for (const d of [-2.7, 2.7]) {
+        ctx.fillStyle = '#5a4a32'; ctx.beginPath(); ctx.arc(ex + d * s, hy - 2.6 * s, 2.5 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e0a040'; ctx.beginPath(); ctx.arc(ex + d * s, hy - 2.6 * s, 1.6 * s, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(ex + d * s - 0.5 * s, hy - 3.2 * s, 0.5 * s, 0, Math.PI * 2); ctx.fill();
+      }
+      return null;
+    }
+    case 'beanie': {
+      const c = L.trim === '#2b2018' ? '#7a2e1e' : L.trim;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(hx, hy - 1 * s, r + 0.9 * s, Math.PI, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = shade(c, 0.75);
+      ctx.fillRect(hx - r - 1 * s, hy - 2.5 * s, 2 * r + 2 * s, 2.6 * s);
+      ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+      for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(hx + i * 2.4 * s, hy - 2.5 * s); ctx.lineTo(hx + i * 2 * s, hy - r); ctx.stroke(); }
+      return hy - r - 2 * s;
+    }
+    case 'facewrap': {
+      const c = L.trim === '#2b2018' ? '#a08a64' : L.trim;
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.moveTo(hx - r, hy + 0.5 * s); ctx.lineTo(hx + r, hy + 0.5 * s);
+      ctx.quadraticCurveTo(hx + r, hy + r + 1 * s, hx, hy + r + 1.5 * s); ctx.quadraticCurveTo(hx - r, hy + r + 1 * s, hx - r, hy + 0.5 * s); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(hx - f * r, hy + 1 * s); ctx.lineTo(hx - f * (r + 5 * s), hy + 6 * s); ctx.lineTo(hx - f * (r + 1 * s), hy + 5 * s); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.moveTo(hx - r + 1, hy + 3.5 * s); ctx.lineTo(hx + r - 1, hy + 3.5 * s); ctx.stroke();
+      return null;
+    }
     default: return null;
   }
+}
+
+/** Dirt, a patch and a torn hem: clothes that have seen the end of the world. */
+function grime(ctx, L, x, top, h, tw, s) {
+  ctx.fillStyle = 'rgba(60,40,20,0.28)';
+  for (const [dx, dy, rr] of [[-0.5, 0.35, 2.6], [0.45, 0.6, 2], [0.1, 0.15, 1.5]]) {
+    ctx.beginPath(); ctx.ellipse(x + dx * tw, top + dy * h, rr * s, rr * 0.7 * s, 0.5, 0, Math.PI * 2); ctx.fill();
+  }
+  // a patch with stitches
+  const px = x + tw * 0.25; const py = top + h * 0.22;
+  ctx.fillStyle = shade(L.outfit, 1.35);
+  ctx.fillRect(px, py, 4.5 * s, 4 * s);
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.setLineDash([1, 1]); ctx.strokeRect(px, py, 4.5 * s, 4 * s); ctx.setLineDash([]);
+  // ragged hem
+  ctx.fillStyle = shade(L.outfit, 0.7);
+  ctx.beginPath(); ctx.moveTo(x - tw + 1, top + h - 2);
+  for (let i = 0; i <= 6; i++) ctx.lineTo(x - tw + 1 + (i * (tw * 2 - 2)) / 6, top + h - 2 + (i % 2 ? 3.5 * s : 0));
+  ctx.lineTo(x + tw - 1, top + h - 2); ctx.closePath(); ctx.fill();
 }
 
 // ------------------------------------------------------------ weapons
@@ -301,6 +420,38 @@ function held(ctx, weapon, x, y, s, f) {
         ctx.fillStyle = shade(STEEL, 0.7); ctx.fillRect(-5 * s, 1 * s, 10 * s, 2 * s);
         ctx.restore();
       }
+      break;
+    }
+    case 'pistol': {
+      ctx.save(); ctx.translate(x, y - 1 * s); ctx.scale(f, 1);
+      ctx.fillStyle = GUNMETAL;
+      ctx.fillRect(-1 * s, -3.5 * s, 9 * s, 2.6 * s); // slide and barrel
+      ctx.fillRect(-1 * s, -1.5 * s, 2.6 * s, 4.5 * s); // grip
+      ctx.fillStyle = '#6b6f72'; ctx.fillRect(0, -3.5 * s, 7 * s, 0.8 * s);
+      ctx.restore();
+      break;
+    }
+    case 'rifle': {
+      // held across the body, muzzle up and forward
+      ctx.save(); ctx.translate(x, y - 2 * s); ctx.scale(f, 1); ctx.rotate(-0.55);
+      ctx.fillStyle = WOOD;
+      ctx.beginPath(); ctx.moveTo(-9 * s, -1.5 * s); ctx.lineTo(-1 * s, -1.8 * s); ctx.lineTo(-1 * s, 2.2 * s); ctx.lineTo(-9 * s, 3.2 * s); ctx.closePath(); ctx.fill(); // stock
+      ctx.fillStyle = GUNMETAL;
+      ctx.fillRect(-1 * s, -1.8 * s, 9 * s, 3.4 * s); // receiver
+      ctx.fillRect(2 * s, 1.4 * s, 2 * s, 3.5 * s); // magazine
+      ctx.fillRect(8 * s, -1.2 * s, 11 * s, 1.6 * s); // barrel
+      ctx.fillStyle = WOOD; ctx.fillRect(8 * s, 0.2 * s, 6 * s, 1.6 * s); // handguard
+      ctx.restore();
+      break;
+    }
+    case 'pipe': {
+      const tx = x + f * 6 * s; const ty = y - 18 * s;
+      ctx.strokeStyle = RUST; ctx.lineWidth = 3 * s;
+      ctx.beginPath(); ctx.moveTo(x - f * 1 * s, y + 3 * s); ctx.lineTo(tx, ty); ctx.stroke();
+      ctx.strokeStyle = shade(RUST, 1.3); ctx.lineWidth = 1 * s;
+      ctx.beginPath(); ctx.moveTo(x - f * 0.5 * s, y + 2 * s); ctx.lineTo(tx - 0.6 * s, ty + 0.5 * s); ctx.stroke();
+      ctx.fillStyle = SCRAP; // a fitting on the end
+      ctx.save(); ctx.translate(tx, ty); ctx.rotate(f * 0.32); ctx.fillRect(-2.6 * s, -2 * s, 5.2 * s, 4 * s); ctx.restore();
       break;
     }
     case 'staff': {
@@ -389,6 +540,44 @@ function beast(ctx, L, x, y, { facing = 1, bob = 0 }, k) {
   ctx.fillStyle = '#1a1412';
   ctx.beginPath(); ctx.arc(hx + f * 2.4 * k, hy - 1.5 * k, 0.7 * k, 0, Math.PI * 2); ctx.fill();
   return hy - hr - (critter ? 3 : 7) * k;
+}
+
+/** A bug: a shiny segmented shell on six legs, with antennae. */
+function insect(ctx, L, x, y, { facing = 1, bob = 0 }) {
+  const f = facing < 0 ? -1 : 1;
+  const c = L.skin;
+  const by = y - 6;
+  // legs: three a side, bent at the knee
+  ctx.strokeStyle = shade(c, 0.5); ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+  for (let i = -1; i <= 1; i++) {
+    const lx = x + i * 4.5;
+    const kick = (i % 2 ? bob : -bob) * 0.8;
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(lx, by + 1);
+      ctx.lineTo(lx + i * 2 + kick, by + side * 2 - 5);
+      ctx.lineTo(lx + i * 4 + kick, y + (side > 0 ? 1.5 : -1));
+      ctx.stroke();
+    }
+  }
+  // abdomen, thorax, head
+  ctx.fillStyle = shade(c, 0.85);
+  ctx.beginPath(); ctx.ellipse(x - f * 5, by, 9, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = shade(c, 0.6); ctx.lineWidth = 1;
+  for (const d of [-8, -4.5, -1]) { ctx.beginPath(); ctx.ellipse(x - f * 5 + f * d * 0.4, by, 1, 5, 0, -Math.PI / 2, Math.PI / 2, f < 0); ctx.stroke(); }
+  ctx.fillStyle = c;
+  ctx.beginPath(); ctx.ellipse(x + f * 3.5, by - 1, 5, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = shade(c, 0.7);
+  ctx.beginPath(); ctx.arc(x + f * 8.5, by - 1, 3.2, 0, Math.PI * 2); ctx.fill();
+  // shine on the shell
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath(); ctx.ellipse(x - f * 6, by - 3, 4, 1.4, -0.2 * f, 0, Math.PI * 2); ctx.fill();
+  // antennae and eye
+  ctx.strokeStyle = shade(c, 0.55); ctx.lineWidth = 1;
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + f * 10, by - 2.5); ctx.quadraticCurveTo(x + f * 16, by - 9 + d * 2, x + f * 21, by - 7 + d * 3); ctx.stroke(); }
+  ctx.fillStyle = L.eyes;
+  ctx.beginPath(); ctx.arc(x + f * 9.6, by - 1.8, 1.1, 0, Math.PI * 2); ctx.fill();
+  ctx.lineCap = 'butt';
+  return by - 10;
 }
 
 function blob(ctx, L, x, y, { facing = 1, time = 0 }) {

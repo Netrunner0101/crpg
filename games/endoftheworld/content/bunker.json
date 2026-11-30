@@ -1,0 +1,632 @@
+{
+  "id": "eotw.bunker",
+  "name": "EndOfTheWorld: Bunker 101",
+  "ruleset": "eotw",
+  "description": "Act 1: the tutorial bunker, the blast door and the first survivor.",
+  "templates": {
+    "bunker_terminal": {
+      "extends": "prop_terminal",
+      "name": "Cryo Terminal",
+      "dialogue": "bunker_terminal",
+      "interact": null
+    },
+    "bunker_locker": {
+      "extends": "prop_locker",
+      "name": "Your Locker",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.bunker_locker_open",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "bunker_locker_open"
+            },
+            {
+              "type": "log",
+              "text": "Your locker. Inside: a pipe pistol, a tactical baton, two energy drinks, and a note in your own handwriting: \"DON'T TRUST THE DUMB ONES.\" That narrows nothing down."
+            },
+            {
+              "type": "giveItem",
+              "item": "pipe_pistol"
+            },
+            {
+              "type": "giveItem",
+              "item": "tactical_baton"
+            },
+            {
+              "type": "giveItem",
+              "item": "energy_drink",
+              "qty": 2
+            },
+            {
+              "type": "giveItem",
+              "item": "fidget_spinner"
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "The locker is empty except for the note. You keep re-reading it."
+            }
+          ]
+        }
+      ]
+    },
+    "bunker_fridge": {
+      "extends": "prop_fridge",
+      "name": "Mess Fridge",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.bunker_fridge_open",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "bunker_fridge_open"
+            },
+            {
+              "type": "log",
+              "text": "The fridge has: canned beans (2026), mystery meat, and a smart toaster for some reason."
+            },
+            {
+              "type": "giveItem",
+              "item": "canned_beans",
+              "qty": 2
+            },
+            {
+              "type": "giveItem",
+              "item": "mystery_meat"
+            },
+            {
+              "type": "giveItem",
+              "item": "smart_toaster"
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "The fridge hums at you, empty."
+            }
+          ]
+        }
+      ]
+    },
+    "door_console": {
+      "extends": "prop_terminal",
+      "name": "Door Console",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "flags.bunker_open",
+          "then": [
+            {
+              "type": "log",
+              "text": "The console says \"HAVE A NICE APOCALYPSE\"."
+            }
+          ],
+          "else": [
+            {
+              "type": "if",
+              "cond": "flags.turret_down",
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "bunker_open"
+                },
+                {
+                  "type": "log",
+                  "text": "You press the big red button. You have always wanted to press the big red button. The blast door groans open.",
+                  "kind": "story"
+                },
+                {
+                  "type": "setTile",
+                  "tile": "blast_door_open",
+                  "x": 9,
+                  "y": 3
+                },
+                {
+                  "type": "setTile",
+                  "tile": "blast_door_open",
+                  "x": 10,
+                  "y": 3
+                }
+              ],
+              "else": [
+                {
+                  "type": "log",
+                  "text": "\"LOCKDOWN. HOSTILE PEST PROTOCOL. SECURITY TURRET MUST AUTHORIZE.\" The turret, nearby, is shooting at a mop."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "pest_rat": {
+      "extends": "bunker_rat",
+      "name": "Bunker Rat",
+      "attributes": {
+        "might": -2,
+        "agility": 0,
+        "fixed_hp": 4
+      },
+      "aggro": 2,
+      "rewards": [
+        {
+          "type": "incFlag",
+          "flag": "rats_killed"
+        }
+      ]
+    },
+    "lockdown_turret": {
+      "extends": "malfunctioning_turret",
+      "rewards": [
+        {
+          "type": "setFlag",
+          "flag": "turret_down"
+        }
+      ]
+    }
+  },
+  "dialogues": {
+    "bunker_terminal": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.origin",
+              "goto": "menu"
+            },
+            {
+              "goto": "boot"
+            }
+          ]
+        },
+        "boot": {
+          "speaker": "Cryo Terminal",
+          "text": "GOOD MORNING, OCCUPANT. THE DATE IS: 2050. YOU HAVE BEEN ASLEEP FOR 24 YEARS. PLEASE CONFIRM YOUR PRE-WAR OCCUPATION FOR OUR RECORDS.",
+          "options": [
+            {
+              "text": "Comedian. (+1 charm)",
+              "goto": "comedian",
+              "do": [
+                {
+                  "type": "attribute",
+                  "attribute": "charm",
+                  "amount": 1,
+                  "on": "self"
+                },
+                {
+                  "type": "addTag",
+                  "tag": "origin_comedian",
+                  "on": "self"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "origin",
+                  "value": "'comedian'"
+                }
+              ]
+            },
+            {
+              "text": "Politician. (+1 wits)",
+              "goto": "politician",
+              "do": [
+                {
+                  "type": "attribute",
+                  "attribute": "wits",
+                  "amount": 1,
+                  "on": "self"
+                },
+                {
+                  "type": "addTag",
+                  "tag": "origin_politician",
+                  "on": "self"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "origin",
+                  "value": "'politician'"
+                }
+              ]
+            },
+            {
+              "text": "Soldier. (+1 might)",
+              "goto": "soldier",
+              "do": [
+                {
+                  "type": "attribute",
+                  "attribute": "might",
+                  "amount": 1,
+                  "on": "self"
+                },
+                {
+                  "type": "addTag",
+                  "tag": "origin_soldier",
+                  "on": "self"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "origin",
+                  "value": "'soldier'"
+                }
+              ]
+            }
+          ]
+        },
+        "comedian": {
+          "text": "COMEDIAN. CLASSIFIED AS: ESSENTIAL. (A note scrolls by: \"laughter keeps morale up; science keeps asking questions.\")",
+          "next": "news"
+        },
+        "politician": {
+          "text": "POLITICIAN. CLASSIFIED AS: ESSENTIAL. YOUR SEAT HAS BEEN KEPT WARM BY A CARDBOARD CUTOUT OF YOU.",
+          "next": "news"
+        },
+        "soldier": {
+          "text": "SOLDIER. CLASSIFIED AS: ESSENTIAL. THANK YOU FOR YOUR SERVICE. SERVICE ENDED 24 YEARS AGO.",
+          "next": "news"
+        },
+        "news": {
+          "text": "HEADLINES SINCE YOU SLEPT: WW3 (2026, BRIEF). ALL SCIENTISTS: DECEASED. CELEBRITIES: FINE. TECH: WORKS, BUT NOBODY KNOWS WHY. ALSO, THERE ARE RATS IN THE MESS HALL.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "terminal_read"
+            }
+          ],
+          "next": "menu"
+        },
+        "menu": {
+          "speaker": "Cryo Terminal",
+          "text": "MAIN MENU. PLEASE SELECT.",
+          "options": [
+            {
+              "text": "How do I fight?",
+              "goto": "help_fight"
+            },
+            {
+              "text": "How do I talk my way out?",
+              "goto": "help_talk"
+            },
+            {
+              "text": "Why did the scientists die?",
+              "goto": "help_why"
+            },
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "help_fight": {
+          "text": "WALK INTO HOSTILES. ROLL A D20, ADD YOUR BONUS, BEAT THEIR DEFENSE. A NATURAL 20 DOUBLES THE DAMAGE. SHOOTING SOMETHING STANDING NEXT TO YOU IS HARD (SETBACK): STEP BACK, OR HIT IT WITH A STICK. AT 0 HP YOU BLEED OUT: THREE BAD ROLLS AND YOU ARE A STATISTIC.",
+          "next": "menu"
+        },
+        "help_talk": {
+          "text": "PERSUASION AND DECEIT ARE SKILLS. PERSUASION POINTS (PP) ADD +2 TO A ROLL. EARN PP BY DOING FAVORS FOR IMPORTANT IDIOTS.",
+          "next": "menu"
+        },
+        "help_why": {
+          "text": "FILE NOT FOUND. FILE \"WHY_THE_NERDS_DIED.DOCX\" WAS DELETED BY: [REDACTED], DR.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "heard_redacted"
+            }
+          ],
+          "next": "menu"
+        }
+      }
+    }
+  },
+  "quests": {
+    "rise_and_shine": {
+      "name": "Rise and Shine",
+      "stages": {
+        "wake": {
+          "text": "You woke up in Bunker 101. Check the cryo terminal.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "origin",
+              "text": "Check in at the cryo terminal"
+            }
+          ]
+        },
+        "pests": {
+          "text": "Grab your gear and clear the rats out of the mess hall.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "bunker_locker_open",
+              "text": "Open your locker"
+            },
+            {
+              "type": "expr",
+              "if": "(flags.rats_killed ?? 0) >= 3",
+              "text": "Kill 3 bunker rats"
+            }
+          ]
+        },
+        "door": {
+          "text": "The blast door is locked down by a security turret that thinks it is still 2026. Shut it up, then use the door console.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "turret_down",
+              "text": "Silence the turret"
+            },
+            {
+              "type": "flag",
+              "flag": "bunker_open",
+              "text": "Open the blast door"
+            }
+          ]
+        },
+        "outside": {
+          "text": "Step outside and meet whoever is out there.",
+          "objectives": [
+            {
+              "type": "reach",
+              "map": "bunker101",
+              "area": "yard"
+            },
+            {
+              "type": "talk",
+              "ref": "dex"
+            }
+          ]
+        },
+        "done": {
+          "text": "You are out. The world ended and kept going anyway. Take the bus to Podium.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "setFlag",
+              "flag": "travel_podium"
+            },
+            {
+              "type": "log",
+              "text": "New destination: Podium. (Use the bus stop.)",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "maps": {
+    "bunker101": {
+      "name": "Bunker 101",
+      "light": "dungeon",
+      "layout": [
+        ",,,,,,,,,,,,,,,,,,,,",
+        ",,,,,&,,,,,,,,,,,,,,",
+        ",,,,,,,,,D,,,,,,,,,,",
+        "#########==#########",
+        "#......#.T.K#r.....#",
+        "#.L....#....#......#",
+        "#......+....+......#",
+        "#......#....#....r.#",
+        "####+###....###+####",
+        "#......#....#......#",
+        "#.Q@...#....#..F...#",
+        "#..M...+....+......#",
+        "#......#....#...r..#",
+        "#.z....#.s..#......#",
+        "#......#....#......#",
+        "####################"
+      ],
+      "legend": {
+        ",": "dust",
+        ".": "concrete",
+        "#": "bunker_wall",
+        "+": "bunker_door",
+        "=": {
+          "tile": "blast_door",
+          "trigger": {
+            "on": "bump",
+            "do": [
+              {
+                "type": "if",
+                "cond": "flags.bunker_open",
+                "then": [],
+                "else": [
+                  {
+                    "type": "log",
+                    "text": "The blast door does not move. A console nearby blinks \"LOCKDOWN\"."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "@": {
+          "tile": "concrete",
+          "start": true
+        },
+        "Q": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "prop_cryo_pod",
+            "id": "cryo_pod"
+          }
+        },
+        "M": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "bunker_terminal",
+            "id": "bunker_terminal"
+          }
+        },
+        "L": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "bunker_locker",
+            "id": "bunker_locker"
+          }
+        },
+        "z": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "prop_cot",
+            "id": "bunker_cot"
+          }
+        },
+        "F": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "bunker_fridge",
+            "id": "bunker_fridge"
+          }
+        },
+        "s": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "prop_sandbags",
+            "id": "bunker_sandbags"
+          }
+        },
+        "K": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "door_console",
+            "id": "door_console"
+          }
+        },
+        "T": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "lockdown_turret",
+            "id": "bunker_turret"
+          }
+        },
+        "r": {
+          "tile": "concrete",
+          "spawn": "pest_rat"
+        },
+        "D": {
+          "tile": "dust",
+          "spawn": {
+            "template": "dex",
+            "id": "dex"
+          }
+        },
+        "&": {
+          "tile": "dust",
+          "spawn": {
+            "template": "prop_travel_post",
+            "id": "bunker_bus_stop"
+          }
+        }
+      },
+      "areas": {
+        "cryo_bay": {
+          "name": "Cryo Bay",
+          "x": 1,
+          "y": 9,
+          "w": 6,
+          "h": 6
+        },
+        "mess_hall": {
+          "name": "Mess Hall",
+          "x": 13,
+          "y": 4,
+          "w": 6,
+          "h": 4
+        },
+        "yard": {
+          "name": "Outside",
+          "x": 0,
+          "y": 0,
+          "w": 20,
+          "h": 3
+        }
+      },
+      "spawns": [
+        {
+          "template": "prop_bunker_door",
+          "id": "bunker_door_prop",
+          "x": 12,
+          "y": 1
+        }
+      ],
+      "triggers": [
+        {
+          "id": "first_steps",
+          "on": "enter",
+          "area": {
+            "x": 8,
+            "y": 4,
+            "w": 4,
+            "h": 11
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "A sign in the hall: \"IN CASE OF APOCALYPSE, REMAIN CALM AND RICH.\""
+            }
+          ]
+        },
+        {
+          "id": "daylight",
+          "on": "enter",
+          "area": {
+            "x": 0,
+            "y": 0,
+            "w": 20,
+            "h": 3
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "Daylight. Or something like it. The sky is the color of a TV tuned to a reality show.",
+              "kind": "story"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "story": {
+    "beats": [
+      {
+        "id": "intro",
+        "when": {
+          "event": "start"
+        },
+        "title": "BUNKER 101 — 2050",
+        "text": "WW3 happened in 2026. It was short. The rich, the politicians, the entertainers and the soldiers survived. Every scientist died. You wake up in a cryo pod with a headache and no idea which kind you are.",
+        "do": [
+          {
+            "type": "quest",
+            "quest": "rise_and_shine",
+            "stage": "wake"
+          }
+        ]
+      },
+      {
+        "id": "turret_beat",
+        "when": {
+          "event": "flag",
+          "flag": "turret_down"
+        },
+        "text": "The turret sparks, spins twice and says \"TELL MY WIFE I WAS A TOASTER.\" It never had a wife."
+      }
+    ]
+  },
+  "start": {
+    "party": [
+      "hero"
+    ],
+    "map": "bunker101"
+  }
+}

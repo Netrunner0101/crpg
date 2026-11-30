@@ -1,0 +1,2054 @@
+{
+  "id": "eotw.reelsville",
+  "name": "EndOfTheWorld: Reelsville",
+  "ruleset": "eotw",
+  "description": "The cinema hub: CEO Maximilian Cutt, a film starring you, real executions, three side quests, the prop department and three endings.",
+  "items": {
+    "stolen_reel": {
+      "name": "The Stolen Reel",
+      "value": 0,
+      "description": "\"THE ONLY FINISHED MOVIE.\" Running time: 9 minutes. It is a cat."
+    },
+    "rex_script_page": {
+      "name": "Script Page: EXPLOSION (1994)",
+      "value": 0,
+      "description": "Rex's original catchphrase, circled."
+    },
+    "candy_textbook": {
+      "name": "Anatomy (Unrated)",
+      "value": 0,
+      "description": "A prop textbook with real pages glued in. Dr. Candy's new bible."
+    },
+    "execution_reel": {
+      "name": "Execution Reel",
+      "value": 0,
+      "description": "\"Explosion 7, take 31.\" The stuntman in it did not get up. Neither did the next eleven."
+    },
+    "clue_reelsville": {
+      "name": "Clue: Newsreel #0 (2026)",
+      "value": 0,
+      "clue": true,
+      "description": "A 2026 newsreel: a man in a lab coat shakes Cutt's hand. \"Thank you, friends in entertainment. Keep them watching. We'll handle the rest.\""
+    }
+  },
+  "templates": {
+    "max_cutt": {
+      "name": "CEO Maximilian Cutt",
+      "glyph": "C",
+      "color": "#c0392b",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#1b1b1b",
+        "trim": "#c0392b",
+        "hairStyle": "long",
+        "build": "normal",
+        "hair": "#ecf0f1",
+        "headgear": "hat"
+      },
+      "dialogue": "max_cutt",
+      "tags": [
+        "humanoid",
+        "npc",
+        "essential"
+      ]
+    },
+    "head_writer": {
+      "name": "Head Writer Wendy",
+      "glyph": "w",
+      "color": "#9b59b6",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#5b2c6f",
+        "trim": "#ecf0f1",
+        "hairStyle": "ponytail",
+        "build": "normal",
+        "hair": "#1b1b1b"
+      },
+      "dialogue": "head_writer",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "assistant_director": {
+      "name": "Assistant Director Ayo",
+      "glyph": "a",
+      "color": "#e67e22",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#d35400",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "hat"
+      },
+      "dialogue": "assistant_director",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "film_editor": {
+      "name": "Film Editor Ed",
+      "glyph": "E",
+      "color": "#5d6d7e",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#2c3e50",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "goggles",
+        "beard": true
+      },
+      "dialogue": "film_editor",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "prop_master": {
+      "name": "Prop Master Lou",
+      "glyph": "L",
+      "color": "#a0703a",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#6b4a2b",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "broad",
+        "beard": true
+      },
+      "dialogue": "prop_master",
+      "tags": [
+        "humanoid",
+        "npc"
+      ],
+      "items": [
+        {
+          "id": "prop_sword",
+          "qty": 2
+        },
+        {
+          "id": "flame_prop",
+          "qty": 1
+        },
+        {
+          "id": "costume_armor",
+          "qty": 1
+        },
+        {
+          "id": "sequined_vest",
+          "qty": 2
+        },
+        {
+          "id": "energy_drink",
+          "qty": 6
+        },
+        {
+          "id": "mega_drink",
+          "qty": 2
+        },
+        {
+          "id": "vhs_tape",
+          "qty": 3
+        },
+        {
+          "id": "coin",
+          "qty": 200
+        }
+      ],
+      "meta": {
+        "shop": {
+          "buyMult": 1.25,
+          "sellMult": 0.45,
+          "faction": "cinema"
+        }
+      }
+    },
+    "craft_services": {
+      "name": "Craft Services Sal",
+      "glyph": "S",
+      "color": "#f1c40f",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#ecf0f1",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "hat"
+      },
+      "dialogue": "craft_services",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "projectionist_pete": {
+      "name": "Projectionist Pete",
+      "glyph": "R",
+      "color": "#7f8c8d",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#34495e",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "beanie",
+        "beard": true
+      },
+      "dialogue": "projectionist_pete",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "dusty": {
+      "name": "Dusty, Stunt Double",
+      "glyph": "O",
+      "color": "#f39c12",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#f39c12",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "helmet",
+        "gear": [
+          "pads"
+        ]
+      },
+      "dialogue": "dusty",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "wannabe_extra": {
+      "name": "Wannabe Extra",
+      "glyph": "e",
+      "color": "#bdc3c7",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#95a5a6",
+        "trim": "#ecf0f1",
+        "hairStyle": "spiky",
+        "build": "normal"
+      },
+      "dialogue": "wannabe_extra",
+      "tags": [
+        "humanoid",
+        "npc",
+        "extra_candidate"
+      ]
+    },
+    "backlot_stuntman": {
+      "extends": "stuntman_gone_wrong",
+      "aggro": 3,
+      "rewards": [
+        {
+          "type": "incFlag",
+          "flag": "stuntmen_down"
+        },
+        {
+          "type": "if",
+          "cond": "(flags.stuntmen_down ?? 0) >= 2",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "backlot_cleared"
+            }
+          ]
+        }
+      ]
+    },
+    "reel_thief": {
+      "extends": "rabid_fanboy",
+      "name": "Reel Thief",
+      "aggro": 3
+    },
+    "reel_canister": {
+      "extends": "prop_locker",
+      "name": "Film Canister Stash",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.reel_found",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "reel_found"
+            },
+            {
+              "type": "giveItem",
+              "item": "stolen_reel"
+            },
+            {
+              "type": "giveItem",
+              "item": "autographed_headshot",
+              "qty": 3
+            },
+            {
+              "type": "log",
+              "text": "Under a pile of autographed headshots: the stolen reel. Label: \"THE ONLY FINISHED MOVIE.\""
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Headshots. So many headshots."
+            }
+          ]
+        }
+      ]
+    },
+    "writers_trash": {
+      "extends": "prop_fridge",
+      "name": "Writers' Trash Can",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.rex_page_found",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "rex_page_found"
+            },
+            {
+              "type": "giveItem",
+              "item": "rex_script_page"
+            },
+            {
+              "type": "log",
+              "text": "Crumpled in the trash: page 1 of \"EXPLOSION\", 1994 draft. Rex's original catchphrase is circled. Someone wrote \"TOO GOOD FOR HIM\" next to it."
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Old drafts. Every draft ends with \"AND THEN IT EXPLODES\"."
+            }
+          ]
+        }
+      ]
+    },
+    "textbook_crate": {
+      "extends": "prop_locker",
+      "name": "Props Crate \"Medical\"",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.textbook_found",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "textbook_found"
+            },
+            {
+              "type": "giveItem",
+              "item": "candy_textbook"
+            },
+            {
+              "type": "giveItem",
+              "item": "fake_mustache"
+            },
+            {
+              "type": "log",
+              "text": "A prop medical textbook: \"Anatomy (Unrated)\". Inside, someone pasted real pages from a real medical book. Score."
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Rubber organs. Labeled. Wrong."
+            }
+          ]
+        }
+      ]
+    },
+    "safety_terminal": {
+      "extends": "prop_terminal",
+      "name": "Stunt Safety Terminal",
+      "dialogue": "safety_terminal",
+      "interact": null
+    }
+  },
+  "dialogues": {
+    "max_cutt": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.reel_ending",
+              "goto": "after"
+            },
+            {
+              "if": "flags.reel_wrapped",
+              "goto": "verdict"
+            },
+            {
+              "if": "quests.reel_main.started",
+              "goto": "reminder"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "CEO Maximilian Cutt",
+          "text": "You. Yes, you. Turn. Other side. Hm. Bunker-pale, haunted eyes, no social media. You're PERFECT. I'm Maximilian Cutt and I have made 340 sequels. I need one more. The FINAL one. \"Explosion 10: The Final Cut\". Starring... you.",
+          "options": [
+            {
+              "text": "What's the movie about?",
+              "goto": "plot"
+            },
+            {
+              "text": "[Street Smarts] Why do your stuntmen look so... nervous?",
+              "check": {
+                "id": "street_smarts",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "nervous",
+                "failure": "plot"
+              }
+            }
+          ]
+        },
+        "nervous": {
+          "text": "\"Method acting.\" (His eyes flick to the Editing Bay. Whatever is in there, he doesn't want you to see it.)",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "suspects_cutt"
+            }
+          ],
+          "next": "plot"
+        },
+        "plot": {
+          "text": "A stranger walks out of a bunker into a ruined world, finds out why the smart people died, and blows everything up. Very original. Shoot the scenes: one talky scene with my writer, one action scene on the Backlot, then the finale on Soundstage 9.",
+          "options": [
+            {
+              "text": "I'm in. Roll camera.",
+              "goto": "signed",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "reel_main",
+                  "stage": "shoot"
+                }
+              ]
+            },
+            {
+              "text": "I need to read the contract.",
+              "end": true
+            }
+          ]
+        },
+        "signed": {
+          "text": "Wonderful. No contract. Nobody can read anymore. Talk to Wendy in the Writers' Room for scene one.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "reminder": {
+          "speaker": "CEO Maximilian Cutt",
+          "text": "{quests.reel_main.stage == \"finale\" ? \"Soundstage 9. The final scene. My Director Bot is waiting. Don't be nervous. Be EXPLOSIVE.\" : \"Scenes, darling. Wendy for the talky one, the Backlot for the action. Chop chop.\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "verdict": {
+          "speaker": "CEO Maximilian Cutt",
+          "text": "That was... you broke my Director Bot. That was the best take in thirty years. Of course the bot was supposed to, ah, finish the scene properly. {has(\"execution_reel\") ? \"...And you've been in my Editing Bay. So you know.\" : \"Anyway.\"} What do you want?",
+          "options": [
+            {
+              "text": "Make me the star. Release the film.",
+              "goto": "end_star",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "reel_ending",
+                  "value": "'star'"
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": 4
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 120
+                },
+                {
+                  "type": "pp",
+                  "amount": 2
+                }
+              ]
+            },
+            {
+              "text": "Shut the studio down. No more real deaths.",
+              "goto": "end_shut",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "reel_ending",
+                  "value": "'shut'"
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": -5
+                },
+                {
+                  "type": "rep",
+                  "faction": "influencers",
+                  "amount": 1
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": 1
+                },
+                {
+                  "type": "giveXP",
+                  "amount": 150
+                }
+              ]
+            },
+            {
+              "text": "Hand me the studio. Or the execution reels go public.",
+              "if": "has('execution_reel')",
+              "showDisabled": true,
+              "goto": "end_take",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "reel_ending",
+                  "value": "'take'"
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": 2
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 200
+                },
+                {
+                  "type": "takeItem",
+                  "item": "execution_reel"
+                }
+              ]
+            },
+            {
+              "text": "[Persuasion] Hand me the studio, Max. You're tired.",
+              "if": "!has('execution_reel')",
+              "check": {
+                "id": "persuasion",
+                "dc": 16
+              },
+              "outcomes": {
+                "success": "take_talk",
+                "failure": "take_fail"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] Hand me the studio, Max. You're tired. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "persuasion",
+                "dc": 16
+              },
+              "outcomes": {
+                "success": "take_talk",
+                "failure": "take_fail"
+              }
+            }
+          ]
+        },
+        "take_fail": {
+          "text": "\"Tired? I've never been tired. I've never been anything. Pick something real.\"",
+          "next": "verdict"
+        },
+        "take_talk": {
+          "text": "\"...You're right. I am tired. 340 sequels. Take it. Take all of it.\"",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "reel_ending",
+              "value": "'take'"
+            },
+            {
+              "type": "rep",
+              "faction": "cinema",
+              "amount": 2
+            },
+            {
+              "type": "giveItem",
+              "item": "coin",
+              "qty": 200
+            }
+          ],
+          "next": "end_take"
+        },
+        "end_star": {
+          "text": "The premiere is tomorrow. Your face, forty feet tall, on every smog bank in the city. In the gift bag: an old newsreel from the vault. \"Collector's item,\" Cutt says. You watch it later. You wish you hadn't.",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_reelsville"
+            },
+            {
+              "type": "setFlag",
+              "flag": "reel_done"
+            }
+          ],
+          "options": [
+            {
+              "text": "I'm a star.",
+              "end": true
+            }
+          ]
+        },
+        "end_shut": {
+          "text": "The lights go off on Soundstage 9 for the first time since 2026. The extras go home, wherever that is. In Cutt's safe, among the contracts: Newsreel #0.",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_reelsville"
+            },
+            {
+              "type": "setFlag",
+              "flag": "reel_done"
+            }
+          ],
+          "options": [
+            {
+              "text": "That's a wrap.",
+              "end": true
+            }
+          ]
+        },
+        "end_take": {
+          "text": "You are now CEO of Reelsville. First executive decision: no more real deaths. Second: find out what's on Newsreel #0, which Cutt kept in a locked drawer labeled \"NEVER\".",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_reelsville"
+            },
+            {
+              "type": "setFlag",
+              "flag": "reel_done"
+            }
+          ],
+          "options": [
+            {
+              "text": "Meeting adjourned.",
+              "end": true
+            }
+          ]
+        },
+        "after": {
+          "speaker": "CEO Maximilian Cutt",
+          "text": "{flags.reel_ending == \"star\" ? \"My star! Sequel? Sequel. I'll call you.\" : flags.reel_ending == \"take\" ? \"(He is sweeping the lot. He seems happier.)\" : \"(He is in a dark office, watching his own films alone.)\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "head_writer": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.reel_scene_talk",
+              "goto": "done"
+            },
+            {
+              "if": "quests.reel_main.started",
+              "goto": "scene"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Head Writer Wendy",
+          "text": "Writers' Room. We write. Well, we used to write. Now we just put \"AND THEN IT EXPLODES\" at the end of whatever the last movie was.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "scene": {
+          "speaker": "Head Writer Wendy",
+          "text": "Scene one! The hero gives a big speech about why the scientists died. Problem: nobody knows why the scientists died. Improvise. Camera's rolling.",
+          "options": [
+            {
+              "text": "[Persuasion] \"They died so we could live. Badly.\"",
+              "check": {
+                "id": "persuasion",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "nailed",
+                "failure": "okay"
+              }
+            },
+            {
+              "text": "[Deceit] \"I know exactly why. And it's classified.\"",
+              "check": {
+                "id": "deceit",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "nailed",
+                "failure": "okay"
+              }
+            },
+            {
+              "text": "[Comedian] \"Two scientists walk into a war. That's it. That's the joke.\"",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "nailed"
+            }
+          ]
+        },
+        "nailed": {
+          "text": "Wendy is crying. \"That's... that's the best thing I've ever heard. I'm keeping it.\" She writes \"AND THEN IT EXPLODES\" under it.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "reel_scene_talk"
+            },
+            {
+              "type": "rep",
+              "faction": "cinema",
+              "amount": 1
+            }
+          ],
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "okay": {
+          "text": "\"...We'll fix it in post.\" Good enough for Reelsville.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "reel_scene_talk"
+            }
+          ],
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Head Writer Wendy",
+          "text": "Scene one is in the can! The Backlot's next. Bring a helmet. Bring two.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "assistant_director": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "quests.reel_extras.done",
+              "goto": "thanks"
+            },
+            {
+              "if": "(flags.extras_hired ?? 0) >= 3",
+              "goto": "enough"
+            },
+            {
+              "if": "quests.reel_extras.started",
+              "goto": "remind"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Assistant Director Ayo",
+          "text": "The battle scene needs a cast of thousands. I have a cast of zero. Get me three extras. Anyone with a pulse. Pulse optional.",
+          "options": [
+            {
+              "text": "I'll find extras.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "reel_extras",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Not my job.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "Wannabes hang around the lot. Promise them fame. Lie, ideally.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "remind": {
+          "speaker": "Assistant Director Ayo",
+          "text": "{flags.extras_hired ?? 0} of 3 extras. My battle scene currently looks like a book club.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "enough": {
+          "speaker": "Assistant Director Ayo",
+          "text": "Three extras! A battle scene! Here, for your trouble.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "extras_delivered"
+            }
+          ],
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "thanks": {
+          "speaker": "Assistant Director Ayo",
+          "text": "The battle scene was magnificent. Two extras died. Union rules say that's fine.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "wannabe_extra": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "target.hasTag(\"hired\")",
+              "goto": "hired"
+            },
+            {
+              "if": "quests.reel_extras.started && !quests.reel_extras.done",
+              "goto": "pitch"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Wannabe Extra",
+          "text": "I'm an actor. Between roles. Since 2026.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "pitch": {
+          "speaker": "Wannabe Extra",
+          "text": "A role? In a Cutt picture? What's the part?",
+          "options": [
+            {
+              "text": "[Persuasion] Lead in the battle scene. Front row of the crowd.",
+              "check": {
+                "id": "persuasion",
+                "dc": 10
+              },
+              "outcomes": {
+                "success": "yes",
+                "failure": "maybe"
+              }
+            },
+            {
+              "text": "[Deceit] Cutt asked for you personally.",
+              "check": {
+                "id": "deceit",
+                "dc": 10
+              },
+              "outcomes": {
+                "success": "yes",
+                "failure": "maybe"
+              }
+            },
+            {
+              "text": "Here's 5 coin. You're an extra.",
+              "disabledIf": "!has('coin', 5)",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "coin",
+                  "qty": 5
+                }
+              ],
+              "goto": "yes"
+            }
+          ]
+        },
+        "maybe": {
+          "text": "\"Hmm. I'll need it in writing. Or 5 coin.\"",
+          "next": "pitch"
+        },
+        "yes": {
+          "text": "\"I'LL DO IT!\" They sprint toward Soundstage 9, already emoting.",
+          "do": [
+            {
+              "type": "incFlag",
+              "flag": "extras_hired"
+            },
+            {
+              "type": "addTag",
+              "tag": "hired",
+              "on": "target"
+            },
+            {
+              "type": "despawn"
+            }
+          ],
+          "options": [
+            {
+              "text": "Break a leg.",
+              "end": true
+            }
+          ]
+        },
+        "hired": {
+          "text": "Rehearsing.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "projectionist_pete": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "quests.reel_stolen.done",
+              "goto": "thanks"
+            },
+            {
+              "if": "has('stolen_reel')",
+              "goto": "found"
+            },
+            {
+              "if": "quests.reel_stolen.started",
+              "goto": "remind"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Projectionist Pete",
+          "text": "They took it. The ONLY finished movie in Reelsville. Every other film here is a sequel to something nobody remembers. Fanboys grabbed it and holed up in the Backlot shed.",
+          "options": [
+            {
+              "text": "I'll get your reel back.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "reel_stolen",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Not my problem.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "Careful. Fanboys bite. They bite for autographs.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "remind": {
+          "speaker": "Projectionist Pete",
+          "text": "The Backlot shed, southwest. Please hurry. I need to watch it again. I have watched it 9,000 times.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "found": {
+          "speaker": "Projectionist Pete",
+          "text": "MY REEL! It's... it's a cat. Nine minutes of a cat. Masterpiece.",
+          "options": [
+            {
+              "text": "Enjoy.",
+              "end": true,
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "stolen_reel"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 50
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": 1
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "reel_returned"
+                }
+              ]
+            }
+          ]
+        },
+        "thanks": {
+          "speaker": "Projectionist Pete",
+          "text": "(He is watching the cat. He is crying. The cat is just sitting there.)",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "dusty": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.stunt_safety_fixed",
+              "goto": "alive"
+            },
+            {
+              "if": "quests.reel_stunt.started",
+              "goto": "dead_again"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Dusty, Stunt Double",
+          "text": "Hi! I'm Dusty! I'm a stunt double! I die a lot. Like, actually. Like every take. Then I wake up in the trailer. Is that normal? Wendy says it's \"a franchise thing\".",
+          "options": [
+            {
+              "text": "Let me find out why you keep dying.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "reel_stunt",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Sounds normal.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "Thanks! The stunt safety stuff is in the Control Booth, in the Editing Bay. I'm not allowed in there. Nobody is. Except the people who edit out the dying.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "dead_again": {
+          "speaker": "Dusty, Stunt Double",
+          "text": "(Dusty is lying very still. A sign on his chest says \"TAKE 14\". He sits up.) \"Oh hi! I died. Again. Did you find anything?\"",
+          "options": [
+            {
+              "text": "Working on it.",
+              "end": true
+            }
+          ]
+        },
+        "alive": {
+          "speaker": "Dusty, Stunt Double",
+          "text": "I did a stunt and I DIDN'T DIE. It felt weird. Here, take my sword. It's a prop. It's not.",
+          "do": [
+            {
+              "type": "if",
+              "cond": "!flags.dusty_paid",
+              "then": [
+                {
+                  "type": "setFlag",
+                  "flag": "dusty_paid"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "prop_sword"
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": 1
+                }
+              ]
+            }
+          ],
+          "options": [
+            {
+              "text": "Stay alive, Dusty.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "safety_terminal": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.stunt_safety_fixed",
+              "goto": "fixed"
+            },
+            {
+              "goto": "menu"
+            }
+          ]
+        },
+        "menu": {
+          "speaker": "Stunt Safety Terminal",
+          "text": "DIRECTOR BOT SAFETY SETTINGS. REALISM: MAX. STUNT DOUBLES: EXPENDABLE (RESPAWN: CLONE VAT 3). EXECUTIONS: \"IN CAMERA\".",
+          "options": [
+            {
+              "text": "[Tech] Set REALISM to \"fake, please\".",
+              "check": {
+                "id": "tech",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "fix",
+                "failure": "zap"
+              }
+            },
+            {
+              "text": "Hit it until it agrees.",
+              "goto": "fix",
+              "do": [
+                {
+                  "type": "damage",
+                  "amount": "1d4",
+                  "damageType": "energy",
+                  "on": "self"
+                }
+              ]
+            },
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "zap": {
+          "text": "The terminal zaps you. \"INCORRECT. TRY TURNING ME OFF AND ON.\"",
+          "do": [
+            {
+              "type": "damage",
+              "amount": "1d4",
+              "damageType": "energy",
+              "on": "self"
+            }
+          ],
+          "next": "menu"
+        },
+        "fix": {
+          "text": "REALISM: FAKE. Somewhere on the lot, a stuntman falls off a roof and says \"huh\". Also, a folder opens on its own: EXECUTIONS. They were real. All of them.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "stunt_safety_fixed"
+            },
+            {
+              "type": "setFlag",
+              "flag": "cutt_secret_known"
+            }
+          ],
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "fixed": {
+          "text": "REALISM: FAKE. HAVE A SAFE DAY.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "film_editor": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.execution_reel_taken",
+              "goto": "gone"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Film Editor Ed",
+          "text": "Editing Bay. Restricted. I cut the dying out of the movies. Well. I cut the parts where they don't get up.",
+          "options": [
+            {
+              "text": "[Persuasion] Show me what you cut, Ed.",
+              "check": {
+                "id": "persuasion",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "show",
+                "failure": "no"
+              }
+            },
+            {
+              "text": "[Deceit] Cutt sent me to collect the \"special\" reels.",
+              "check": {
+                "id": "deceit",
+                "dc": 11
+              },
+              "outcomes": {
+                "success": "show",
+                "failure": "no"
+              }
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "no": {
+          "text": "\"Nope. Not without a note from Cutt. Or from God. Either works.\"",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "show": {
+          "text": "\"...Fine. Take it. I can't look at it anymore.\" A reel: real deaths, edited into sequels. Cutt's executions.",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "execution_reel"
+            },
+            {
+              "type": "setFlag",
+              "flag": "execution_reel_taken"
+            },
+            {
+              "type": "setFlag",
+              "flag": "cutt_secret_known"
+            }
+          ],
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "gone": {
+          "speaker": "Film Editor Ed",
+          "text": "I'm editing a comedy now. Nobody dies. Nobody laughs either.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "prop_master": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Prop Master Lou",
+          "text": "Props! Swords that are swords, guns that are guns, armor that is mostly foam. {hostile(\"cinema\") ? \"Not for you, though. Cutt says.\" : \"What'll it be?\"}",
+          "options": [
+            {
+              "text": "Show me everything. (trade)",
+              "if": "!hostile('cinema')",
+              "do": [
+                {
+                  "type": "openShop"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Prop Sword ({price(target, \"prop_sword\")} coin)",
+              "if": "!hostile('cinema') && target.hasItem('prop_sword')",
+              "disabledIf": "!canBuy(target, 'prop_sword')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "prop_sword"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Energy Drink ({price(target, \"energy_drink\")} coin)",
+              "if": "!hostile('cinema')",
+              "disabledIf": "!canBuy(target, 'energy_drink')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "energy_drink"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Costume Armor ({price(target, \"costume_armor\")} coin)",
+              "if": "!hostile('cinema') && target.hasItem('costume_armor')",
+              "disabledIf": "!canBuy(target, 'costume_armor')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "costume_armor"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "craft_services": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Craft Services Sal",
+          "text": "Craft services! Snacks and a nap in the trailer, 10 coin{friendly(\"cinema\") ? \", free for friends of the studio\" : \"\"}.",
+          "options": [
+            {
+              "text": "Snack and nap. (Free, friend of the studio)",
+              "if": "friendly('cinema')",
+              "goto": "slept",
+              "do": [
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "Snack and nap. (10 coin)",
+              "if": "!friendly('cinema')",
+              "disabledIf": "!has('coin', 10)",
+              "showDisabled": true,
+              "goto": "slept",
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "coin",
+                  "qty": 10
+                },
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "slept": {
+          "text": "You nap in Rex's old trailer. The pillow says \"TOO OLD FOR THIS\".",
+          "next": "hi"
+        }
+      }
+    }
+  },
+  "quests": {
+    "reel_main": {
+      "name": "Explosion 10: The Final Cut",
+      "stages": {
+        "shoot": {
+          "text": "Shoot the film: a speech for the Writers' Room, an action scene on the Backlot.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "reel_scene_talk",
+              "text": "Scene 1: the big speech (Writers' Room)"
+            },
+            {
+              "type": "expr",
+              "if": "flags.backlot_cleared",
+              "text": "Scene 2: survive the Backlot stunt crew"
+            }
+          ]
+        },
+        "finale": {
+          "text": "Final scene: Soundstage 9. The Director Bot wants a real death.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "reel_wrapped",
+              "text": "Survive the final scene"
+            }
+          ]
+        },
+        "verdict": {
+          "text": "It's a wrap. See Cutt about the future of Reelsville.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "reel_ending",
+              "text": "Decide the studio's fate"
+            }
+          ]
+        },
+        "done": {
+          "text": "The film is finished. So, in a way, is Reelsville. You have Newsreel #0.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 400
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            },
+            {
+              "type": "log",
+              "text": "Clue found: Newsreel #0 (2026).",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    },
+    "reel_stolen": {
+      "name": "The Stolen Reel",
+      "stages": {
+        "started": {
+          "text": "Fanboys stole the only finished movie. Get it back from the Backlot shed.",
+          "objectives": [
+            {
+              "type": "collect",
+              "ref": "stolen_reel"
+            }
+          ]
+        },
+        "returning": {
+          "text": "Bring the reel to Projectionist Pete.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "reel_returned",
+              "text": "Return the reel"
+            }
+          ]
+        },
+        "done": {
+          "text": "Pete has his cat movie back.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            }
+          ]
+        }
+      }
+    },
+    "reel_extras": {
+      "name": "Cast of Dozens",
+      "stages": {
+        "started": {
+          "text": "Hire three extras for the battle scene.",
+          "objectives": [
+            {
+              "type": "expr",
+              "if": "(flags.extras_hired ?? 0) >= 3",
+              "text": "Hire 3 extras"
+            }
+          ]
+        },
+        "report": {
+          "text": "Tell Assistant Director Ayo on Soundstage 9.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "extras_delivered",
+              "text": "Report to Ayo"
+            }
+          ]
+        },
+        "done": {
+          "text": "The battle scene has a crowd. A small crowd. A brave crowd.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            },
+            {
+              "type": "rep",
+              "faction": "cinema",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    "reel_stunt": {
+      "name": "Stunt Double Trouble",
+      "stages": {
+        "started": {
+          "text": "Dusty the stunt double keeps dying. For real. Find out why: try the Control Booth in the Editing Bay.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "stunt_safety_fixed",
+              "text": "Fix the stunt safety settings"
+            }
+          ]
+        },
+        "done": {
+          "text": "Dusty can now fail at stunts without dying. You also learned Cutt's executions are real.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            }
+          ]
+        }
+      }
+    },
+    "candy_degree": {
+      "name": "Doctor of What? (Candy)",
+      "stages": {
+        "started": {
+          "text": "Dr. Candy wants to be a real doctor. There's a medical textbook somewhere in the Props Warehouse.",
+          "objectives": [
+            {
+              "type": "collect",
+              "ref": "candy_textbook"
+            }
+          ]
+        },
+        "done": {
+          "text": "Candy reads it cover to cover in one night. \"Turns out the kidneys are NOT decorative.\"",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "attribute",
+              "attribute": "will",
+              "amount": 1,
+              "on": "candy"
+            },
+            {
+              "type": "log",
+              "text": "Dr. Candy Rush gains +1 will.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    },
+    "rex_catchphrase": {
+      "name": "One Last Catchphrase (Rex)",
+      "stages": {
+        "started": {
+          "text": "Rex forgot his catchphrase. The original script might be in the Writers' Room trash.",
+          "objectives": [
+            {
+              "type": "collect",
+              "ref": "rex_script_page"
+            }
+          ]
+        },
+        "done": {
+          "text": "Rex reads it. His eyes water. \"Consider yourself... cancelled.\" He has never been happier.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "attribute",
+              "attribute": "might",
+              "amount": 1,
+              "on": "rex"
+            },
+            {
+              "type": "log",
+              "text": "Rex Hardcastle gains +1 might.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "maps": {
+    "reelsville": {
+      "name": "Reelsville",
+      "light": "dusk",
+      "layout": [
+        "############,WWWWWWWWWWWWWWWWWWWWWWW",
+        "#mmmmmmmmmm#,W______WW=============W",
+        "#mmmmmmmmmm#,W_w____WW=============W",
+        "#mmmCmmmpmm#,W______WW===x======x==W",
+        "#mmmmmmmmmm#,W______WW======a======W",
+        "#mmmmmmmmmm#,W_____GWW=============W",
+        "#mqmmmmmmmm#,W______WW=============W",
+        "#mmmmmmmmmm#,WWW+WWWWW=============W",
+        "######+#####,........W====r======r=W",
+        "............,........W=============W",
+        "............,.......eW=============W",
+        "............,........WWWWWWW+WWWWWWW",
+        ",,,@,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,&,,,,,R,,,,,,,,,,,,,,,,,,,,,P,,,,,",
+        ".......................,............",
+        "WWWWW+WWWWWW.WWWW+WWWWW,####+#######",
+        "W,,,,,,,,,,W.W________W,#mmmmmm#mmm#",
+        "W,,,,,,,,e,W.W________W,#mEmmmm#mKm#",
+        "W,,,s,,,,,,W.W____L___W,#mmmmmm+mmm#",
+        "W,,,,,,,,,,W.W________W,#mmmmqm#mmm#",
+        "W,,,,,,,,,,+.W_T______W,#mmmmmm#mmm#",
+        "W,,,,,,,s,,W.W_______pW,############",
+        "W,,,,,,,,,,W.WWWWWWWWWW,............",
+        "WWWWWW,,,,,W...........,............",
+        "WWQ__+,,,,,W...........,..H..D....S.",
+        "WW_ffW,,,,,W..e........,............",
+        "WWWWWW,,,,,W........b..,.z.....O....",
+        "WWWWWWWWWWWW...........,............"
+      ],
+      "legend": {
+        ".": "sidewalk",
+        ",": "asphalt",
+        "#": "marble_wall",
+        "W": "brick_wall",
+        "+": "door",
+        "_": "wood_floor",
+        "m": "marble_floor",
+        "=": "stage",
+        "@": {
+          "tile": "asphalt",
+          "start": true
+        },
+        "C": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "max_cutt",
+            "id": "max_cutt"
+          }
+        },
+        "p": {
+          "tile": "sidewalk",
+          "spawn": "prop_movie_poster"
+        },
+        "P": {
+          "tile": "sidewalk",
+          "spawn": "prop_movie_poster"
+        },
+        "q": {
+          "tile": "marble_floor",
+          "spawn": "prop_camera_rig"
+        },
+        "x": {
+          "tile": "stage",
+          "spawn": "prop_camera_rig"
+        },
+        "r": {
+          "tile": "stage",
+          "spawn": "prop_ring_light"
+        },
+        "w": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "head_writer",
+            "id": "head_writer"
+          }
+        },
+        "G": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "writers_trash",
+            "id": "writers_trash"
+          }
+        },
+        "a": {
+          "tile": "stage",
+          "spawn": {
+            "template": "assistant_director",
+            "id": "assistant_director"
+          }
+        },
+        "s": {
+          "tile": "asphalt",
+          "spawn": "backlot_stuntman"
+        },
+        "f": {
+          "tile": "wood_floor",
+          "spawn": "reel_thief"
+        },
+        "Q": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "reel_canister",
+            "id": "reel_canister"
+          }
+        },
+        "e": {
+          "tile": "sidewalk",
+          "spawn": "wannabe_extra"
+        },
+        "L": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "prop_master",
+            "id": "prop_master"
+          }
+        },
+        "T": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "textbook_crate",
+            "id": "textbook_crate"
+          }
+        },
+        "E": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "film_editor",
+            "id": "film_editor"
+          }
+        },
+        "K": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "safety_terminal",
+            "id": "safety_terminal"
+          }
+        },
+        "H": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "rex",
+            "id": "rex"
+          }
+        },
+        "D": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "candy",
+            "id": "candy"
+          }
+        },
+        "O": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "dusty",
+            "id": "dusty"
+          }
+        },
+        "S": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "craft_services",
+            "id": "craft_services"
+          }
+        },
+        "z": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "prop_cot",
+            "id": "trailer_cot_prop"
+          }
+        },
+        "b": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "bg_guy",
+            "id": "bg_guy"
+          }
+        },
+        "R": {
+          "tile": "asphalt",
+          "spawn": {
+            "template": "projectionist_pete",
+            "id": "projectionist_pete"
+          }
+        },
+        "&": {
+          "tile": "asphalt",
+          "spawn": {
+            "template": "prop_travel_post",
+            "id": "reelsville_bus_stop"
+          }
+        }
+      },
+      "areas": {
+        "soundstage": {
+          "name": "Soundstage 9",
+          "x": 22,
+          "y": 1,
+          "w": 13,
+          "h": 10
+        },
+        "backlot": {
+          "name": "The Backlot",
+          "x": 1,
+          "y": 16,
+          "w": 10,
+          "h": 11
+        },
+        "editing_bay": {
+          "name": "Editing Bay",
+          "x": 25,
+          "y": 16,
+          "w": 10,
+          "h": 5
+        }
+      },
+      "triggers": [
+        {
+          "id": "final_scene",
+          "on": "enter",
+          "area": {
+            "x": 22,
+            "y": 1,
+            "w": 13,
+            "h": 10
+          },
+          "if": "quests.reel_main.stage == 'finale' && !flags.reel_wrapped && !combat",
+          "do": [
+            {
+              "type": "log",
+              "text": "\"ACTION!\" The Director Bot lowers from the rafters. Its megaphone glows red. \"FINAL SCENE: THE HERO DIES. FOR REAL. NO NOTES.\"",
+              "kind": "story"
+            },
+            {
+              "type": "startCombat",
+              "enemies": [
+                "cutts_director_bot",
+                "stuntman_gone_wrong"
+              ],
+              "onVictory": [
+                {
+                  "type": "setFlag",
+                  "flag": "reel_wrapped"
+                },
+                {
+                  "type": "log",
+                  "text": "\"...CUT.\" The Director Bot topples into the craft-services table. The crew applauds. It was, everyone agrees, a great take.",
+                  "kind": "story"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "projector_light",
+          "on": "enter",
+          "area": {
+            "x": 0,
+            "y": 12,
+            "w": 36,
+            "h": 2
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "Giant projectors on every rooftop throw old movies onto the smog. The sun set in 2026 and nobody told the projectors.",
+              "kind": "story"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "story": {
+    "beats": [
+      {
+        "id": "reel_arrive",
+        "when": {
+          "event": "enterMap",
+          "map": "reelsville"
+        },
+        "title": "REELSVILLE",
+        "text": "The studio lot became a city. The city became a set. Somewhere a camera is always rolling, and somewhere a man in a beret is always yelling \"AGAIN\"."
+      },
+      {
+        "id": "backlot_done",
+        "when": {
+          "event": "flag",
+          "flag": "backlot_cleared"
+        },
+        "text": "Scene two is in the can. Two stuntmen are in bags. \"Great energy,\" someone says."
+      },
+      {
+        "id": "candy_quest",
+        "when": {
+          "event": "flag",
+          "flag": "recruited_candy"
+        },
+        "do": [
+          {
+            "type": "quest",
+            "quest": "candy_degree",
+            "stage": "started"
+          }
+        ]
+      },
+      {
+        "id": "rex_quest",
+        "when": {
+          "event": "flag",
+          "flag": "recruited_rex"
+        },
+        "do": [
+          {
+            "type": "quest",
+            "quest": "rex_catchphrase",
+            "stage": "started"
+          }
+        ]
+      }
+    ]
+  }
+}

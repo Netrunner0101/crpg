@@ -1,0 +1,543 @@
+{
+  "id": "eotw.lab",
+  "name": "EndOfTheWorld: The Abandoned Lab",
+  "ruleset": "eotw",
+  "description": "Dungeon 2: a cave and the lab inside it. Failed experiments, security drones and the logs that reveal the conspiracy.",
+  "items": {
+    "lab_coat": {
+      "name": "Lab Coat",
+      "slot": "armor",
+      "guard": 2,
+      "value": 120,
+      "modifiers": {
+        "wits": 1,
+        "tech": 1
+      },
+      "grantsTags": [
+        "resist_radiation"
+      ],
+      "description": "Clean, pressed, terrifying. +1 wits, +1 tech, resists radiation. Idiots step aside when you wear it."
+    },
+    "null_keycard": {
+      "name": "Dr. Null's Keycard",
+      "value": 0,
+      "description": "Level ∞ clearance. The photo is of a woman who has never once been surprised."
+    }
+  },
+  "templates": {
+    "failed_experiment": {
+      "extends": "mutant_subscriber",
+      "name": "Failed Experiment",
+      "aggro": 4,
+      "meta": {
+        "quips": [
+          "Hy... po... thesis...",
+          "Control... group..."
+        ]
+      }
+    },
+    "lab_drone": {
+      "extends": "security_drone",
+      "name": "Lab Security Drone",
+      "aggro": 4
+    },
+    "lab_bones": {
+      "extends": "prop_sandbags",
+      "name": "Bone Pile",
+      "model": [
+        {
+          "type": "box",
+          "x": -3,
+          "y": 2,
+          "z": 0,
+          "w": 14,
+          "d": 2,
+          "h": 2,
+          "color": "#e8e2cf",
+          "pattern": "plain",
+          "turn": 30
+        },
+        {
+          "type": "sphere",
+          "x": 2,
+          "y": 4,
+          "z": 0,
+          "w": 7,
+          "d": 7,
+          "h": 7,
+          "color": "#e8e2cf",
+          "pattern": "plain"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "Bones in a lab coat, name tag: \"INTERN\". The interns didn't get the memo. Interns never get the memo."
+        }
+      ]
+    },
+    "lab_recorder": {
+      "extends": "prop_terminal",
+      "name": "Tape Recorder",
+      "dialogue": "lab_recorder",
+      "interact": null
+    },
+    "lab_terminal_a": {
+      "extends": "prop_terminal",
+      "name": "Lab A Terminal",
+      "dialogue": "lab_terminal_a",
+      "interact": null
+    },
+    "cryo_manifest": {
+      "extends": "prop_terminal",
+      "name": "Cryo Manifest",
+      "dialogue": "cryo_manifest",
+      "interact": null
+    },
+    "null_mainframe": {
+      "extends": "prop_terminal",
+      "name": "Dr. Null's Mainframe",
+      "dialogue": "null_mainframe",
+      "interact": null
+    },
+    "empty_cryo_pod": {
+      "extends": "prop_cryo_pod",
+      "name": "Empty Cryo Pod",
+      "interact": [
+        {
+          "type": "log",
+          "text": "Empty. The nameplate reads \"DR. ____\". Every nameplate in here has been scratched off by the same hand."
+        }
+      ]
+    },
+    "lab_coat_rack": {
+      "extends": "prop_locker",
+      "name": "Coat Rack",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.lab_coat_taken",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "lab_coat_taken"
+            },
+            {
+              "type": "giveItem",
+              "item": "lab_coat"
+            },
+            {
+              "type": "giveItem",
+              "item": "periodic_table"
+            },
+            {
+              "type": "giveItem",
+              "item": "mega_drink"
+            },
+            {
+              "type": "log",
+              "text": "A lab coat, pressed and clean. A periodic table. A MEGA drink with a sticky note: \"for the all-nighter\"."
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Empty hangers. They look like question marks."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dialogues": {
+    "lab_recorder": {
+      "start": "play",
+      "nodes": {
+        "play": {
+          "speaker": "Tape Recorder (2026)",
+          "text": "\"Log 1. Dr. Null here. The committee has voted. Eleven to nothing. One abstention: Dr. Petri, who was in the bathroom. We are tired. Tired of explaining vaccines to senators. Tired of explaining gravity to influencers. Tired of being right and ignored. So: we will stop explaining.\"",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "lab_log_1"
+            }
+          ],
+          "options": [
+            {
+              "text": "Stop the tape.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "lab_terminal_a": {
+      "start": "read",
+      "nodes": {
+        "read": {
+          "speaker": "Lab A Terminal",
+          "text": "LOG 2. \"Phase one: defund ourselves, loudly, through a friendly senator. Phase two: fund distraction: films, feeds, sequels. Phase three: disable the early warnings. Phase four: a short war. Very short. Targets: every lab, every university, every research center. Including this one. Especially this one. The world will think we died. The world will be right about one thing for once: we're gone.\"",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "lab_log_2"
+            }
+          ],
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "cryo_manifest": {
+      "start": "read",
+      "nodes": {
+        "read": {
+          "speaker": "Cryo Manifest",
+          "text": "LOG 3. \"Bodies for the obituaries: clones, grown in the cavern. Some of them didn't come out right. Leave them. Real us: cryo here, then transport to the Facility when the dust settles. The survivors up top will be the ones who never ask questions. That is the point. Nobody will come looking.\"",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "lab_log_3"
+            }
+          ],
+          "options": [
+            {
+              "text": "Somebody came looking.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "null_mainframe": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.lab_revealed",
+              "goto": "done"
+            },
+            {
+              "if": "flags.lab_log_1 && flags.lab_log_2 && flags.lab_log_3",
+              "goto": "reveal"
+            },
+            {
+              "goto": "locked"
+            }
+          ]
+        },
+        "locked": {
+          "speaker": "Dr. Null's Mainframe",
+          "text": "ACCESS: READ THE LOGS FIRST. (This machine respects due diligence.)",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "reveal": {
+          "speaker": "Dr. Null's Mainframe",
+          "text": "CROSS-REFERENCE YOUR EVIDENCE? {has(\"clue_podium\") ? \"Senate Minutes: 'sponsored by A Concerned Citizen, PhD'. \" : \"\"}{has(\"clue_reelsville\") ? \"Newsreel #0: a lab coat thanking Cutt. \" : \"\"}{has(\"clue_clickburg\") ? \"The Foundation for Calm's contract. \" : \"\"}{has(\"clue_fortbytes\") ? \"Form 77-X: early warnings disabled by a Science Liaison.\" : \"\"}",
+          "options": [
+            {
+              "text": "Cross-reference everything.",
+              "goto": "truth"
+            }
+          ]
+        },
+        "truth": {
+          "text": "MATCH: DR. ADA NULL, SCIENCE LIAISON, CONCERNED CITIZEN PhD, FOUNDER OF THE FOUNDATION FOR CALM. The scientists didn't die. They engineered the war, faked their deaths and left the world to the people least likely to notice. A few are still alive, in a hidden facility under the ice. The mainframe prints coordinates, and a spare keycard slides out of a slot labeled \"IN CASE I FORGET\".",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "lab_revealed"
+            },
+            {
+              "type": "giveItem",
+              "item": "null_keycard"
+            },
+            {
+              "type": "setFlag",
+              "flag": "travel_facility"
+            }
+          ],
+          "options": [
+            {
+              "text": "They're alive.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Dr. Null's Mainframe",
+          "text": "COORDINATES SENT. HAVE A RATIONAL DAY.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "quests": {
+    "lab_main": {
+      "name": "The Abandoned Lab",
+      "stages": {
+        "explore": {
+          "text": "Three clues point to the same doctor. Search the Abandoned Lab for her logs.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "lab_log_1",
+              "text": "Play the tape in the cavern"
+            },
+            {
+              "type": "flag",
+              "flag": "lab_log_2",
+              "text": "Read the Lab A terminal"
+            },
+            {
+              "type": "flag",
+              "flag": "lab_log_3",
+              "text": "Read the cryo manifest"
+            }
+          ]
+        },
+        "reveal": {
+          "text": "Cross-reference the logs on Dr. Null's mainframe in the server room.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "lab_revealed",
+              "text": "Use the mainframe"
+            }
+          ]
+        },
+        "done": {
+          "text": "The scientists faked their deaths and engineered the war. Some are alive in a hidden facility. You have the coordinates and a keycard.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 500
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    }
+  },
+  "maps": {
+    "lab": {
+      "name": "The Abandoned Lab",
+      "light": "cave",
+      "layout": [
+        "##############################",
+        "################SSSSSSSSSSSSS#",
+        "################S:::::S:::::S#",
+        "################S:T:::S:Q:Q:S#",
+        "################S:::::S:::::S#",
+        "################S::k::S:::::S#",
+        "#...........####S:::::S:Q:::S#",
+        "#........m..####S:::::+:::::S#",
+        "#..m........####S:::d:S::::CS#",
+        "#...............S:::::S:::::S#",
+        "#.....R.........+:::::::::::S#",
+        "#.........b.....SSSSSS+SSSSSS#",
+        "#...........##########.#######",
+        "####...#########SSSSSS+SSSSSS#",
+        "####...#########S:::::::::::S#",
+        "####...#########S:::::::::::S#",
+        "####...#########S::d::::::::S#",
+        "####...#########S::::::::d::S#",
+        "####...#########S:::::::::::S#",
+        "#.......########S::::K::::::S#",
+        "#.......########S::::::::::NS#",
+        "#.&.@...########Sz::::::::::S#",
+        "#.......########SSSSSSSSSSSSS#",
+        "##############################"
+      ],
+      "legend": {
+        "#": "rock",
+        ".": "cave_floor",
+        "S": "steel_wall",
+        ":": "lab_tile",
+        "+": "bunker_door",
+        "@": {
+          "tile": "cave_floor",
+          "start": true
+        },
+        "&": {
+          "tile": "cave_floor",
+          "spawn": {
+            "template": "prop_travel_post",
+            "id": "lab_bus_stop"
+          }
+        },
+        "m": {
+          "tile": "cave_floor",
+          "spawn": "failed_experiment"
+        },
+        "R": {
+          "tile": "cave_floor",
+          "spawn": {
+            "template": "lab_recorder",
+            "id": "lab_recorder"
+          }
+        },
+        "b": {
+          "tile": "cave_floor",
+          "spawn": "lab_bones"
+        },
+        "T": {
+          "tile": "lab_tile",
+          "spawn": {
+            "template": "lab_terminal_a",
+            "id": "lab_terminal_a"
+          }
+        },
+        "k": {
+          "tile": "lab_tile",
+          "spawn": {
+            "template": "lab_coat_rack",
+            "id": "lab_coat_rack"
+          }
+        },
+        "d": {
+          "tile": "lab_tile",
+          "spawn": "lab_drone"
+        },
+        "Q": {
+          "tile": "lab_tile",
+          "spawn": "empty_cryo_pod"
+        },
+        "C": {
+          "tile": "lab_tile",
+          "spawn": {
+            "template": "cryo_manifest",
+            "id": "cryo_manifest"
+          }
+        },
+        "N": {
+          "tile": "lab_tile",
+          "spawn": {
+            "template": "null_mainframe",
+            "id": "null_mainframe"
+          }
+        },
+        "z": {
+          "tile": "lab_tile",
+          "spawn": {
+            "template": "prop_cot",
+            "id": "lab_cot"
+          }
+        },
+        "K": {
+          "tile": "lab_tile",
+          "spawn": "prop_terminal"
+        }
+      },
+      "areas": {
+        "cavern": {
+          "name": "Cavern of Failed Experiments",
+          "x": 1,
+          "y": 6,
+          "w": 11,
+          "h": 7
+        },
+        "lab_a": {
+          "name": "Lab A",
+          "x": 17,
+          "y": 2,
+          "w": 5,
+          "h": 8
+        },
+        "server_room": {
+          "name": "Server Room",
+          "x": 17,
+          "y": 14,
+          "w": 11,
+          "h": 8
+        }
+      },
+      "triggers": [
+        {
+          "id": "lab_smell",
+          "on": "enter",
+          "area": {
+            "x": 1,
+            "y": 6,
+            "w": 11,
+            "h": 7
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "The cavern smells of formaldehyde and something that used to be ambition. Things in here were made, not born.",
+              "kind": "story"
+            }
+          ]
+        },
+        {
+          "id": "lab_door",
+          "on": "enter",
+          "area": {
+            "x": 17,
+            "y": 2,
+            "w": 11,
+            "h": 9
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "Clean. Too clean. Somebody left in a hurry, but somebody also came back to dust.",
+              "kind": "story"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "story": {
+    "beats": [
+      {
+        "id": "lab_arrive",
+        "when": {
+          "event": "enterMap",
+          "map": "lab"
+        },
+        "title": "THE ABANDONED LAB",
+        "text": "The clues all point to one place: a lab in a cave that no map admits exists. The bus driver refuses to wait. \"Science stuff,\" he says, and spits.",
+        "do": [
+          {
+            "type": "quest",
+            "quest": "lab_main",
+            "stage": "explore"
+          }
+        ]
+      },
+      {
+        "id": "lab_reveal",
+        "when": {
+          "event": "flag",
+          "flag": "lab_revealed"
+        },
+        "title": "THE CONSPIRACY",
+        "text": "They didn't die. They left. They left on purpose, and they left you the idiots."
+      }
+    ]
+  }
+}

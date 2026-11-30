@@ -7,6 +7,7 @@ import { storyUI } from './story.js';
 import { rulesUI } from './rules.js';
 import { lookStudio } from './looks.js';
 import { modelStudio } from './objects.js';
+import { worldUI } from './world.js';
 import { defaultModel } from '../../src/render/model.js';
 import { weaponShape } from '../../src/render/look.js';
 import { rulesets, rulesetFor, normalizeRules, RULE_PRESETS } from '../../rulesets/index.js';
@@ -133,6 +134,8 @@ function switchRules(next) {
   rulesPage.reset();
   render();
 }
+
+const world = worldUI({ h, options, P, creator: () => creator, render: () => render(), changed: () => save() });
 
 const rulesPage = rulesUI({
   h, options, P,
@@ -356,6 +359,8 @@ function renderNav() {
   nav.replaceChildren(
     h('button', { class: `entry storyentry${sel.list === 'rules' ? ' sel' : ''}`, onclick: () => go('rules', null) },
       h('span', { class: 'g' }, '⚙'), ' Rules ', h('small', {}, `${creator.ruleset.name}: dice, attributes, classes`)),
+    h('button', { class: `entry storyentry${sel.list === 'tiles' ? ' sel' : ''}`, onclick: () => go('tiles', null) },
+      h('span', { class: 'g' }, '🧱'), ' Tiles ', h('small', {}, `${(P().tiles ?? []).length} of your own: themes, patterns, heights`)),
     h('button', { class: `entry storyentry${sel.list === 'story' ? ' sel' : ''}`, onclick: () => go('story', null) },
       h('span', { class: 'g' }, '📖'), ' Story ', h('small', {}, 'opening, chapters, endings, flags')));
   for (const [list, def] of Object.entries(LISTS)) {
@@ -383,7 +388,9 @@ function render() {
   const key = `${sel.list}:${sel.id}:${!!sel.creating}`;
   if (key !== lastSel) { lastSel = key; if (ed.getBoundingClientRect().top < 0) scrollTo({ top: 0 }); }
   if (sel.list === 'story') { mapUI.m = null; ed.append(story.storyEditor()); return; }
+  if (sel.list !== 'tiles') world.dispose();
   if (sel.list === 'rules') { mapUI.m = null; ed.append(rulesPage.rulesEditor()); return; }
+  if (sel.list === 'tiles') { mapUI.m = null; ed.append(world.tilesEditor()); return; }
   const def = LISTS[sel.list];
   const spec = P()[sel.list].find((s) => s.id === sel.id);
   if (sel.list !== 'maps' || !spec) { mapUI.m = null; }
@@ -473,7 +480,7 @@ const undoStack = new Map(); // map id → snapshots
 
 function snapshot(m) {
   const stack = undoStack.get(m.id) ?? [];
-  stack.push(JSON.stringify({ rows: m.rows, placements: m.placements, exits: m.exits, encounters: m.encounters, areas: m.areas }));
+  stack.push(JSON.stringify({ rows: m.rows, placements: m.placements, exits: m.exits, encounters: m.encounters, areas: m.areas, heights: m.heights ?? null, decor: m.decor ?? null }));
   if (stack.length > 60) stack.shift();
   undoStack.set(m.id, stack);
 }
@@ -481,6 +488,8 @@ function undo(m) {
   const snap = undoStack.get(m.id)?.pop();
   if (!snap) return;
   Object.assign(m, JSON.parse(snap));
+  if (!m.heights) delete m.heights;
+  if (!m.decor) delete m.decor;
   save(); render();
 }
 
@@ -493,7 +502,9 @@ function placeables() {
 }
 
 function mapScene(m) {
-  return sceneFromMapSpec(creator, m, { palette: TILE_PALETTE, objectKinds: OBJECT_KINDS, highlight: tool.mode === 'place' ? tool.ref : null });
+  const scene = sceneFromMapSpec(creator, m, { palette: creator.palette(), objectKinds: OBJECT_KINDS, highlight: tool.mode === 'place' ? tool.ref : null });
+  if (mapUI.noLight) scene.light = null; // painting is easier in daylight
+  return scene;
 }
 
 function ensureRenderer(m) {
@@ -575,6 +586,7 @@ function pointerDown(m, c) {
   if (['encounter', 'area'].includes(t.mode) || (t.mode === 'terrain' && ['rect', 'room'].includes(t.shape))) return; // drag a rectangle
   snapshot(m);
   if (t.mode === 'terrain' && t.shape === 'brush') { setTile(m, c.x, c.y, t.char); redrawMap(c); return; }
+  if (t.mode === 'height' || t.mode === 'decor') { world.applyBrush(m, c, t); redrawMap(c); return; }
   if (t.mode === 'terrain' && t.shape === 'fill') { floodFill(m, c, t.char); }
   else if (t.mode === 'place' && t.ref) {
     m.placements = m.placements.filter((p) => !(p.x === c.x && p.y === c.y));
@@ -601,6 +613,7 @@ function pointerDown(m, c) {
 function pointerMove(m, c) {
   const t = tool;
   if (mapUI.down && t.mode === 'terrain' && t.shape === 'brush') { setTile(m, c.x, c.y, t.char); redrawMap(c); return; }
+  if (mapUI.down && (t.mode === 'height' || t.mode === 'decor')) { world.applyBrush(m, c, t); redrawMap(c); return; }
   if (mapUI.down && (['encounter', 'area'].includes(t.mode) || (t.mode === 'terrain' && ['rect', 'room'].includes(t.shape)))) {
     redrawMap({ ...c, rect: rectOf(mapUI.down, c) }); return;
   }
@@ -609,13 +622,13 @@ function pointerMove(m, c) {
 
 function pointerUp(m, from, to) {
   const t = tool;
-  if (t.mode === 'terrain' && t.shape === 'brush') { save(); return; }
+  if ((t.mode === 'terrain' && t.shape === 'brush') || t.mode === 'height' || t.mode === 'decor') { save(); return; }
   const r = clampRect(m, rectOf(from, to));
   if (r.w <= 0 || r.h <= 0) return;
   if (t.mode === 'terrain' && (t.shape === 'rect' || t.shape === 'room')) {
     snapshot(m);
     // Room: a floor tile gets matching walls; a wall tile gets a plain floor inside
-    const solid = TILE_PALETTE[t.char]?.passable === false && t.char !== ' ';
+    const solid = creator.palette()[t.char]?.passable === false && t.char !== ' ';
     const floor = solid ? (t.char === 'X' ? '_' : '.') : t.char;
     const wall = solid ? t.char : wallFor(t.char);
     for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
@@ -644,7 +657,8 @@ function describeCell(m, c) {
   const look = Object.fromEntries(placeables().map((t) => [t.id, t]));
   const here = (m.placements ?? []).filter((p) => p.x === c.x && p.y === c.y).map((p) => look[p.ref]?.label ?? p.ref);
   const areas = (m.areas ?? []).filter((a) => c.x >= a.x && c.y >= a.y && c.x < a.x + a.w && c.y < a.y + a.h).map((a) => `area "${a.name}"`);
-  el.textContent = [`x ${c.x}, y ${c.y}`, TILE_PALETTE[m.rows[c.y]?.[c.x]]?.name ?? '', ...here, ...areas].filter(Boolean).join(' · ');
+  const lvl = m.heights?.[c.y]?.[c.x];
+  el.textContent = [`x ${c.x}, y ${c.y}`, creator.palette()[m.rows[c.y]?.[c.x]]?.name ?? '', lvl && lvl !== '0' ? `height ${lvl}` : '', ...here, ...areas].filter(Boolean).join(' · ');
 }
 
 /** "+ New map" form: name, size and starting ground. */
@@ -681,13 +695,14 @@ function mapEditor(m) {
   wrap.append(h('div', { class: 'grid' },
     h('div', { class: 'field' }, h('label', {}, 'Name'), h('input', { type: 'text', value: m.name, oninput: (e) => { m.name = e.target.value; save(); renderNav(); },
       onchange: () => { sel.id = creator.rename(m.id, m.name); save(); render(); } })),
+    world.lightField(m, () => { save(); redrawMap(); }),
     h('div', { class: 'field wide' }, h('label', {}, 'Message the first time the party arrives'), h('input', { type: 'text', value: m.intro ?? '', oninput: (e) => { m.intro = e.target.value; save(); } }))));
 
   // ---- size
   const doResize = (w, hh) => {
     if ((w < width || hh < height) && !confirm('Shrinking cuts off the edge of the map (and anything placed there). Continue?')) return;
     snapshot(m);
-    creator.resizeMap(m.id, w, hh, { anchor: size.anchor, fill: m.rows[1]?.[1] && TILE_PALETTE[m.rows[1][1]]?.passable ? m.rows[1][1] : '.' });
+    creator.resizeMap(m.id, w, hh, { anchor: size.anchor, fill: m.rows[1]?.[1] && creator.palette()[m.rows[1][1]]?.passable ? m.rows[1][1] : '.' });
     save(); render();
   };
   wrap.append(h('details', { class: 'sizebox' }, h('summary', {}, `Size: ${width} × ${height} tiles (change…)`),
@@ -706,6 +721,7 @@ function mapEditor(m) {
     viewBtn('top', '▦ Top-down'), viewBtn('iso', '◇ Isometric'),
     h('button', { title: 'Undo (Ctrl+Z)', onclick: () => undo(m), disabled: !(undoStack.get(m.id)?.length) }, '↶ Undo'),
     mapUI.view === 'iso' ? h('button', { onclick: () => mapUI.renderer?.fit?.() }, '⤢ Fit') : null,
+    mapUI.view === 'iso' && m.light ? h('button', { class: `tool${mapUI.noLight ? '' : ' sel'}`, title: 'Show the map\'s lighting while you paint', onclick: () => { mapUI.noLight = !mapUI.noLight; render(); } }, '💡 Lighting') : null,
     h('span', { class: 'help', style: 'margin:0' }, mapUI.view === 'iso' ? 'Right-drag (or Shift-drag) to pan, wheel to zoom.' : '')));
 
   const toolBtn = (label, active, onclick, extra = {}) => h('button', { class: `tool ${extra.cls ?? ''}${active ? ' sel' : ''}`, onclick, title: extra.title, style: extra.style }, label);
@@ -717,11 +733,13 @@ function mapEditor(m) {
     terrain.append(toolBtn(label, tool.mode === 'terrain' && tool.shape === shape, () => setTool({ mode: 'terrain', shape, char: terrainChar }), { title }));
   }
   terrain.append(h('span', { class: 'sep' }));
-  for (const [ch, t] of Object.entries(TILE_PALETTE)) {
+  for (const [ch, t] of Object.entries(creator.palette())) {
+    if (t.custom && !terrain.querySelector('.customsep')) terrain.append(h('span', { class: 'sep customsep', title: 'Your own tiles (Tiles page)' }));
     terrain.append(toolBtn(`${t.glyph === ' ' ? '·' : t.glyph} ${t.name}`, tool.mode === 'terrain' && tool.char === ch,
       () => { terrainChar = ch; setTool({ mode: 'terrain', shape: tool.mode === 'terrain' ? tool.shape : 'brush', char: ch }); }, { cls: 'swatch', style: `color:${t.color === '#000000' ? '#777' : t.color}` }));
   }
-  wrap.append(terrain);
+  terrain.append(h('button', { class: 'chip add', title: 'Make your own tiles, or add a theme (dungeon, forest, wasteland, city, snow, volcanic)', onclick: () => go('tiles', null) }, '+ Tiles…'));
+  wrap.append(terrain, ...world.mapToolbars(tool, setTool, toolBtn));
 
   // ---- what to place
   const things = placeables();
@@ -802,7 +820,7 @@ function mapEditor(m) {
 
 /** What is on the selected tile, with links to edit it and where it is used. */
 function inspector(m, c) {
-  const box = h('div', { class: 'inspector' }, h('b', {}, `Tile (${c.x}, ${c.y}): ${TILE_PALETTE[m.rows[c.y]?.[c.x]]?.name ?? ''}`));
+  const box = h('div', { class: 'inspector' }, h('b', {}, `Tile (${c.x}, ${c.y}): ${creator.palette()[m.rows[c.y]?.[c.x]]?.name ?? ''}${m.heights?.[c.y]?.[c.x] > '0' ? `, height ${m.heights[c.y][c.x]}` : ''}`));
   const here = (m.placements ?? []).filter((p) => p.x === c.x && p.y === c.y);
   for (const pl of here) {
     const hit = creator.find(pl.ref);

@@ -269,11 +269,15 @@ village: {
   onEnter: [effects],
   areas: { well: { name: 'Old Well', x: 8, y: 1, w: 2, h: 2 } },   // named places for quest objectives
   fog: true, sight: 9,                                              // isometric view: fog of war and sight radius
+  heights: ['00000', '00120', '00000'],                             // optional ground levels 0-9 (cliffs: steps > climb)
+  climb: 1,                                                         // how many levels a walker can step up or down
+  decor: [{ x: 1, y: 1, k: 'flowers' }],                            // ground decor, looks only (see DECOR in src/world/terrain.js)
+  light: 'night',                                                   // day | dusk | night | cave | dungeon | toxic | storm
 }
 ```
 
 Trigger kinds: `enter`, `exit`, `step`, `bump`, `interact`, plus any you fire yourself with `world.fire(kind, entity, x, y)`.
-Tiles (`engine.tiles` / module `tiles`): `passable`, `passableIf` expr, `opaque`, `moveCost`, `glyph`, `color`, `sprite`, `onEnter`.
+Tiles (`engine.tiles` / module `tiles`): `passable`, `passableIf` expr, `opaque`, `moveCost`, `glyph`, `color`, `sprite`, `onEnter`, `iso: { kind: 'flat'|'block'|'water'|'tree'|'doorway', pattern, height, depth }`, `glow`. `customTileDef(spec)` builds one from a Creator tile (`{ kind, color, pattern, height }`).
 
 ## Dialogue
 
@@ -365,6 +369,10 @@ view.pick(ev.clientX, ev.clientY);                       // → { x, y }
 ```
 
 The isometric view draws square tiles as 2:1 diamonds with placeholder art from each tile's `color` (walls, trees, water, doorways are recognised by id or by `passable`/`opaque`; set `iso: {...}` on a tile to override), sorts back to front, glides creatures between tiles, fades walls in front of the party and keeps a fog of war. The math lives in `src/render/iso.js` and has no DOM.
+
+- **Figures** (`src/render/figure.js`, `look.js`): `drawFigure(ctx, resolveLook(who), x, y, { facing, back, anim: 'idle'|'walk'|'attack'|'hit', time, weapon, shield })`. A `look` may set body, build, height, width, head, limbs, colors, hair, headgear, gear, `extras` (wings, tail, spikes, horns, tusks, glow) and `accent`. `LOOK_PRESETS`, `randomLook()`.
+- **Object models** (`src/render/model.js`): an entity or template `model` is a list of shapes `{ type: 'box'|'cylinder'|'sphere'|'cone'|'pyramid'|'wedge'|'flame', x, y, z, w, d, h, turn, color, pattern }`; `drawModel(ctx, model, cx, cy, { rot, time, scale })`. `MODEL_PRESETS`.
+- **Terrain** (`src/world/terrain.js`): map `heights` lift tiles and draw cliff faces; `decor` is drawn on the ground; `light` darkens the view with light around the party, flames, glowing models and glowing tiles.
 
 ## Extension points
 

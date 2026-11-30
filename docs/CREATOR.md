@@ -30,7 +30,8 @@ Open <http://localhost:8080/tools/creator/> (or your Railway domain + `/tools/cr
    - **🧱 Model** (on every object except traps): the **Object Studio**. See [below](#the-object-studio).
 6. **Quests**: stages with **objectives** linked to things in your game (talk to *Mayor Edda*, defeat ×3 *Bandit*, carry the *Iron Key*, use the *Strongbox*, reach the *Old Well* area, a story flag). When the objectives are done the quest moves on by itself. **Branches** send it different ways ("if the flag *spared the chief* is set, go to *Mercy*"), and a quest can have several endings that complete or fail it, each with its own reward. Choose **how it starts**: a quest giver (the conversation topic is made for you), at the start of the game, on entering a map, after another quest, or when a flag is set. The **Quest flow** graph shows the whole quest; click a box to jump to that stage.
 7. **Story** (top of the sidebar): the opening text, chapters and endings (each happens when a quest starts / is completed / fails, a map is entered or a flag is set), and the story flags. Conversation topics can **set a flag** and can be shown only when a flag is (or isn't) set, which is how the player's choices steer the story.
-8. **World**: a new map asks for a **size** (tiny 12×10 up to huge 64×48, or custom up to 128×96) and a starting ground (room, outdoors, cave, open, empty); maps can be resized later from a corner or the center. Paint terrain with the brush, rectangle, **room** (floor with walls around) or fill tools (Ctrl+Z undoes). The **Place** palette lists your characters, enemies and objects; quick buttons create a new NPC, companion, minion, boss, chest, door, campfire, trap, barrel… and put it in your hand. Add **exits** to other maps, drag **encounter zones** for random fights and **story areas** for quests. Switch between the **top-down** and the **isometric** view; both can be painted (in isometric, right-drag pans and the wheel zooms). The *Inspect* tool shows what stands on a tile and which quests use it.
+8. **🧱 Tiles** (top of the sidebar) and the map tools of the **World Studio**: your own tiles and themes, ground height, decor and lighting. See [below](#the-world-studio).
+9. **World**: a new map asks for a **size** (tiny 12×10 up to huge 64×48, or custom up to 128×96) and a starting ground (room, outdoors, cave, open, empty); maps can be resized later from a corner or the center. Paint terrain with the brush, rectangle, **room** (floor with walls around) or fill tools (Ctrl+Z undoes). The **Place** palette lists your characters, enemies and objects; quick buttons create a new NPC, companion, minion, boss, chest, door, campfire, trap, barrel… and put it in your hand. Add **exits** to other maps, drag **encounter zones** for random fights and **story areas** for quests. Switch between the **top-down** and the **isometric** view; both can be painted (in isometric, right-drag pans and the wheel zooms). The *Inspect* tool shows what stands on a tile and which quests use it.
 
 Every character, enemy, item and object shows **Used by**: the maps, quests and conversations it is linked to. The status bar lists what must be fixed before playing and, separately, **hints** such as "Quest X never starts" or "Ghoul is not on any map yet".
 
@@ -58,13 +59,33 @@ Choices with a dashed border are automatic; click one to make it yours. The look
 
 ![All the presets, from the front and the back, with attack and hit frames](looks.png)
 
+## The World Studio
+
+![A dungeon made with the World Studio: themed tiles, lava, a raised platform, candles and torchlight](world-studio.png)
+
+**🧱 Tiles** (top of the sidebar) is where you make terrain of your own:
+
+- **Add a theme** in one click: Dungeon (flagstones, dungeon wall, iron bars, dark water, rubble), Forest (moss, dirt path, bush, pine, mud), Wasteland (cracked earth, sand, asphalt, rusted wall, rubble pile, toxic pool), City (cobblestones, brick wall, wood floor, tile floor, carpet, fence), Snow (snow, ice, frozen rock, snowy pine, frozen lake) and Volcanic (basalt, ash, lava, obsidian wall). Or start from **+ Empty tile**.
+- Each tile has a **kind** that decides how it plays: floor (walk on it), wall (blocks movement and sight), low obstacle (blocks movement, not sight), shallow water or mud (slow), deep water / lava / chasm (cannot cross), tree, doorway. Then a **color**, a **surface pattern** (grass, dirt, moss, sand, snow, ice, cobblestones, flagstones, tiles, wood planks, carpet, cracked, rough rock, metal plates, bricks, lava and toxic that glow) and, for walls and obstacles, a **height**.
+- A preview shows every tile in the isometric view. Tiles get a free map character automatically; they appear in every map's **Terrain** palette after the built-in ones (**+ Tiles…** jumps back here).
+
+![Your tiles, with a preview](tiles.png)
+
+On each map:
+
+- **Height**: **▲ Raise**, **▼ Lower**, **⇵ Set level** (0–9) and **▭ Flatten**, with a 1×1, 3×3 or 5×5 brush. Raised ground gets cliff faces; characters stand on top. Walkers can climb one level per step; higher steps are cliffs they walk around (the engine's pathfinding knows). The top-down view shows the level in each tile's corner.
+- **Decor**: grass tufts, flowers, pebbles, rocks, debris, bones, mushrooms, fallen leaves, puddles, cracks, stains and candles (they glow), scattered with a brush and a density; **⌫ Erase decor** removes them. Decor is only for looks.
+- **Lighting** (in the map's form): day, dusk, night, cave, dungeon (warm torchlight), toxic haze or storm. The party carries a light; flames, glowing models, lava, toxic pools and candles light their surroundings. **💡 Lighting** turns the preview off while you paint.
+
+Saved on the map spec as `heights` (one digit per tile), `decor` (`[{ x, y, k }]`) and `light`; tiles as `project.tiles`. See [`src/world/terrain.js`](../src/world/terrain.js).
+
 ## The Object Studio
 
 ![The Object Studio: a well built from cylinders, boxes and a pyramid roof](object-studio.png)
 
 Every object (except hidden traps) has a **🧱 Model** panel: build how it looks from simple 3D shapes. What it *does* (chest, door, sign, rest spot, lever…) is still chosen in the form above, so the look and the behavior are separate.
 
-- **Start from** a library of 25 props: chest, barrel, crate, door, iron gate, campfire, bed, lever, signpost, statue, pillar, tree, pine, rock, table, altar, well, lamp post, cauldron, throne, terminal, car wreck, fence, bone pile.
+- **Start from** a library of 24 props: chest, barrel, crate, door, iron gate, campfire, bed, lever, signpost, statue, pillar, tree, pine, rock, table, altar, well, lamp post, cauldron, throne, terminal, car wreck, fence, bone pile.
 - **Add a shape**: box, cylinder, ball, cone, pyramid, ramp or flame (animated, it glows).
 - **Each shape** has a color, a surface pattern (plain, wood, metal, stone, rust, cloth, leaves, glow), a position on the tile (X, Y and Lift), a size (width, depth, height) and a turn in degrees. **⧉** duplicates it, **🗑** deletes it.
 - **Preview**: the tile and its neighbours in the isometric view. Turn the view with the slider or **⟲ ⟳** to check every side; the mouse wheel zooms. Click a shape to select it (it is outlined), **drag to move it**, hold **Shift** while dragging to lift it.
@@ -163,7 +184,7 @@ Ids are made from names (`'Father Aldo'` → `father_aldo`). `c.rename(id, newNa
 | `potion / item` | `name, heal` (potion), `kind: key \| treasure \| misc`, `value` |
 | `object` | `model: [{type, x, y, z, w, d, h, turn, color, pattern}], name, kind: chest \| door \| sign \| shrine \| lever \| trap \| decoration, text, gold, loot, key, rest, opensX, opensY, damage` |
 | `quest` | `name, description, start: {how: topic \| gameStart \| enterMap \| afterQuest \| flag, npc, ask, answer, map, quest, flag}, stages: [text \| {id, text, objectives, branches: [{cond: {kind, value}, to}], next, end: complete \| fail, reward}], reward: {xp, gold, item}` |
-| `map` | `name, rows: [...]` or `size: 'medium' \| {w,h}, ground: 'room' \| 'outdoors' \| 'cave' \| 'open' \| 'empty'`; `placements:[{ref,x,y}], exits:[{x,y,to,tx,ty}], encounters:[{x,y,w,h,chance,enemies,text}], areas:[{id,name,x,y,w,h}], intro` |
+| `map` | `heights: ['0012'…], decor: [{x, y, k}], light, name, rows: [...]` or `size: 'medium' \| {w,h}, ground: 'room' \| 'outdoors' \| 'cave' \| 'open' \| 'empty'`; `placements:[{ref,x,y}], exits:[{x,y,to,tx,ty}], encounters:[{x,y,w,h,chance,enemies,text}], areas:[{id,name,x,y,w,h}], intro` |
 | `prop` | `c.prop('chest' \| 'door' \| 'campfire' \| 'bed' \| 'lever' \| 'trap' \| 'barrel' \| 'statue' …, extra)` |
 | story | `c.project.story = { intro: {title, text}, chapters: [{id, title, text, when}], endings: [{id, title, text, when}], flags }` with `when: {event: questStarted \| questDone \| questFailed \| enterMap \| flag, quest, map, flag}` |
 

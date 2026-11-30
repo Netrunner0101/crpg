@@ -43,9 +43,21 @@ export class AsciiRenderer {
         const t = s.tileAt(x, y) ?? { passable: false, glyph: ' ' };
         ctx.fillStyle = t.passable ? '#1b1714' : '#0b0908';
         ctx.fillRect(x * T, y * T, T, T);
+        // raised ground is lighter, with its level in the corner
+        const lvl = s.heightAt?.(x, y) ?? 0;
+        if (lvl) { ctx.fillStyle = `rgba(255,236,200,${Math.min(0.3, lvl * 0.05)})`; ctx.fillRect(x * T, y * T, T, T); }
         ctx.fillStyle = t.color ?? '#4a4038';
         ctx.fillText(t.glyph ?? '?', x * T + T / 2, y * T + T / 2 + 1);
+        if (lvl) {
+          ctx.save(); ctx.font = `${Math.max(8, T / 2.6)}px ui-monospace, monospace`; ctx.fillStyle = '#e0c070';
+          ctx.fillText(String(lvl), x * T + T - 5, y * T + 6); ctx.restore();
+        }
       }
+    }
+    // decor: a small dot so it can be seen and erased
+    for (const d of s.decor ?? []) {
+      ctx.fillStyle = 'rgba(140,200,120,0.75)';
+      ctx.fillRect(d.x * T + 3, d.y * T + T - 6, 3, 3);
     }
     for (const o of s.overlays ?? []) {
       if (o.kind === 'zone' || o.kind === 'area') {

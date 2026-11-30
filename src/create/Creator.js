@@ -23,6 +23,7 @@ import { Engine } from '../core/Engine.js';
 import { validateModule } from '../core/Validate.js';
 import { migrateProject } from './migrate.js';
 import { rulesProblems } from '../../rulesets/custom.js';
+import { customTileDef, FREE_CHARS, TILE_THEMES, TILE_KINDS, heightIn } from '../world/terrain.js';
 
 /** Map paint palette: character → tile. Ruleset-neutral. */
 export const TILE_PALETTE = {
@@ -128,7 +129,7 @@ export function slug(text, fallback = 'thing') {
 }
 
 export function emptyProject(rulesetId = 'heroic', name = 'My Adventure') {
-  return { name, ruleset: rulesetId, characters: [], enemies: [], weapons: [], armor: [], items: [], objects: [], quests: [], maps: [], story: emptyStory() };
+  return { name, ruleset: rulesetId, tiles: [], characters: [], enemies: [], weapons: [], armor: [], items: [], objects: [], quests: [], maps: [], story: emptyStory() };
 }
 
 /** The story outline: an opening, chapters, endings and named story flags. */
@@ -185,6 +186,7 @@ export class Creator {
     if (ruleset.rules) this.project.rules = structuredClone(ruleset.rules);
     else delete this.project.rules;
     for (const k of LISTS) this.project[k] ??= [];
+    this.project.tiles ??= [];
     this.project.story = { ...emptyStory(), ...(this.project.story ?? {}) };
   }
 
@@ -334,6 +336,40 @@ export class Creator {
     return this.add('maps', { placements: [], exits: [], encounters: [], areas: [], ...rest, rows });
   }
 
+  // ------------------------------------------------------------ custom tiles
+
+  /** Map character → tile: the built-in palette plus the project's own tiles. */
+  palette() {
+    const out = { ...TILE_PALETTE };
+    for (const t of this.project.tiles ?? []) {
+      if (!t?.char || t.char.length !== 1 || TILE_PALETTE[t.char]) continue;
+      out[t.char] = { id: t.id, ...customTileDef(t), custom: true };
+    }
+    return out;
+  }
+
+  /** Add a custom tile: { name, kind, color, pattern, height }. It gets a free map character. */
+  tile(spec = {}) {
+    const tiles = (this.project.tiles ??= []);
+    const usedChars = new Set([...Object.keys(TILE_PALETTE), '>', ...tiles.map((t) => t.char)]);
+    const char = spec.char && !usedChars.has(spec.char) && spec.char.length === 1 ? spec.char : FREE_CHARS.find((c) => !usedChars.has(c));
+    if (!char) throw new Error('No free map characters left for another tile.');
+    const builtinIds = new Set([...Object.values(TILE_PALETTE).map((t) => t.id), 'exit']);
+    const base = slug(spec.id ?? spec.name, 'tile');
+    let id = base;
+    for (let n = 2; builtinIds.has(id) || tiles.some((t) => t.id === id); n++) id = `${base}_${n}`;
+    const stored = { kind: 'floor', color: '#7a7268', pattern: 'plain', ...spec, id, char, name: spec.name || id };
+    tiles.push(stored);
+    return stored;
+  }
+
+  /** Add every tile of a theme (see TILE_THEMES) that the project does not have yet. */
+  addTheme(themeId) {
+    const theme = TILE_THEMES[themeId];
+    if (!theme) throw new Error(`Unknown tile theme "${themeId}"`);
+    return theme.tiles.filter((t) => !(this.project.tiles ?? []).some((x) => x.name === t.name)).map((t) => this.tile(t));
+  }
+
   /** Drop a ready-made object (see PROP_PRESETS) into the project; returns its spec. */
   prop(preset, extra = {}) {
     const p = PROP_PRESETS[preset];
@@ -363,6 +399,11 @@ export class Creator {
     const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
     const shift = (o) => { o.x = num(o.x) + dx; o.y = num(o.y) + dy; return o; };
     m.placements = (m.placements ?? []).map(shift).filter((p) => inside(p.x, p.y));
+    if (Array.isArray(m.heights)) {
+      const oldH = m.heights;
+      m.heights = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => heightIn(oldH, x - dx, y - dy)).join(''));
+    }
+    if (Array.isArray(m.decor)) m.decor = m.decor.map(shift).filter((d) => inside(d.x, d.y));
     m.exits = (m.exits ?? []).map(shift).filter((p) => inside(p.x, p.y));
     for (const key of ['encounters', 'areas']) {
       m[key] = (m[key] ?? []).map(shift).map((r) => {
@@ -396,8 +437,8 @@ export class Creator {
     if (this.ruleset.rules) mod.rules = structuredClone(this.ruleset.rules);
 
     // tiles
-    for (const t of [...Object.values(TILE_PALETTE), EXIT_TILE]) {
-      const { id, name, ...rest } = t;
+    for (const t of [...Object.values(this.palette()), EXIT_TILE]) {
+      const { id, name, custom, ...rest } = t;
       mod.tiles[id] = { name, ...rest };
     }
 
@@ -760,14 +801,14 @@ export class Creator {
 
   firstFloor(m) {
     const rows = this.normalizeRows(m);
-    for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) if (TILE_PALETTE[rows[y][x]]?.passable) return { x, y };
+    for (let y = 0; y < rows.length; y++) for (let x = 0; x < rows[y].length; x++) if (this.palette()[rows[y][x]]?.passable) return { x, y };
     return { x: 0, y: 0 };
   }
 
   buildMap(m) {
     const rows = this.normalizeRows(m).map((r) => [...r]);
     const legend = {};
-    for (const [ch, t] of Object.entries(TILE_PALETTE)) legend[ch] = t.id;
+    for (const [ch, t] of Object.entries(this.palette())) legend[ch] = t.id;
     legend['>'] = 'exit';
     const triggers = [];
     for (const [i, ex] of (m.exits ?? []).entries()) {
@@ -803,9 +844,24 @@ export class Creator {
     for (const a of m.areas ?? []) areas[a.id] = { name: a.name || a.id, x: num(a.x), y: num(a.y), w: num(a.w, 1), h: num(a.h, 1) };
     const map = {
       name: m.name, layout: rows.map((r) => r.join('')), legend, spawns, triggers, areas,
+      ...this.terrainOf(m),
       onEnter: m.intro ? [{ type: 'if', cond: `!flags.visited_${m.id}`, then: [{ type: 'setFlag', flag: `visited_${m.id}` }, { type: 'log', text: m.intro }] }] : undefined,
     };
     return { map, players };
+  }
+
+  /** Heights, decor and light of a map spec, cleaned up for the engine. */
+  terrainOf(m) {
+    const rows = this.normalizeRows(m);
+    const W = rows[0]?.length ?? 0; const H = rows.length;
+    const out = {};
+    if (Array.isArray(m.heights) && m.heights.some((r) => /[1-9]/.test(r))) {
+      out.heights = Array.from({ length: H }, (_, y) => Array.from({ length: W }, (_, x) => heightIn(m.heights, x, y)).join(''));
+    }
+    const decor = (m.decor ?? []).filter((d) => d && d.x >= 0 && d.y >= 0 && d.x < W && d.y < H && d.k);
+    if (decor.length) out.decor = decor.map(({ x, y, k }) => ({ x, y, k }));
+    if (m.light && m.light !== 'day') out.light = m.light;
+    return out;
   }
 
   // ------------------------------------------------------------ checking
@@ -836,6 +892,13 @@ export class Creator {
       }
     }
     problems.push(...this.storyProblems());
+    const chars = new Set();
+    for (const t of p.tiles ?? []) {
+      if (!t.char || t.char.length !== 1 || TILE_PALETTE[t.char] || t.char === '>') problems.push(`Tile "${t.name}" needs its own map character.`);
+      else if (chars.has(t.char)) problems.push(`Tiles share the map character "${t.char}".`);
+      chars.add(t.char);
+      if (!TILE_KINDS[t.kind]) problems.push(`Tile "${t.name}": unknown kind "${t.kind}".`);
+    }
     if (this.ruleset.rules) problems.push(...rulesProblems(this.ruleset.rules, Engine).map((x) => `Rules: ${x}`));
     let mod;
     try {

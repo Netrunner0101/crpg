@@ -2794,6 +2794,10 @@
         {
           "type": "emit",
           "event": "travel:open"
+        },
+        {
+          "type": "startDialogue",
+          "dialogue": "bus_stop"
         }
       ]
     }

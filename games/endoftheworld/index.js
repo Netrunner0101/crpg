@@ -15,7 +15,7 @@ import { systems } from './systems/index.js';
 
 /** Content modules, in load order. */
 export const CONTENT = ['core.json', 'companions.json', 'bunker.json', 'podium.json', 'reelsville.json', 'clickburg.json', 'fortbytes.json',
-  'lab.json', 'facility.json'];
+  'lab.json', 'facility.json', 'travel.json'];
 
 /** Data files for the systems (not engine modules). */
 export const DATA = ['death_lines.json'];

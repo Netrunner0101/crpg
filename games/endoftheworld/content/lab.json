@@ -519,7 +519,7 @@
           "event": "enterMap",
           "map": "lab"
         },
-        "title": "ACT 3: THE ABANDONED LAB",
+        "title": "THE ABANDONED LAB",
         "text": "The clues all point to one place: a lab in a cave that no map admits exists. The bus driver refuses to wait. \"Science stuff,\" he says, and spits.",
         "do": [
           {

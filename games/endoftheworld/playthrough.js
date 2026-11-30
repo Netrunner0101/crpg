@@ -2,7 +2,7 @@
  * Scripted playthrough of EndOfTheWorld, one chapter at a time, for the bot
  * test and for balancing (node games/endoftheworld/balance.js).
  */
-import { chat, use, walkTo, autoBattle, talk } from './bot.js';
+import { chat, use, walkTo, autoBattle, talk, BotError } from './bot.js';
 
 /** Act 1: Bunker 101, from the cryo pod to Dex at the bus stop. */
 export function playBunker(engine) {
@@ -38,6 +38,17 @@ export function clear(engine, ...refs) {
 
 const YES = ['Want to come with me?', 'Welcome aboard', "Let's go."];
 
+/** Take the bus: walk to this map's bus stop and pick the destination from the menu. */
+export function ride(engine, to) {
+  if (engine.world.map.id === to) return engine;
+  const stop = engine.world.entitiesOnMap().find((e) => e.template === 'prop_travel_post');
+  const name = engine.eotw.travel.destinations().find((d) => d.id === to)?.name;
+  if (!stop || !name) throw new BotError(`no bus from ${engine.world.map.id} to ${to}`);
+  use(engine, stop.id, [name]);
+  if (engine.world.map.id !== to) throw new BotError(`the bus did not go to ${to}`);
+  return engine;
+}
+
 /** Pick the strongest living foursome: the hero, a medic if there is one, then the toughest. */
 export function lineup(engine) {
   const { party } = engine.eotw;
@@ -50,7 +61,7 @@ const PASS = (...alts) => alts; // a list of alternatives for one pick
 
 /** Podium: recruit Roxy and Gerald, the three favors, the debate, expose Vancey. */
 export function playPodium(engine) {
-  if (engine.world.map.id !== 'podium') engine.world.enter('podium', 5, 27);
+  ride(engine, 'podium');
   chat(engine, 'roxy', YES);
   chat(engine, 'blusterman', ['How does anyone', "I'll debate.", 'Bye.']);
   chat(engine, 'senate_clerk', ["I'll end the filibuster.", 'Bye.']);
@@ -79,7 +90,7 @@ export function playPodium(engine) {
 
 /** Reelsville: Candy, Rex and Background Guy #4, the film, the reel, the extras, Dusty. */
 export function playReelsville(engine) {
-  if (engine.world.map.id !== 'reelsville') engine.world.enter('reelsville', 3, 12);
+  ride(engine, 'reelsville');
   chat(engine, 'max_cutt', ["What's the movie about?", "I'm in. Roll camera.", 'Bye.']);
   chat(engine, 'candy', YES);
   chat(engine, 'rex', YES);
@@ -120,7 +131,7 @@ export function playReelsville(engine) {
 
 /** Clickburg: free Skyler, stop the challenge, spoil the giveaway, go live, take the audience. */
 export function playClickburg(engine) {
-  if (engine.world.map.id !== 'clickburg') engine.world.enter('clickburg', 28, 13);
+  ride(engine, 'clickburg');
   chat(engine, 'kayleigh', [PASS('[Street Smarts]', 'What kind of collab?'), "I'll go live.", 'Bye.']);
   chat(engine, 'nap_attendant', ['A pod.', 'Bye.']);
   // Cancel Culture: the key, the door, Skyler
@@ -152,7 +163,7 @@ export function playClickburg(engine) {
 
 /** Fort Bytes: SENTRY-9, the black market, boot camp, Dex and Gerald's quests, take command. */
 export function playFortBytes(engine) {
-  if (engine.world.map.id !== 'fortbytes') engine.world.enter('fortbytes', 6, 26);
+  ride(engine, 'fortbytes');
   const bunk = () => chat(engine, 'bunk_warden', ['A bunk', 'Bye.']);
   bunk();
   if (engine.party.some((p) => p.id === 'gerald')) chat(engine, 'quartermaster_quinn', ['[Gerald]', 'Bye.']);
@@ -176,7 +187,7 @@ export function playFortBytes(engine) {
 
 /** The Abandoned Lab: the three logs and Dr. Null's mainframe. */
 export function playLab(engine) {
-  if (engine.world.map.id !== 'lab') engine.world.enter('lab', 4, 21);
+  ride(engine, 'lab');
   clear(engine, 'failed_experiment');
   use(engine, 'lab_recorder', ['Stop the tape.']);
   clear(engine, 'lab_drone');
@@ -190,7 +201,7 @@ export function playLab(engine) {
 
 /** The Hidden Facility: the airlock, the security hall, Dr. Null, and the reactor. */
 export function playFacility(engine, choice = 'destroy') {
-  if (engine.world.map.id !== 'facility') engine.world.enter('facility', 18, 26);
+  ride(engine, 'facility');
   walkTo(engine, 17, 25);
   engine.world.moveParty(0, -1); // the airlock
   walkTo(engine, 17, 23);
@@ -210,5 +221,17 @@ export function playFacility(engine, choice = 'destroy') {
   chat(engine, 'ada_null', ['You started the war.', 'And the people who died?', choice === 'expose' ? 'Expose you.' : 'Destroy this place.', 'Fight.']);
   if (choice === 'expose') use(engine, 'broadcast_console', ['Everything.']);
   else use(engine, 'reactor_console', ['Destroy the facility.']);
+  return engine;
+}
+
+/** The whole game, from the cryo pod to an ending. */
+export function playGame(engine, { choice = 'destroy' } = {}) {
+  playBunker(engine);
+  playPodium(engine);
+  playReelsville(engine);
+  playClickburg(engine);
+  playFortBytes(engine);
+  playLab(engine);
+  playFacility(engine, choice);
   return engine;
 }

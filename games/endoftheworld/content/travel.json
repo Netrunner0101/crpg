@@ -1,0 +1,430 @@
+{
+  "id": "eotw.travel",
+  "name": "EndOfTheWorld: travel and epilogue",
+  "ruleset": "eotw",
+  "description": "The bus between locations (no random encounters), the act structure and the epilogue, which changes with every hub result and every dead companion.",
+  "destinations": [
+    {
+      "id": "bunker101",
+      "name": "Bunker 101",
+      "map": "bunker101",
+      "x": 6,
+      "y": 2,
+      "unlock": "true"
+    },
+    {
+      "id": "podium",
+      "name": "Podium (politicians)",
+      "map": "podium",
+      "x": 5,
+      "y": 27,
+      "unlock": "flags.travel_podium"
+    },
+    {
+      "id": "reelsville",
+      "name": "Reelsville (cinema)",
+      "map": "reelsville",
+      "x": 3,
+      "y": 12,
+      "unlock": "flags.act2"
+    },
+    {
+      "id": "clickburg",
+      "name": "Clickburg (influencers)",
+      "map": "clickburg",
+      "x": 28,
+      "y": 13,
+      "unlock": "flags.act2"
+    },
+    {
+      "id": "fortbytes",
+      "name": "Fort Bytes (tech soldiers)",
+      "map": "fortbytes",
+      "x": 6,
+      "y": 26,
+      "unlock": "flags.act2"
+    },
+    {
+      "id": "lab",
+      "name": "The Abandoned Lab",
+      "map": "lab",
+      "x": 4,
+      "y": 21,
+      "unlock": "clues() >= 3",
+      "locked": "Find 3 of the 4 scientist clues first."
+    },
+    {
+      "id": "facility",
+      "name": "The Hidden Facility",
+      "map": "facility",
+      "x": 18,
+      "y": 26,
+      "unlock": "flags.travel_facility"
+    }
+  ],
+  "dialogues": {
+    "bus_stop": {
+      "start": "menu",
+      "nodes": {
+        "menu": {
+          "speaker": "Bus Stop",
+          "text": "The bus comes \"whenever\". It came. The driver has no eyebrows and no questions. Where to? (No random encounters on this route. The raiders unionized.)",
+          "options": [
+            {
+              "text": "Bunker 101{here() == 'bunker101' ? ' (you are here)' : ''}",
+              "if": "true",
+              "disabledIf": "here() == 'bunker101'",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "travel",
+                  "to": "bunker101"
+                }
+              ],
+              "end": true
+            },
+            {
+              "text": "Podium (politicians){here() == 'podium' ? ' (you are here)' : ''}",
+              "if": "flags.travel_podium",
+              "disabledIf": "here() == 'podium'",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "travel",
+                  "to": "podium"
+                }
+              ],
+              "end": true
+            },
+            {
+              "text": "Reelsville (cinema){here() == 'reelsville' ? ' (you are here)' : ''}",
+              "if": "flags.act2",
+              "disabledIf": "here() == 'reelsville'",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "travel",
+                  "to": "reelsville"
+                }
+              ],
+              "end": true
+            },
+            {
+              "text": "Clickburg (influencers){here() == 'clickburg' ? ' (you are here)' : ''}",
+              "if": "flags.act2",
+              "disabledIf": "here() == 'clickburg'",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "travel",
+                  "to": "clickburg"
+                }
+              ],
+              "end": true
+            },
+            {
+              "text": "Fort Bytes (tech soldiers){here() == 'fortbytes' ? ' (you are here)' : ''}",
+              "if": "flags.act2",
+              "disabledIf": "here() == 'fortbytes'",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "travel",
+                  "to": "fortbytes"
+                }
+              ],
+              "end": true
+            },
+            {
+              "text": "The Abandoned Lab{here() == 'lab' ? ' (you are here)' : ''}",
+              "if": "clues() >= 3",
+              "disabledIf": "here() == 'lab'",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "travel",
+                  "to": "lab"
+                }
+              ],
+              "end": true
+            },
+            {
+              "text": "The Hidden Facility{here() == 'facility' ? ' (you are here)' : ''}",
+              "if": "flags.travel_facility",
+              "disabledIf": "here() == 'facility'",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "travel",
+                  "to": "facility"
+                }
+              ],
+              "end": true
+            },
+            {
+              "text": "The Abandoned Lab (find 3 of the 4 scientist clues first)",
+              "if": "!(clues() >= 3)",
+              "disabledIf": "true",
+              "showDisabled": true
+            },
+            {
+              "text": "Stay here.",
+              "end": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "story": {
+    "beats": [
+      {
+        "id": "act2",
+        "when": {
+          "event": "enterMap",
+          "map": "podium"
+        },
+        "title": "ACT 2",
+        "text": "Four hubs. Four kinds of idiot. Each one hides a piece of why the scientists died. The bus goes to all of them now, in any order.",
+        "do": [
+          {
+            "type": "setFlag",
+            "flag": "act2"
+          }
+        ]
+      },
+      {
+        "id": "act3",
+        "when": {
+          "event": "flag",
+          "flag": "act2"
+        },
+        "if": "clues() >= 3",
+        "title": "ACT 3",
+        "text": "Three clues, one name: Dr. [REDACTED], PhD. The bus driver squints at your evidence and says, \"I know a stop. Cave. Lab. Nobody gets off there.\" The Abandoned Lab is on the route now."
+      },
+      {
+        "id": "epilogue_title",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "title": "EPILOGUE",
+        "text": "What became of the world you walked out into:"
+      },
+      {
+        "id": "epilogue_podium_control",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.podium_ending == 'control'",
+        "text": "Podium: you and Vancey run the town. Blusterman waves at things. His approval is 97%, and for once nobody had to change the number."
+      },
+      {
+        "id": "epilogue_podium_expose",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.podium_ending == 'expose'",
+        "text": "Podium: Vancey hosts a cooking show now. Without the earpiece, Blusterman has said four original sentences. Three were about lunch."
+      },
+      {
+        "id": "epilogue_podium_burn",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.podium_ending == 'burn'",
+        "text": "Podium: the senate is a parking lot. Laws are decided by rock-paper-scissors. Turnout has never been higher."
+      },
+      {
+        "id": "epilogue_reel_star",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.reel_ending == 'star'",
+        "text": "Reelsville: \"Explosion 10\" runs for nine years. Your face is on every smog bank. Nobody remembers your name; everybody remembers your explosion."
+      },
+      {
+        "id": "epilogue_reel_shut",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.reel_ending == 'shut'",
+        "text": "Reelsville: the projectors go dark. People look up and see real stars for the first time since 2026. They don't like it. Some of them get used to it."
+      },
+      {
+        "id": "epilogue_reel_take",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.reel_ending == 'take'",
+        "text": "Reelsville: under new management, nobody dies on set. The sequels are worse. The stunt doubles are thrilled."
+      },
+      {
+        "id": "epilogue_click_audience",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.click_ending == 'audience'",
+        "text": "Clickburg: you have 41 followers. They are loyal. They are terrifying. They comment \"first\" on everything you do, including breathing."
+      },
+      {
+        "id": "epilogue_click_free",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.click_ending == 'free'",
+        "text": "Clickburg: the mutant subscribers run the night market now. Best tacos in the wasteland. Don't ask what's in them. They'll tell you. At length."
+      },
+      {
+        "id": "epilogue_click_dark",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.click_ending == 'dark'",
+        "text": "Clickburg: Kayleigh went dark and opened a library. Attendance: three. One of them is Brayden. He has read eleven books. He has opinions now."
+      },
+      {
+        "id": "epilogue_fort_join",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.fort_ending == 'join'",
+        "text": "Fort Bytes: Operation Reboot ran at midnight. It rebooted every microwave in the wasteland. General Hack declared victory over the microwaves."
+      },
+      {
+        "id": "epilogue_fort_sabotage",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.fort_ending == 'sabotage'",
+        "text": "Fort Bytes: with the uplink gone, the soldiers took up a hobby. They read the manual. Not all of it. Page one. It's a start."
+      },
+      {
+        "id": "epilogue_fort_command",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.fort_ending == 'command'",
+        "text": "Fort Bytes: under your command, the base fixes one thing a week. General Hack, uploaded to a USB stick, gives notes. Nobody plugs him in."
+      },
+      {
+        "id": "epilogue_dead_dex",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "dead('dex')",
+        "text": "Dex Hollis died in the line of duty, which he would have called \"the line of complaining\". His discharge papers were buried with him. Honorable, finally."
+      },
+      {
+        "id": "epilogue_dead_roxy",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "dead('roxy')",
+        "text": "Roxy Vale died mid-punchline. Everyone agrees it was her best one. Nobody knows how it ended. That's how she wanted it."
+      },
+      {
+        "id": "epilogue_dead_candy",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "dead('candy')",
+        "text": "Dr. Candy Rush died a doctor, and only a doctor. Her headstone reads \"The kidneys are NOT decorative\"."
+      },
+      {
+        "id": "epilogue_dead_rex",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "dead('rex')",
+        "text": "Rex Hardcastle died the way he lived: in a sequel nobody asked for. His tomb says \"Consider yourself... cancelled.\""
+      },
+      {
+        "id": "epilogue_dead_skyler",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "dead('skyler')",
+        "text": "Skyler Swipe died, and nobody posted about it. Then 41 people did. It trended, in the smallest way possible."
+      },
+      {
+        "id": "epilogue_dead_gerald",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "dead('gerald')",
+        "text": "Gerald Formsworth died. He had pre-filed his own death certificate. In triplicate. It was approved in record time."
+      },
+      {
+        "id": "epilogue_dead_bg_guy",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "dead('bg_guy')",
+        "text": "Background Guy #4 died. Nobody noticed. That was the most professional thing anyone did all game."
+      },
+      {
+        "id": "epilogue_survivors",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "survivors() > 0",
+        "text": "The ones who made it: {survivorNames()}. They still meet at the Spin Room bar on Thursdays. They argue about whether any of it was worth it. They're asking questions now. That's new."
+      },
+      {
+        "id": "ending_destroy",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.final_choice == 'destroy'",
+        "ending": true,
+        "title": "THE END: DESTROYED",
+        "text": "The last scientists are gone, for real this time. Nobody up top knows what you did, or why the lights flickered for a second. The world stays dumb. But it stays yours."
+      },
+      {
+        "id": "ending_join",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.final_choice == 'join'",
+        "ending": true,
+        "title": "THE END: JOINED",
+        "text": "You wear the lab coat now. From under the ice you run the experiment. Your first finding: they never noticed. Your second finding: you're starting not to care. Dr. Null says that's how it starts."
+      },
+      {
+        "id": "ending_expose",
+        "when": {
+          "event": "questDone",
+          "quest": "finale"
+        },
+        "if": "flags.final_choice == 'expose'",
+        "ending": true,
+        "title": "THE END: EXPOSED",
+        "text": "The truth airs on every screen for eleven minutes. Then a sequel comes on. But in Reelsville a kid takes apart a projector to see how it works. In Fort Bytes somebody reads page two. It's a start."
+      }
+    ]
+  }
+}

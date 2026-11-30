@@ -7,5 +7,6 @@ import * as banter from './banter.js';
 import * as synergy from './synergy.js';
 import * as shops from './shops.js';
 import * as recruitment from './recruitment.js';
+import * as travel from './travel.js';
 
-export const systems = [reputation, persuasion, deaths, banter, synergy, shops, recruitment];
+export const systems = [reputation, persuasion, deaths, banter, synergy, shops, recruitment, travel];

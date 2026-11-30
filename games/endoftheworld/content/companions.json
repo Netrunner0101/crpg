@@ -401,8 +401,8 @@
                   "type": "joinParty"
                 },
                 {
-                  "type": "emit",
-                  "event": "companion:recruited"
+                  "type": "setFlag",
+                  "flag": "recruited_dex"
                 },
                 {
                   "type": "log",
@@ -464,8 +464,8 @@
                   "type": "joinParty"
                 },
                 {
-                  "type": "emit",
-                  "event": "companion:recruited"
+                  "type": "setFlag",
+                  "flag": "recruited_bg_guy"
                 },
                 {
                   "type": "log",
@@ -558,8 +558,8 @@
                   "type": "joinParty"
                 },
                 {
-                  "type": "emit",
-                  "event": "companion:recruited"
+                  "type": "setFlag",
+                  "flag": "recruited_roxy"
                 },
                 {
                   "type": "log",
@@ -668,8 +668,8 @@
                   "type": "joinParty"
                 },
                 {
-                  "type": "emit",
-                  "event": "companion:recruited"
+                  "type": "setFlag",
+                  "flag": "recruited_candy"
                 },
                 {
                   "type": "log",
@@ -788,8 +788,8 @@
                   "type": "joinParty"
                 },
                 {
-                  "type": "emit",
-                  "event": "companion:recruited"
+                  "type": "setFlag",
+                  "flag": "recruited_rex"
                 },
                 {
                   "type": "log",
@@ -908,8 +908,8 @@
                   "type": "joinParty"
                 },
                 {
-                  "type": "emit",
-                  "event": "companion:recruited"
+                  "type": "setFlag",
+                  "flag": "recruited_skyler"
                 },
                 {
                   "type": "log",
@@ -977,7 +977,7 @@
               "goto": "chat"
             },
             {
-              "if": "!(quests.podium_filibuster.started)",
+              "if": "!(quests.podium_filibuster.done)",
               "goto": "not_yet"
             },
             {
@@ -1028,8 +1028,8 @@
                   "type": "joinParty"
                 },
                 {
-                  "type": "emit",
-                  "event": "companion:recruited"
+                  "type": "setFlag",
+                  "flag": "recruited_gerald"
                 },
                 {
                   "type": "log",

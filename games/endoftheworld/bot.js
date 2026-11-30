@@ -36,7 +36,11 @@ export function walkTo(engine, x, y, { adjacent = false } = {}) {
   throw new BotError(`walkTo ${x},${y} did not arrive`);
 }
 
-/** Pick dialogue options by (part of) their text; nodes without options are continued. */
+/**
+ * Pick dialogue options by (part of) their text; nodes without options are
+ * continued. A pick may be a list of alternatives: the first one available is
+ * taken (handy after a check that can go either way).
+ */
 export function talk(engine, picks = []) {
   const queue = [...picks];
   for (let guard = 0; guard < 100 && engine.dialogue.active; guard++) {
@@ -44,7 +48,7 @@ export function talk(engine, picks = []) {
     if (!v.options.length) { engine.dialogue.continue(); continue; }
     if (!queue.length) return v; // waiting for a choice we were not told to make
     const pick = queue.shift();
-    const opt = v.options.find((o) => o.text.includes(pick) && !o.disabled);
+    const opt = [].concat(pick).map((p) => v.options.find((o) => o.text.includes(p) && !o.disabled)).find(Boolean);
     if (!opt) throw new BotError(`option "${pick}" not available in ${v.node}: ${v.options.map((o) => `${o.text}${o.disabled ? ' (disabled)' : ''}`).join(' | ')}`);
     engine.dialogue.choose(opt.index);
   }
@@ -72,5 +76,6 @@ export function use(engine, id, picks) {
 export function chat(engine, id, picks = []) {
   use(engine, id);
   const left = talk(engine, picks);
+  autoBattle(engine);
   if (left) throw new BotError(`dialogue with ${id} still open at ${left.node}: ${left.options.map((o) => o.text).join(' | ')}`);
 }

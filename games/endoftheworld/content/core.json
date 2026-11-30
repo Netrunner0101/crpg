@@ -150,6 +150,28 @@
       "passable": true,
       "glyph": ">",
       "color": "#f1c40f"
+    },
+    "door": {
+      "passable": true,
+      "opaque": true,
+      "glyph": "+",
+      "color": "#a0703a"
+    },
+    "marble_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#d8d2c4"
+    },
+    "wood_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#8b6a45"
+    },
+    "locked_door": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "L",
+      "color": "#c0392b"
     }
   },
   "items": {

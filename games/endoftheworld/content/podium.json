@@ -1,0 +1,2437 @@
+{
+  "id": "eotw.podium",
+  "name": "EndOfTheWorld: Podium",
+  "ruleset": "eotw",
+  "description": "The political hub: President Blusterman, spin doctor VD Vancey, the Debate Arena, three petty senate favors, a merch tent and three endings.",
+  "items": {
+    "approval_ledger": {
+      "name": "Approval-Ratings Ledger",
+      "value": 0,
+      "description": "Real approval: 3%. Reported: 97%. Annotated by V."
+    },
+    "campaign_cash": {
+      "name": "Bag of Campaign Cash",
+      "value": 0,
+      "description": "Totally legal. Do not open. Do not let anyone open."
+    },
+    "roxy_notebook": {
+      "name": "Roxy's Notebook",
+      "value": 0,
+      "description": "Jokes on the left page, spy codes on the right. Some jokes are codes."
+    },
+    "clue_podium": {
+      "name": "Clue: Senate Minutes, 2026",
+      "value": 0,
+      "clue": true,
+      "description": "\"Motion to defund all science: PASSED. Sponsor: A Concerned Citizen, PhD.\" Why would a PhD defund science?"
+    }
+  },
+  "templates": {
+    "blusterman": {
+      "name": "President Chip Blusterman",
+      "glyph": "B",
+      "color": "#f39c12",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e8a86b",
+        "outfit": "#1b2631",
+        "trim": "#c0392b",
+        "hairStyle": "spiky",
+        "build": "broad",
+        "hair": "#f4d03f"
+      },
+      "dialogue": "blusterman",
+      "tags": [
+        "humanoid",
+        "npc",
+        "essential"
+      ]
+    },
+    "vancey": {
+      "name": "VD Vancey",
+      "glyph": "V",
+      "color": "#5d6d7e",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#2c3e50",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "hair": "#3b2a17",
+        "beard": true
+      },
+      "dialogue": "vancey",
+      "tags": [
+        "humanoid",
+        "npc",
+        "essential"
+      ]
+    },
+    "senator_drone": {
+      "name": "Senator Gabbert Drone",
+      "glyph": "S",
+      "color": "#aab7b8",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#566573",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "hair": "#ecf0f1"
+      },
+      "dialogue": "senator_drone",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "senate_clerk": {
+      "name": "Senate Clerk",
+      "glyph": "k",
+      "color": "#bdc3c7",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#7f8c8d",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "hair": "#5d4037"
+      },
+      "dialogue": "senate_clerk",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "pollster_patty": {
+      "name": "Pollster Patty",
+      "glyph": "t",
+      "color": "#e74c3c",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#c0392b",
+        "trim": "#ecf0f1",
+        "hairStyle": "ponytail",
+        "build": "slim",
+        "hair": "#7a2e1e"
+      },
+      "dialogue": "pollster_patty",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "penny_pincher": {
+      "name": "Treasurer Penny Pincher",
+      "glyph": "p",
+      "color": "#27ae60",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#1e8449",
+        "trim": "#ecf0f1",
+        "hairStyle": "long",
+        "build": "slim",
+        "hair": "#bdc3c7"
+      },
+      "dialogue": "penny_pincher",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "anonymous_donor": {
+      "name": "Anonymous Donor",
+      "glyph": "D",
+      "color": "#1b1b1b",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#1b1b1b",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "hat"
+      },
+      "dialogue": "anonymous_donor",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "debate_moderator": {
+      "name": "Debate Moderator",
+      "glyph": "d",
+      "color": "#ecf0f1",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#ecf0f1",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "hair": "#2c3e50"
+      },
+      "dialogue": "debate_moderator",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "spin_bartender": {
+      "name": "Spin Room Bartender",
+      "glyph": "b",
+      "color": "#a0703a",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#3b2a17",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "beard": true
+      },
+      "dialogue": "spin_bartender",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "motel_clerk": {
+      "name": "Motel Clerk",
+      "glyph": "c",
+      "color": "#95a5a6",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#7f8c8d",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "hat"
+      },
+      "dialogue": "motel_clerk",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "merch_vendor": {
+      "name": "Campaign Merch Guy",
+      "glyph": "v",
+      "color": "#f1c40f",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#c0392b",
+        "trim": "#ecf0f1",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "hat"
+      },
+      "dialogue": "merch_vendor",
+      "tags": [
+        "humanoid",
+        "npc"
+      ],
+      "items": [
+        {
+          "id": "riot_gear",
+          "qty": 1
+        },
+        {
+          "id": "tactical_baton",
+          "qty": 1
+        },
+        {
+          "id": "pipe_pistol",
+          "qty": 2
+        },
+        {
+          "id": "energy_drink",
+          "qty": 8
+        },
+        {
+          "id": "canned_beans",
+          "qty": 4
+        },
+        {
+          "id": "hair_plugs",
+          "qty": 2
+        },
+        {
+          "id": "coin",
+          "qty": 150
+        }
+      ],
+      "meta": {
+        "shop": {
+          "buyMult": 1.3,
+          "sellMult": 0.4,
+          "faction": "politicians"
+        }
+      }
+    },
+    "checkpoint_guard": {
+      "extends": "political_thug",
+      "name": "Checkpoint Guard",
+      "faction": "neutral",
+      "dialogue": "checkpoint_guard",
+      "rewards": [
+        {
+          "type": "setFlag",
+          "flag": "checkpoint_passed"
+        }
+      ]
+    },
+    "archive_thug": {
+      "extends": "political_thug",
+      "name": "Archive Thug",
+      "aggro": 3
+    },
+    "rally_fanboy": {
+      "extends": "rabid_fanboy",
+      "name": "Rally Fanboy",
+      "aggro": 2
+    },
+    "senate_mic": {
+      "extends": "prop_mic_stand",
+      "name": "Senate Microphone",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "quests.podium_filibuster.started && !flags.filibuster_ended",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "filibuster_ended"
+            },
+            {
+              "type": "rep",
+              "faction": "politicians",
+              "amount": -1
+            },
+            {
+              "type": "log",
+              "text": "You pull the plug. Senator Drone keeps talking for four minutes, notices, says \"...and so I yield,\" and faints. The chamber erupts in the first applause since 2026.",
+              "kind": "story"
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "A microphone. It has heard things no microphone should hear."
+            }
+          ]
+        }
+      ]
+    },
+    "podium_billboard": {
+      "extends": "prop_billboard",
+      "name": "Campaign Billboard"
+    },
+    "ledger_cabinet": {
+      "extends": "prop_locker",
+      "name": "Filing Cabinet \"Polls (Secret)\"",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.ledger_found",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "ledger_found"
+            },
+            {
+              "type": "giveItem",
+              "item": "approval_ledger"
+            },
+            {
+              "type": "log",
+              "text": "Under \"P\" for \"Popularity, Real\": a ledger. Blusterman's approval rating, 2026 to now: 3%. In the margin: \"Change to 97. —V.\""
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Empty, except for a folder labeled \"SCIENCE: DEFUND? Y/N\" with a big Y."
+            }
+          ]
+        }
+      ]
+    },
+    "evidence_crate": {
+      "extends": "prop_locker",
+      "name": "Evidence Crate",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.notebook_found",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "notebook_found"
+            },
+            {
+              "type": "giveItem",
+              "item": "roxy_notebook"
+            },
+            {
+              "type": "giveItem",
+              "item": "ballot_bundle",
+              "qty": 2
+            },
+            {
+              "type": "log",
+              "text": "Seized property: a battered comedy notebook (initials R.V.) and some pre-filled ballots."
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Empty. Somebody seized the seizures."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dialogues": {
+    "blusterman": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "quests.podium_main.done",
+              "goto": "after"
+            },
+            {
+              "if": "quests.podium_main.started",
+              "goto": "reminder"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "President Chip Blusterman",
+          "text": "WELCOME to PODIUM, the greatest city, maybe ever, people are saying it. I am President Chip Blusterman. You look like a VOTER. Do you vote? Doesn't matter. Nobody counts them.",
+          "options": [
+            {
+              "text": "Why did the scientists die?",
+              "goto": "science"
+            },
+            {
+              "text": "[Street Smarts] (Watch his ear.)",
+              "check": {
+                "id": "street_smarts",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "earpiece",
+                "failure": "no_earpiece"
+              }
+            },
+            {
+              "text": "How does anyone get anything done here?",
+              "goto": "debate"
+            }
+          ]
+        },
+        "science": {
+          "text": "Scientists! Sad. Very sad. All at once, very sudden. Some say it was the bombs. Some say it was the questions. They asked a LOT of questions. I never asked a question in my life and look at me.",
+          "next": "debate"
+        },
+        "earpiece": {
+          "text": "(A tiny earpiece. He pauses before every sentence. Someone is feeding him lines. He mouths along a second late, like a dubbed movie.)",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "knows_vancey"
+            }
+          ],
+          "next": "debate"
+        },
+        "no_earpiece": {
+          "text": "(He is very orange. That is all you notice.)",
+          "next": "debate"
+        },
+        "debate": {
+          "text": "In Podium we settle everything in the DEBATE ARENA. You want answers? Win a debate. You want a law? Win a debate. You want lunch? Debate. Register with Vancey, my, uh, guy. He handles the... everything.",
+          "options": [
+            {
+              "text": "I'll debate.",
+              "goto": "accepted",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "podium_main",
+                  "stage": "register"
+                }
+              ]
+            },
+            {
+              "text": "Not now.",
+              "end": true
+            }
+          ]
+        },
+        "accepted": {
+          "text": "TREMENDOUS. You will lose, but tremendously.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "reminder": {
+          "speaker": "President Chip Blusterman",
+          "text": "{flags.podium_debate_won ? \"The DEBATE CHAMPION! Vancey wants a word. Vancey always wants a word.\" : \"Debate Arena, east side. Bring your best insults. My bodyguard brings his fists.\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "after": {
+          "speaker": "President Chip Blusterman",
+          "text": "{flags.podium_ending == \"burn\" ? \"My senate! It was made of wood! Who builds a senate out of wood?!\" : flags.podium_ending == \"expose\" ? \"Vancey is gone and I... I have to think for myself now. I don't like it. It hurts in the front.\" : \"You and Vancey run things now. I just wave. I am VERY good at waving.\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "vancey": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.podium_ending",
+              "goto": "after"
+            },
+            {
+              "if": "flags.podium_debate_won",
+              "goto": "verdict"
+            },
+            {
+              "if": "flags.podium_registered",
+              "goto": "registered"
+            },
+            {
+              "if": "quests.podium_main.started",
+              "goto": "register"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "VD Vancey",
+          "text": "VD Vancey. Senior Adviser to the President, Junior Adviser to reality. I write the words. He has the face. If you want something in Podium, talk to the President first; it makes him feel useful.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "register": {
+          "speaker": "VD Vancey",
+          "text": "A candidate! How exciting. I need a biography. Where were you during the war? Choose carefully: the truth has a terrible approval rating.",
+          "options": [
+            {
+              "text": "[Politician] I was in committee. For 24 years.",
+              "if": "self.hasTag('origin_politician')",
+              "showDisabled": true,
+              "goto": "registered_now"
+            },
+            {
+              "text": "[Deceit] I was a decorated war hero.",
+              "check": {
+                "id": "deceit",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "registered_now",
+                "failure": "doubt"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] I was a decorated war hero. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "deceit",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "registered_now",
+                "failure": "doubt"
+              }
+            },
+            {
+              "text": "Here's 40 coin. Write whatever you like.",
+              "disabledIf": "!has('coin', 40)",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "coin",
+                  "qty": 40
+                }
+              ],
+              "goto": "registered_now"
+            },
+            {
+              "text": "Let me think about it.",
+              "end": true
+            }
+          ]
+        },
+        "doubt": {
+          "text": "Mm. Unconvincing. The cameras will smell it on you. I'll register you anyway; a bad candidate is still good television.",
+          "do": [
+            {
+              "type": "clock",
+              "clock": "exposure",
+              "label": "Exposure",
+              "segments": 3,
+              "tick": 1
+            }
+          ],
+          "next": "registered_now"
+        },
+        "registered_now": {
+          "text": "Done. You are now a candidate. The Debate Arena is east. Win, and come see me. Lose, and I'll write you a lovely obituary.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "podium_registered"
+            }
+          ],
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "registered": {
+          "speaker": "VD Vancey",
+          "text": "The arena is east. Don't make me write two speeches.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "verdict": {
+          "speaker": "VD Vancey",
+          "text": "Champion! Sit, sit. Here is the truth, since you earned it: Chip is a lovely empty vase. I fill him. And now I could fill YOU. Run Podium with me: the money, the votes, the persuasion. Or don't. What will it be?",
+          "options": [
+            {
+              "text": "Take control. (Podium's money and favors)",
+              "goto": "end_control",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "podium_ending",
+                  "value": "'control'"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 150
+                },
+                {
+                  "type": "pp",
+                  "amount": 3
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": 3
+                },
+                {
+                  "type": "rep",
+                  "faction": "influencers",
+                  "amount": -1
+                }
+              ]
+            },
+            {
+              "text": "Expose Vancey on live TV. (Use the ledger)",
+              "if": "has('approval_ledger')",
+              "showDisabled": true,
+              "goto": "end_expose",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "podium_ending",
+                  "value": "'expose'"
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": -2
+                },
+                {
+                  "type": "rep",
+                  "faction": "influencers",
+                  "amount": 2
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": 1
+                },
+                {
+                  "type": "pp",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "text": "[Persuasion] Expose Vancey: talk the crowd into it.",
+              "if": "!has('approval_ledger')",
+              "check": {
+                "id": "persuasion",
+                "dc": 15
+              },
+              "outcomes": {
+                "success": "end_expose_talk",
+                "failure": "expose_fail"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] Expose Vancey: talk the crowd into it. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "persuasion",
+                "dc": 15
+              },
+              "outcomes": {
+                "success": "end_expose_talk",
+                "failure": "expose_fail"
+              }
+            },
+            {
+              "text": "Burn the senate down.",
+              "goto": "end_burn",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "podium_ending",
+                  "value": "'burn'"
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": -6
+                },
+                {
+                  "type": "rep",
+                  "faction": "techsoldiers",
+                  "amount": 1
+                },
+                {
+                  "type": "giveXP",
+                  "amount": 150
+                }
+              ]
+            }
+          ]
+        },
+        "expose_fail": {
+          "text": "The crowd boos you. Then they boo Vancey, out of habit. Then they get bored. Vancey smiles. \"Shall we try that again, with a real choice?\"",
+          "next": "verdict"
+        },
+        "end_expose_talk": {
+          "text": "You talk. The crowd listens. Somebody brings out the cameras. Vancey's face goes from \"spin\" to \"spun\".",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "podium_ending",
+              "value": "'expose'"
+            },
+            {
+              "type": "rep",
+              "faction": "politicians",
+              "amount": -2
+            },
+            {
+              "type": "rep",
+              "faction": "influencers",
+              "amount": 2
+            },
+            {
+              "type": "rep",
+              "faction": "cinema",
+              "amount": 1
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            }
+          ],
+          "next": "end_expose"
+        },
+        "end_control": {
+          "text": "\"Wonderful. Here: a key to the treasury and a list of everyone who owes us. Chip will love you. He loves whoever is standing nearest.\" Also, for the road: something we found when we... retired the science department.",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_podium"
+            },
+            {
+              "type": "setFlag",
+              "flag": "podium_done"
+            }
+          ],
+          "options": [
+            {
+              "text": "Pleasure doing business.",
+              "end": true
+            }
+          ]
+        },
+        "end_expose": {
+          "text": "Live on Podium TV: the ledger, the earpiece, the 3%. Vancey is escorted out by his own security, who he forgot to pay. On his desk he leaves one thing behind, in a folder marked \"BURN\".",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_podium"
+            },
+            {
+              "type": "setFlag",
+              "flag": "podium_done"
+            }
+          ],
+          "options": [
+            {
+              "text": "Justice. Sort of.",
+              "end": true
+            }
+          ]
+        },
+        "end_burn": {
+          "text": "You knock over a candle. The senate is 300 years of dry paper and wood polish. It goes up like an opening night. In the ashes, one fireproof folder survives. Of course it does.",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_podium"
+            },
+            {
+              "type": "setFlag",
+              "flag": "podium_done"
+            }
+          ],
+          "options": [
+            {
+              "text": "Oops.",
+              "end": true
+            }
+          ]
+        },
+        "after": {
+          "speaker": "VD Vancey",
+          "text": "{flags.podium_ending == \"control\" ? \"Partner! The approval rating is 97% and so are the profits.\" : \"...You. (He is not supposed to be here. He is everywhere anyway.)\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "podium_debate": {
+      "start": "open",
+      "nodes": {
+        "open": {
+          "speaker": "Debate Moderator",
+          "text": "LIVE from the DEBATE ARENA: our challenger versus the President's Bodyguard, speaking for the President, who is busy. Three questions, then the REBUTTAL ROUND. Get one wrong and the cameras will smell a fraud. Question one: what is your plan for the economy?",
+          "options": [
+            {
+              "text": "[Persuasion] Jobs. Many jobs. The best jobs.",
+              "check": {
+                "id": "persuasion",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "q2",
+                "failure": "q1_fail"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] Jobs. Many jobs. The best jobs. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "persuasion",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "q2",
+                "failure": "q1_fail"
+              }
+            },
+            {
+              "text": "[Deceit] I invented the economy.",
+              "check": {
+                "id": "deceit",
+                "dc": 14
+              },
+              "outcomes": {
+                "success": "q2",
+                "failure": "q1_fail"
+              }
+            }
+          ]
+        },
+        "q1_fail": {
+          "text": "Silence. A single cough. The cameras zoom in on your forehead sweat.",
+          "do": [
+            {
+              "type": "clock",
+              "clock": "exposure",
+              "label": "Exposure",
+              "segments": 3,
+              "tick": 1
+            }
+          ],
+          "next": "q2"
+        },
+        "q2": {
+          "text": "Question two: where were you during the war?",
+          "options": [
+            {
+              "text": "[Politician] In committee. Deliberating.",
+              "if": "self.hasTag('origin_politician')",
+              "showDisabled": true,
+              "goto": "q3"
+            },
+            {
+              "text": "[Soldier] On the front line.",
+              "if": "self.hasTag('origin_soldier')",
+              "showDisabled": true,
+              "goto": "q3"
+            },
+            {
+              "text": "[Deceit] Serving my country from a secret bunker.",
+              "check": {
+                "id": "deceit",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "q3",
+                "failure": "q2_fail"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] Serving my country from a secret bunker. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "deceit",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "q3",
+                "failure": "q2_fail"
+              }
+            }
+          ]
+        },
+        "q2_fail": {
+          "text": "\"Secret bunker? Which one?\" You name one. It does not exist. Someone in the crowd googles it on a phone with no internet and gasps anyway.",
+          "do": [
+            {
+              "type": "clock",
+              "clock": "exposure",
+              "label": "Exposure",
+              "segments": 3,
+              "tick": 1
+            }
+          ],
+          "next": "q3"
+        },
+        "q3": {
+          "text": "Final question: do you believe in science?",
+          "options": [
+            {
+              "text": "[Comedian] Science? I don't even believe in my own material.",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "rebuttal"
+            },
+            {
+              "text": "[Deceit] Science? Never heard of her.",
+              "check": {
+                "id": "deceit",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "rebuttal",
+                "failure": "q3_fail"
+              }
+            },
+            {
+              "text": "[Persuasion] Somebody should. Nobody here does.",
+              "check": {
+                "id": "persuasion",
+                "dc": 15
+              },
+              "outcomes": {
+                "success": "rebuttal_bold",
+                "failure": "q3_fail"
+              }
+            }
+          ]
+        },
+        "q3_fail": {
+          "text": "The crowd turns. \"NERD,\" someone yells. Worst insult in Podium.",
+          "do": [
+            {
+              "type": "clock",
+              "clock": "exposure",
+              "label": "Exposure",
+              "segments": 3,
+              "tick": 1
+            }
+          ],
+          "next": "rebuttal"
+        },
+        "rebuttal_bold": {
+          "text": "A stunned silence, then one person claps. Then a hundred. They don't know why. Neither do you.",
+          "do": [
+            {
+              "type": "rep",
+              "faction": "politicians",
+              "amount": 1
+            }
+          ],
+          "next": "rebuttal"
+        },
+        "rebuttal": {
+          "text": "{clocks.exposure.done ? \"EXPOSED! The crowd has seen through you! The Bodyguard cracks his knuckles and his friends climb on stage.\" : \"And now: the REBUTTAL ROUND! The President's Bodyguard cracks his knuckles. In Podium, rebuttals are physical.\"}",
+          "options": [
+            {
+              "text": "Bring it.",
+              "end": true,
+              "do": [
+                {
+                  "type": "if",
+                  "cond": "clocks.exposure.done",
+                  "then": [
+                    {
+                      "type": "startCombat",
+                      "enemies": [
+                        "blustermans_bodyguard",
+                        "political_thug"
+                      ],
+                      "onVictory": [
+                        {
+                          "type": "setFlag",
+                          "flag": "podium_debate_won"
+                        },
+                        {
+                          "type": "setFlag",
+                          "flag": "podium_exposed"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "startCombat",
+                      "enemies": [
+                        "blustermans_bodyguard"
+                      ],
+                      "onVictory": [
+                        {
+                          "type": "setFlag",
+                          "flag": "podium_debate_won"
+                        },
+                        {
+                          "type": "rep",
+                          "faction": "politicians",
+                          "amount": 1
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "debate_moderator": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Debate Moderator",
+          "text": "{flags.podium_debate_won ? \"What a rebuttal. Seven teeth! A new record.\" : \"Candidates register with Mr. Vancey. Non-candidates may scream from the stands.\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "senate_clerk": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "quests.podium_filibuster.done",
+              "goto": "thanks"
+            },
+            {
+              "if": "quests.podium_filibuster.started",
+              "goto": "remind"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Senate Clerk",
+          "text": "Shh. Senator Drone has held the floor since March 2026. He is reading the phone book. There are no phones. He is on \"M\". If he stops, the senate can pass a law for the first time in 24 years. Every party has a petty favor for you, by the way. This is mine: make him stop.",
+          "options": [
+            {
+              "text": "I'll end the filibuster.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "podium_filibuster",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Not my problem.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "Talk to him, trick him, or, well. There is a plug.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "remind": {
+          "speaker": "Senate Clerk",
+          "text": "\"...MacAllister, MacAndrews, MacArthur...\" He is still going.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "thanks": {
+          "speaker": "Senate Clerk",
+          "text": "Silence! Beautiful silence. The first law passed was \"Lunch\". Gerald out on the street has been waiting decades to file something.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "senator_drone": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.filibuster_ended",
+              "goto": "done"
+            },
+            {
+              "if": "quests.podium_filibuster.started",
+              "goto": "talk"
+            },
+            {
+              "goto": "busy"
+            }
+          ]
+        },
+        "busy": {
+          "speaker": "Senator Gabbert Drone",
+          "text": "\"...MacKenzie, D. MacKenzie, E. MacKenzie, F...\" (He does not look up.)",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "talk": {
+          "speaker": "Senator Gabbert Drone",
+          "text": "\"...MacLeod, MacLeod, MacLeod. That is a lot of MacLeods.\" (He eyes you without stopping.) \"I yield to NO ONE.\"",
+          "options": [
+            {
+              "text": "[Comedian] Senator, yield the floor. You're killing it, and so is everyone listening.",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "yield"
+            },
+            {
+              "text": "[Persuasion] You've won, Senator. Everyone agrees. History will remember this.",
+              "check": {
+                "id": "persuasion",
+                "dc": 14
+              },
+              "outcomes": {
+                "success": "yield",
+                "failure": "refuse"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] You've won, Senator. History will remember this. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "persuasion",
+                "dc": 14
+              },
+              "outcomes": {
+                "success": "yield",
+                "failure": "refuse"
+              }
+            },
+            {
+              "text": "[Deceit] The war's over and your opponent conceded. In 2026.",
+              "check": {
+                "id": "deceit",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "yield",
+                "failure": "refuse"
+              }
+            },
+            {
+              "text": "(Leave him. There is a plug on the microphone next to him.)",
+              "end": true
+            }
+          ]
+        },
+        "refuse": {
+          "text": "\"Nice try. MacMillan. MacMurray...\"",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "yield": {
+          "text": "\"...I... I won? I WON! I yield! I yield the floor!\" He sits down and falls asleep instantly, 24 years of sleep arriving at once.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "filibuster_ended"
+            },
+            {
+              "type": "rep",
+              "faction": "politicians",
+              "amount": 1
+            }
+          ],
+          "options": [
+            {
+              "text": "Goodnight, Senator.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Senator Gabbert Drone",
+          "text": "(Snoring. In the rhythm of a phone book.)",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "penny_pincher": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "quests.podium_smuggle.done",
+              "goto": "thanks"
+            },
+            {
+              "if": "quests.podium_smuggle.started",
+              "goto": "remind"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Treasurer Penny Pincher",
+          "text": "Free Market Forever Party, treasurer. Our petty favor: this bag of campaign cash needs to reach our donor past the checkpoint south of here. The guard is from the other party. He checks bags. He LOVES checking bags.",
+          "options": [
+            {
+              "text": "I'll smuggle it.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "podium_smuggle",
+                  "stage": "started"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "campaign_cash"
+                }
+              ]
+            },
+            {
+              "text": "Smuggling? No.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "Don't open the bag. If you open the bag, it becomes evidence.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "remind": {
+          "speaker": "Treasurer Penny Pincher",
+          "text": "South checkpoint. The donor wears a hat. All donors wear hats.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "thanks": {
+          "speaker": "Treasurer Penny Pincher",
+          "text": "The market is free again! It was never free. But it feels free.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "checkpoint_guard": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "has('campaign_cash')",
+              "goto": "bag"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Checkpoint Guard",
+          "text": "Donors only past this point. Are you a donor? You don't look like you donate.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "bag": {
+          "speaker": "Checkpoint Guard",
+          "text": "Hold it. What's in the bag?",
+          "options": [
+            {
+              "text": "[Deceit] Laundry. Very dirty laundry.",
+              "check": {
+                "id": "deceit",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "pass",
+                "failure": "caught"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] Laundry. Very dirty laundry. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "deceit",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "pass",
+                "failure": "caught"
+              }
+            },
+            {
+              "text": "Here's 20 coin. You didn't see a bag.",
+              "disabledIf": "!has('coin', 20)",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "coin",
+                  "qty": 20
+                }
+              ],
+              "goto": "pass"
+            },
+            {
+              "text": "Get out of my way.",
+              "end": true,
+              "do": [
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "target"
+                  ],
+                  "nearby": 0
+                }
+              ]
+            }
+          ]
+        },
+        "pass": {
+          "text": "\"Laundry. Sure. Move along.\" He waves you through and goes on a very long break.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "checkpoint_passed"
+            },
+            {
+              "type": "despawn"
+            }
+          ],
+          "options": [
+            {
+              "text": "Thanks.",
+              "end": true
+            }
+          ]
+        },
+        "caught": {
+          "text": "\"Laundry doesn't clink.\" He blows a whistle. The other party arrives.",
+          "options": [
+            {
+              "text": "Fine. We do this the Podium way.",
+              "end": true,
+              "do": [
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "target",
+                    "political_thug"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "anonymous_donor": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.smuggle_delivered",
+              "goto": "done"
+            },
+            {
+              "if": "has('campaign_cash')",
+              "goto": "deliver"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Anonymous Donor",
+          "text": "I am not here. You are not here. Nobody is here. (He adjusts his hat.)",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "deliver": {
+          "speaker": "Anonymous Donor",
+          "text": "The bag. Excellent. Democracy is expensive, and I am its only customer. Your fee.",
+          "options": [
+            {
+              "text": "Pleasure.",
+              "end": true,
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "campaign_cash"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 60
+                },
+                {
+                  "type": "pp",
+                  "amount": 1
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": 1
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "smuggle_delivered"
+                }
+              ]
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Anonymous Donor",
+          "text": "Nobody is here.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "pollster_patty": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "quests.podium_ledger.done",
+              "goto": "thanks"
+            },
+            {
+              "if": "has('approval_ledger')",
+              "goto": "found"
+            },
+            {
+              "if": "quests.podium_ledger.started",
+              "goto": "remind"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Pollster Patty",
+          "text": "Approval Party, head pollster. Our petty favor: the President's approval-ratings ledger has gone missing. The official number is 97%. I need the ledger to prove it. Or disprove it. Whichever polls better.",
+          "options": [
+            {
+              "text": "I'll find it.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "podium_ledger",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Not interested.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "Try the Archive, southeast. It's guarded by \"archivists\". They can't read.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "remind": {
+          "speaker": "Pollster Patty",
+          "text": "The Archive, southeast. Watch out for the archivists.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "found": {
+          "speaker": "Pollster Patty",
+          "text": "You found it! Three percent?! THREE? Give it here, I'll... handle it.",
+          "options": [
+            {
+              "text": "Here you go.",
+              "goto": "returned",
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "approval_ledger"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 40
+                },
+                {
+                  "type": "pp",
+                  "amount": 1
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": 2
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "ledger_returned"
+                }
+              ]
+            },
+            {
+              "text": "I'm keeping it. As evidence.",
+              "goto": "kept",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "ledger_kept"
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": -1
+                }
+              ]
+            }
+          ]
+        },
+        "returned": {
+          "text": "Thank you. The number is now 97% again. Science is dead, but statistics never die.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "kept": {
+          "text": "Evidence? Of what? ...Oh. OH. Don't tell anyone I asked.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "thanks": {
+          "speaker": "Pollster Patty",
+          "text": "Approval is up! Of what, unclear.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "spin_bartender": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Spin Room Bartender",
+          "text": "Welcome to the Spin Room. We serve one drink: whatever you were going to say, but better. What'll it be?",
+          "options": [
+            {
+              "text": "Heard any rumors?",
+              "goto": "rumor"
+            },
+            {
+              "text": "An energy drink. ({price(target, \"energy_drink\")} coin)",
+              "disabledIf": "!canBuy(target, 'energy_drink')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "energy_drink"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Nothing. Bye.",
+              "end": true
+            }
+          ]
+        },
+        "rumor": {
+          "text": "Funny thing. Before the war, a guy in a lab coat sat right there and tipped me in gold. Said \"Enjoy the stupid years.\" Next week, all the scientists dropped dead. Except, I swear, I saw him again last year. In Fort Bytes. Buying batteries.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "rumor_lab_coat"
+            }
+          ],
+          "next": "hi"
+        }
+      }
+    },
+    "motel_clerk": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Motel Clerk",
+          "text": "Motel Podium. Beds, no questions, no bedbugs (they unionized and left). Room is 10 coin{friendly(\"politicians\") ? \", free for friends of the party\" : \"\"}.",
+          "options": [
+            {
+              "text": "A room for the night. (Free, friend of the party)",
+              "if": "friendly('politicians')",
+              "goto": "slept",
+              "do": [
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "A room for the night. (10 coin)",
+              "if": "!friendly('politicians')",
+              "disabledIf": "!has('coin', 10)",
+              "showDisabled": true,
+              "goto": "slept",
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "coin",
+                  "qty": 10
+                },
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "slept": {
+          "text": "You sleep. Nobody debates you in your dreams. Mostly.",
+          "next": "hi"
+        }
+      }
+    },
+    "merch_vendor": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Campaign Merch Guy",
+          "text": "MERCH! Hats, flags, riot gear! Everything a voter needs! {hostile(\"politicians\") ? \"...Not for you though. Party says no.\" : \"\"}",
+          "options": [
+            {
+              "text": "Show me everything. (trade)",
+              "if": "!hostile('politicians')",
+              "do": [
+                {
+                  "type": "openShop"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Energy Drink ({price(target, \"energy_drink\")} coin)",
+              "if": "!hostile('politicians')",
+              "disabledIf": "!canBuy(target, 'energy_drink')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "energy_drink"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Riot Gear ({price(target, \"riot_gear\")} coin)",
+              "if": "!hostile('politicians') && target.hasItem('riot_gear')",
+              "disabledIf": "!canBuy(target, 'riot_gear')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "riot_gear"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Tactical Baton ({price(target, \"tactical_baton\")} coin)",
+              "if": "!hostile('politicians') && target.hasItem('tactical_baton')",
+              "disabledIf": "!canBuy(target, 'tactical_baton')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "tactical_baton"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "quests": {
+    "podium_main": {
+      "name": "The Great Debate",
+      "stages": {
+        "register": {
+          "text": "Register as a candidate with VD Vancey in the Senate Hall.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "podium_registered",
+              "text": "Get registered by Vancey"
+            }
+          ]
+        },
+        "debate": {
+          "text": "Win the Debate Arena (east) without being exposed as a fraud.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "podium_debate_won",
+              "text": "Win the debate"
+            },
+            {
+              "type": "expr",
+              "if": "!clocks.exposure.done",
+              "text": "Don't get exposed",
+              "optional": true
+            }
+          ]
+        },
+        "verdict": {
+          "text": "See Vancey. Podium's future is yours to decide.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "podium_ending",
+              "text": "Decide Podium's fate"
+            }
+          ]
+        },
+        "done": {
+          "text": "Podium is settled, one way or another. You found Senate Minutes from 2026.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 400
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            },
+            {
+              "type": "log",
+              "text": "Clue found: Senate Minutes, 2026.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    },
+    "podium_filibuster": {
+      "name": "The 24-Year Filibuster",
+      "stages": {
+        "started": {
+          "text": "Senator Drone has been filibustering since 2026. Make him stop.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "filibuster_ended",
+              "text": "End the filibuster"
+            }
+          ]
+        },
+        "done": {
+          "text": "The senate is free to pass laws again. Gerald, out on the street, can finally file something.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    "podium_smuggle": {
+      "name": "Dirty Money",
+      "stages": {
+        "started": {
+          "text": "Smuggle Penny Pincher's campaign cash past the south checkpoint to the donor.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "checkpoint_passed",
+              "text": "Get past the checkpoint"
+            },
+            {
+              "type": "flag",
+              "flag": "smuggle_delivered",
+              "text": "Deliver the bag to the donor"
+            }
+          ]
+        },
+        "done": {
+          "text": "Democracy has been funded.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            }
+          ]
+        }
+      }
+    },
+    "podium_ledger": {
+      "name": "Approval Pending",
+      "stages": {
+        "started": {
+          "text": "Find the President's approval-ratings ledger. Try the Archive.",
+          "objectives": [
+            {
+              "type": "collect",
+              "ref": "approval_ledger"
+            }
+          ]
+        },
+        "report": {
+          "text": "Bring the ledger to Pollster Patty, or keep it as evidence.",
+          "objectives": [
+            {
+              "type": "expr",
+              "if": "flags.ledger_returned || flags.ledger_kept",
+              "text": "Decide what to do with the ledger"
+            }
+          ]
+        },
+        "done": {
+          "text": "The ledger has found a home.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            }
+          ]
+        }
+      }
+    },
+    "roxy_material": {
+      "name": "Old Material (Roxy)",
+      "stages": {
+        "started": {
+          "text": "Vancey's people seized Roxy's notebook: half jokes, half spy codes. It's probably in the Archive.",
+          "objectives": [
+            {
+              "type": "collect",
+              "ref": "roxy_notebook"
+            }
+          ]
+        },
+        "done": {
+          "text": "Roxy has her notebook back. \"Page 40 is a joke about a nun. Page 41 is the launch codes. Don't mix them up.\"",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            },
+            {
+              "type": "attribute",
+              "attribute": "charm",
+              "amount": 1,
+              "on": "roxy"
+            },
+            {
+              "type": "log",
+              "text": "Roxy Vale gains +1 charm.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "maps": {
+    "podium": {
+      "name": "Podium",
+      "light": "day",
+      "layout": [
+        "WWWWWWWWWW..#################,,.........",
+        "W________W..#mmmmmmmmmmm#mmm#,,.........",
+        "W_____b__W..#mmmmmmmSnmm#mmm#,,.........",
+        "W__R_____W..#mmmmmmmmmmm#mVm#,,.........",
+        "W________+..#mmmmmmmmmmm#mmm#,,.........",
+        "W________W..#mmmmmmmmmmm+mmm#,,.........",
+        "W_i______W..#mkmmmmmmmmm#mmL#,,.........",
+        "W________W..#mmmmmmmmmmm#mmm#,,.........",
+        "WWWWWWWWWW..########+########,,WWWWWWWWW",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,W====d==W",
+        "WWWWWWWWWW...................,,W=======W",
+        "W________W..:o::::::::::::o:.,,Wf==x=x=W",
+        "W____c___W..::::::::::::::::.,,W=======W",
+        "W________+..::::::::B:::::::.,,W=======W",
+        "W________W..::::::::P:::::::.,,+=======W",
+        "W_z______W..::::t:::::::::::.,,W=======W",
+        "W________W..::::::::::::::::.,,W=f=====W",
+        "WWWWWWWWWW...................,,W==j===jW",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,W=======W",
+        ",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,W=======W",
+        ".............................,,WWWWWWWWW",
+        ".________....Pg........p.o...,,.........",
+        ".___v____....................,,#########",
+        "._r____r_....................,,#mmmmmml#",
+        ".________.%%%%%%%%%C%%%%%%%%%,,#mmmhmmm#",
+        ".________.%.................%,,+mmmmmmm#",
+        "..........%...s.............%,,#mmmmmmm#",
+        "...&.@....%.............D...%,,#mmmmhmm#",
+        "..........%.................%,,#mmmmmmu#",
+        "..........%.................%,,#########"
+      ],
+      "legend": {
+        ".": "sidewalk",
+        ",": "asphalt",
+        ":": "red_carpet",
+        "#": "marble_wall",
+        "W": "brick_wall",
+        "+": "door",
+        "_": "wood_floor",
+        "m": "marble_floor",
+        "=": "stage",
+        "%": "fence",
+        "@": {
+          "tile": "sidewalk",
+          "start": true
+        },
+        "R": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "roxy",
+            "id": "roxy"
+          }
+        },
+        "b": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "spin_bartender",
+            "id": "spin_bartender"
+          }
+        },
+        "i": {
+          "tile": "wood_floor",
+          "spawn": "prop_mic_stand"
+        },
+        "c": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "motel_clerk",
+            "id": "motel_clerk"
+          }
+        },
+        "z": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "prop_cot",
+            "id": "motel_bed_prop"
+          }
+        },
+        "S": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "senator_drone",
+            "id": "senator_drone"
+          }
+        },
+        "n": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "senate_mic",
+            "id": "senate_mic"
+          }
+        },
+        "k": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "senate_clerk",
+            "id": "senate_clerk"
+          }
+        },
+        "V": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "vancey",
+            "id": "vancey"
+          }
+        },
+        "L": {
+          "tile": "marble_floor",
+          "spawn": "prop_terminal"
+        },
+        "B": {
+          "tile": "red_carpet",
+          "spawn": {
+            "template": "blusterman",
+            "id": "blusterman"
+          }
+        },
+        "P": {
+          "tile": "red_carpet",
+          "spawn": "prop_podium"
+        },
+        "o": {
+          "tile": "sidewalk",
+          "spawn": "podium_billboard"
+        },
+        "t": {
+          "tile": "red_carpet",
+          "spawn": {
+            "template": "pollster_patty",
+            "id": "pollster_patty"
+          }
+        },
+        "f": {
+          "tile": "sidewalk",
+          "spawn": "rally_fanboy"
+        },
+        "x": {
+          "tile": "stage",
+          "spawn": "prop_podium"
+        },
+        "j": {
+          "tile": "stage",
+          "spawn": "prop_mic_stand"
+        },
+        "d": {
+          "tile": "stage",
+          "spawn": {
+            "template": "debate_moderator",
+            "id": "debate_moderator"
+          }
+        },
+        "v": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "merch_vendor",
+            "id": "merch_vendor"
+          }
+        },
+        "r": {
+          "tile": "wood_floor",
+          "spawn": "prop_ring_light"
+        },
+        "g": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "gerald",
+            "id": "gerald"
+          }
+        },
+        "p": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "penny_pincher",
+            "id": "penny_pincher"
+          }
+        },
+        "C": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "checkpoint_guard",
+            "id": "checkpoint_guard"
+          }
+        },
+        "D": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "anonymous_donor",
+            "id": "anonymous_donor"
+          }
+        },
+        "s": {
+          "tile": "sidewalk",
+          "spawn": "prop_sandbags"
+        },
+        "h": {
+          "tile": "marble_floor",
+          "spawn": "archive_thug"
+        },
+        "l": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "ledger_cabinet",
+            "id": "ledger_cabinet"
+          }
+        },
+        "u": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "evidence_crate",
+            "id": "evidence_crate"
+          }
+        },
+        "&": {
+          "tile": "sidewalk",
+          "spawn": {
+            "template": "prop_travel_post",
+            "id": "podium_bus_stop"
+          }
+        }
+      },
+      "areas": {
+        "plaza": {
+          "name": "The Plaza",
+          "x": 12,
+          "y": 11,
+          "w": 16,
+          "h": 6
+        },
+        "arena": {
+          "name": "Debate Arena",
+          "x": 32,
+          "y": 9,
+          "w": 7,
+          "h": 11
+        },
+        "archive": {
+          "name": "The Archive",
+          "x": 32,
+          "y": 23,
+          "w": 7,
+          "h": 6
+        },
+        "donor_drop": {
+          "name": "Donor Drop",
+          "x": 11,
+          "y": 25,
+          "w": 17,
+          "h": 5
+        }
+      },
+      "triggers": [
+        {
+          "id": "arena_entry",
+          "on": "enter",
+          "area": {
+            "x": 32,
+            "y": 9,
+            "w": 7,
+            "h": 11
+          },
+          "if": "flags.podium_registered && !flags.podium_debate_won && !combat",
+          "do": [
+            {
+              "type": "startDialogue",
+              "dialogue": "podium_debate",
+              "speaker": "debate_moderator"
+            }
+          ]
+        },
+        {
+          "id": "arena_closed",
+          "on": "enter",
+          "area": {
+            "x": 32,
+            "y": 9,
+            "w": 7,
+            "h": 11
+          },
+          "if": "!flags.podium_registered",
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "An usher blocks the stage: \"Candidates only. Registration is with Mr. Vancey.\""
+            }
+          ]
+        },
+        {
+          "id": "spotlight",
+          "on": "enter",
+          "area": {
+            "x": 12,
+            "y": 11,
+            "w": 16,
+            "h": 6
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "A spotlight finds you from nowhere. It follows you across the plaza. It is always day in Podium, by executive order.",
+              "kind": "story"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "story": {
+    "beats": [
+      {
+        "id": "podium_arrive",
+        "when": {
+          "event": "enterMap",
+          "map": "podium"
+        },
+        "title": "PODIUM",
+        "text": "The political hub. Every building has a podium, every podium has a politician, and every politician has a camera pointed at them by someone they pay. The spotlight never turns off."
+      },
+      {
+        "id": "roxy_quest",
+        "when": {
+          "event": "flag",
+          "flag": "recruited_roxy"
+        },
+        "do": [
+          {
+            "type": "quest",
+            "quest": "roxy_material",
+            "stage": "started"
+          }
+        ]
+      },
+      {
+        "id": "podium_exposed",
+        "when": {
+          "event": "flag",
+          "flag": "podium_exposed"
+        },
+        "text": "The cameras caught everything. Podium knows you're a fraud. In Podium that is almost a compliment.",
+        "do": [
+          {
+            "type": "rep",
+            "faction": "politicians",
+            "amount": -2
+          }
+        ]
+      }
+    ]
+  }
+}

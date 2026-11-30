@@ -1,0 +1,11 @@
+export { Engine, mergeTemplates, SAVE_VERSION } from './core/Engine.js';
+export { EventBus } from './core/EventBus.js';
+export { Random } from './core/Random.js';
+export { Registry } from './core/Registry.js';
+export { evaluate, compile, rollDice, parseDice, BUILTINS } from './core/Expression.js';
+export { Entity } from './world/Entity.js';
+export { World } from './world/World.js';
+export { builtinEffects, pickSubject } from './world/Effects.js';
+export { Combat, resolveAction, builtinAI } from './combat/Combat.js';
+export { DialogueRunner } from './narrative/Dialogue.js';
+export { validateModule } from './core/Validate.js';

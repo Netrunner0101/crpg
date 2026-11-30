@@ -998,13 +998,13 @@
         "id": "save",
         "roller": "target",
         "stat": "will",
-        "dc": "15"
+        "dc": "14"
       },
       "on": {
         "failure": [
           {
             "type": "damage",
-            "amount": "3d8",
+            "amount": "2d8 + 2",
             "damageType": "embarrassment"
           }
         ],
@@ -2078,8 +2078,8 @@
         "will": 3,
         "charm": -1,
         "training_bonus": 4,
-        "fixed_hp": 80,
-        "fixed_defense": 16
+        "fixed_hp": 70,
+        "fixed_defense": 15
       },
       "equipment": {
         "weapon": "peer_review"

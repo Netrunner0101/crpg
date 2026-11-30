@@ -12,6 +12,8 @@ npm run eotw:balance  # the bot plays the whole game on every difficulty
 
 Default difficulty is **Hard**; Story, Easy and Normal are on the title screen.
 
+Balance (40 seeds, the bot plays everything): Story, Easy and Normal 40/40; Hard 37/40, with the losses spread over the tutorial, a hub boss and the finale.
+
 ## Story
 
 1. **Act 1: Bunker 101.** Wake up, pick your pre-war occupation at the cryo terminal, clear the rats, shut up the turret, open the blast door, meet Dex, take the bus to Podium.

@@ -4,7 +4,7 @@
  * the story's templates, items and quests.
  */
 export const STORY = 'ashfall.json';
-export const PACKS = { srd5e: 'ashfall.srd5e.json', fitd: 'ashfall.fitd.json' };
+export const PACKS = { heroic: 'ashfall.heroic.json', pool: 'ashfall.pool.json' };
 export const SUPPORTED = Object.keys(PACKS);
 
 /** Load story + pack into an engine. `read(file)` returns parsed JSON (sync or async). */

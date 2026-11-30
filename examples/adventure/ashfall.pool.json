@@ -1,0 +1,84 @@
+{
+  "id": "ashfall.pool",
+  "name": "Ashfall Hollow: Dice Pool d6 rules pack",
+  "ruleset": "pool",
+  "patch": true,
+  "description": "Adds Dice Pool d6 stats to the ruleset-neutral story. Goblins are weak 'mook' foes; Grusk is a 6-segment clock.",
+
+  "items": {
+    "blade": { "name": "Fine Blade", "slot": "weapon", "potency": 0, "value": 2 },
+    "heavy_blade": { "name": "Heavy Blade", "slot": "weapon", "value": 2 },
+    "bow": { "name": "Bow", "slot": "weapon", "ranged": true, "value": 2 },
+    "focus_charm": { "name": "Focus Charm", "slot": "trinket", "modifiers": { "potency": 0 }, "value": 2 },
+    "armor": { "name": "Armor", "slot": "armor", "armorBoxes": 1, "value": 2 },
+    "ring_of_warding": { "slot": "trinket", "modifiers": { "potency": 1 } },
+    "healing_potion": {
+      "name": "Restorative Draught",
+      "useIf": "target.wound_level > 0",
+      "use": [{ "type": "heal", "amount": "1" }],
+      "ai": { "when": "self.wound_level >= 2" }
+    }
+  },
+
+  "checks": {
+    "persuade": { "defaults": { "bonus": 0 }, "let": { "pool": "self.charm + bonus" },
+                  "roll": "pool > 0 ? roll(pool + 'd6kh1') : roll('2d6kl1')",
+                  "bands": [{ "min": 6, "outcome": "strong", "success": true }, { "min": 4, "outcome": "partial", "success": true }, { "outcome": "miss" }],
+                  "outcome": "pool > 0 && count(dice, 6) >= 2 ? 'critical' : outcome" },
+    "intimidate": { "defaults": { "bonus": 0 }, "let": { "pool": "self.lead + bonus" },
+                    "roll": "pool > 0 ? roll(pool + 'd6kh1') : roll('2d6kl1')",
+                    "bands": [{ "min": 6, "outcome": "strong", "success": true }, { "min": 4, "outcome": "partial", "success": true }, { "outcome": "miss" }] }
+  },
+
+  "templates": {
+    "brawler": {
+      "attributes": { "fight": 2, "smash": 1, "lead": 1, "charm": 1, "sneak": 1, "notice": 1 },
+      "tags": ["brawler"],
+      "actions": ["smash", "intimidate"],
+      "equipment": { "weapon": "heavy_blade", "armor": "armor" },
+      "meta": { "favored": ["fight", "smash", "lead", "sneak"] }
+    },
+    "adept": {
+      "attributes": { "channel": 2, "study": 1, "notice": 1, "bond": 1, "trick": 1, "charm": 1 },
+      "tags": ["adept"],
+      "actions": ["mind_bolt"],
+      "equipment": { "weapon": "blade", "trinket": "focus_charm" },
+      "meta": { "favored": ["channel", "study", "charm"] }
+    },
+    "marksman": {
+      "attributes": { "shoot": 2, "notice": 2, "fight": 1, "sneak": 1, "bond": 1 },
+      "tags": ["marksman"],
+      "actions": ["shoot"],
+      "equipment": { "weapon": "bow" },
+      "meta": { "favored": ["shoot", "notice", "sneak"] }
+    },
+    "talker": {
+      "attributes": { "charm": 2, "bond": 2, "trick": 1, "sneak": 1, "lead": 1 },
+      "tags": ["talker"],
+      "actions": ["intimidate"],
+      "equipment": { "weapon": "blade" },
+      "meta": { "favored": ["charm", "bond", "lead"] }
+    },
+
+    "hero": { "extends": ["brawler"] },
+    "mira": { "extends": ["adept"] },
+
+    "goblin": {
+      "attributes": { "out_at": 1, "threat": 2 },
+      "tags": ["mook"]
+    },
+    "goblin_archer": {},
+    "goblin_chief": {
+      "attributes": { "out_at": 4, "threat": 2 },
+      "tags": ["boss"],
+      "meta": { "clock": 6 },
+      "rewards": [{ "type": "giveXP", "amount": 2 }]
+    },
+    "wolf": { "attributes": { "out_at": 1, "threat": 2, "base_speed": 7 }, "tags": ["mook", "beast"] },
+    "giant_rat": { "attributes": { "out_at": 1, "threat": 1 }, "tags": ["mook", "beast"] }
+  },
+
+  "quests": {
+    "goblin_cave": { "stages": { "done": { "do": [{ "type": "giveXP", "amount": 3 }] } } }
+  }
+}

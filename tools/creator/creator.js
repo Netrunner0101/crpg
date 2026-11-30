@@ -1,12 +1,18 @@
 // Visual Creator: make characters, enemies, items, objects, quests and maps
 // with forms and a map painter, then play or export the game.
 // Everything here is a thin UI over src/create/Creator.js.
-import { Creator, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, OBJECTIVE_TYPES, MAP_SIZES, MAP_LIMITS, MAP_FILLS, PROP_PRESETS, exampleProject, emptyProject, createStore, newId, slug } from '../../src/index.js';
+import { Creator, migrateProject, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, OBJECTIVE_TYPES, MAP_SIZES, MAP_LIMITS, MAP_FILLS, PROP_PRESETS, exampleProject, emptyProject, createStore, newId, slug } from '../../src/index.js';
 import { AsciiRenderer, IsoRenderer, sceneFromMapSpec } from '../../src/render/index.js';
 import { storyUI } from './story.js';
-import { rulesets } from '../../rulesets/index.js';
+import { rulesUI } from './rules.js';
+import { lookStudio } from './looks.js';
+import { modelStudio } from './objects.js';
+import { worldUI } from './world.js';
+import { defaultModel } from '../../src/render/model.js';
+import { weaponShape } from '../../src/render/look.js';
+import { rulesets, rulesetFor, normalizeRules, RULE_PRESETS } from '../../rulesets/index.js';
 
-const RULESETS = { srd5e: rulesets.srd5e, fitd: rulesets.fitd };
+const RULESETS = { heroic: rulesets.heroic, pool: rulesets.pool };
 const STORE = 'crpg-creator-project';      // offline copy of the open project
 const CURRENT = 'crpg-creator-current';     // id of the open project
 const store = createStore(globalThis.CRPG_CONFIG); // Supabase when configured, else this browser
@@ -68,7 +74,8 @@ function download(name, data) {
 }
 
 function load(project) {
-  const rs = RULESETS[project.ruleset] ?? RULESETS.srd5e;
+  project = migrateProject(project);
+  const rs = rulesetFor(project);
   project.uid ??= newId();
   creator = new Creator(rs, project);
   $('projectName').value = P().name;
@@ -95,6 +102,47 @@ const questOptions = () => [['', '(choose a quest)'], ...P().quests.map((q) => [
 const mapOptions = () => P().maps.map((m) => [m.id, m.name]);
 
 const go = (list, id) => { sel = { list, id }; render(); };
+
+/** Rebuild the ruleset after the Rules Studio changed project.rules. */
+function rulesChanged(rerender) {
+  const p = P();
+  creator = new Creator(rulesetFor(p), p);
+  save();
+  if (rerender) render();
+}
+
+/** Switch the project to home-made rules (`spec`), keeping its content. */
+function switchRules(next) {
+  const p = structuredClone(P());
+  if (next === 'custom' || typeof next === 'object') {
+    p.ruleset = 'custom';
+    p.rules = typeof next === 'object' ? next : (p.rules ?? normalizeRules(RULE_PRESETS.d20_over.rules));
+  } else {
+    p.ruleset = next;
+    delete p.rules;
+  }
+  const kitNext = rulesetFor(p).create;
+  const classes = Object.keys(kitNext.classes);
+  const armory = kitNext.armory();
+  const custom = new Set([...p.weapons, ...p.armor].map((x) => x.id));
+  const keep = (id) => (!id || custom.has(id) || armory[id] ? id : '');
+  for (const c of [...p.characters, ...p.enemies]) { c.weapon = keep(c.weapon); c.armor = keep(c.armor); }
+  for (const c of p.characters) if (!classes.includes(c.class)) c.class = classes[0];
+  const keepSel = sel;
+  load(p);
+  sel = keepSel;
+  rulesPage.reset();
+  render();
+}
+
+const world = worldUI({ h, options, P, creator: () => creator, render: () => render(), changed: () => save() });
+
+const rulesPage = rulesUI({
+  h, options, P,
+  creator: () => creator,
+  changed: rulesChanged,
+  useRules: (spec) => switchRules(spec),
+});
 const story = storyUI({
   h, options, P, kit, save, itemOptions, go,
   creator: () => creator,
@@ -126,7 +174,7 @@ const LISTS = {
   items: { title: 'Items', one: 'item', help: 'Potions heal; keys open doors; treasure is just valuable.',
     add: () => creator.item({ name: 'New Item', kind: 'potion' }), sub: (s) => s.kind, glyph: () => '!' },
   objects: { title: 'Objects', one: 'object', help: 'Chests, doors, signs, rest spots, levers and traps. Place them on a map in World.',
-    add: () => creator.object({ name: 'New Chest', kind: 'chest' }), sub: (s) => OBJECT_KINDS[s.kind]?.label ?? s.kind,
+    add: () => creator.object({ name: 'New Chest', kind: 'chest', model: defaultModel('chest') }), sub: (s) => OBJECT_KINDS[s.kind]?.label ?? s.kind,
     glyph: (s) => s.glyph || OBJECT_KINDS[s.kind]?.glyph || 'o' },
   quests: { title: 'Quests', one: 'quest', help: 'Stages with objectives (talk, defeat, collect, use, reach a place), branches on the player\'s choices, and endings with rewards.',
     add: () => creator.quest({ name: 'New Quest', start: { how: 'topic' }, stages: [{ id: 's1', text: 'Do the thing.', objectives: [] }, { id: 's2', text: 'Done!', end: 'complete' }] }),
@@ -138,12 +186,13 @@ const LISTS = {
 // ======================================================================= fields
 function fieldsFor(list, s) {
   const k = kit();
-  const isFitd = creator.ruleset.id === 'fitd';
+  const L = k.labels ?? {};
+  const has = (f) => k.features?.[f] !== false;
   switch (list) {
     case 'characters': return [
       { key: 'name', label: 'Name' },
       { key: 'role', label: 'Role', type: 'select', options: Object.entries(ROLES), rerender: true },
-      { key: 'class', label: isFitd ? 'Playbook' : 'Class', type: 'select', options: Object.entries(k.classes ?? {}) },
+      { key: 'class', label: L.class ?? 'Class', type: 'select', options: Object.entries(k.classes ?? {}) },
       { key: 'level', label: 'Level', type: 'number', min: 1, max: 20 },
       { key: 'glyph', label: 'Map symbol (1 character)', maxlength: 1 },
       { key: 'color', label: 'Color', type: 'color' },
@@ -163,33 +212,33 @@ function fieldsFor(list, s) {
       { key: 'glyph', label: 'Map symbol', maxlength: 1 },
       { key: 'color', label: 'Color', type: 'color' },
       { key: 'weapon', label: 'Weapon', type: 'select', options: weaponOptions() },
-      { key: 'armor', label: 'Armor', type: 'select', options: armorOptions(), show: !isFitd },
+      { key: 'armor', label: 'Armor', type: 'select', options: armorOptions(), show: has('enemyArmor') },
       { key: 'aggro', label: 'Notices you within (tiles, 0 = only when bumped)', type: 'number', min: 0, max: 12 },
       { key: 'gold', label: `${Currency()} dropped (number or dice, e.g. 1d6)` },
       { key: 'xp', label: 'XP (blank = automatic)', type: 'number', min: 0 },
       { key: 'loot', label: 'Loot', type: 'itemlist', wide: true },
       { key: 'onDefeat', label: 'When defeated, move a quest to a stage', type: 'questStage', wide: true },
-      { key: 'tags', label: isFitd ? 'Extra tags (advanced)' : 'Extra tags (advanced: resist_fire, vuln_radiant, pack_tactics…)', wide: true },
+      { key: 'tags', label: `Extra tags (advanced${L.tagsHint ? `: ${L.tagsHint}` : ''})`, wide: true },
     ];
     case 'weapons': return [
       { key: 'name', label: 'Name' },
       { key: 'kind', label: 'Kind', type: 'select', options: Object.entries(k.weaponKinds ?? {}) },
-      { key: 'damage', label: 'Damage dice (optional, e.g. 2d6)', show: !isFitd },
-      { key: 'damageType', label: 'Damage type', type: 'select', options: [['', '(from kind)'], ...(k.damageTypes ?? []).map((d) => [d, d])], show: !isFitd },
-      { key: 'range', label: 'Range in tiles (ranged only)', type: 'number', min: 1, show: s.kind === 'ranged' && !isFitd },
-      { key: 'bonus', label: isFitd ? 'Quality (+effect)' : 'Magic bonus (+hit, +damage)', type: 'number', min: 0, max: 3 },
+      { key: 'damage', label: 'Damage dice (optional, e.g. 2d6)', show: has('damageDice') },
+      { key: 'damageType', label: 'Damage type', type: 'select', options: [['', '(from kind)'], ...(k.damageTypes ?? []).map((d) => [d, d])], show: has('damageDice') && (k.damageTypes ?? []).length > 0 },
+      { key: 'range', label: 'Range in tiles (ranged only)', type: 'number', min: 1, show: s.kind === 'ranged' && has('ranges') },
+      { key: 'bonus', label: L.weaponBonus ?? 'Bonus', type: 'number', min: 0, max: 3 },
       { key: 'value', label: 'Value', type: 'number', min: 0 },
     ];
     case 'armor': return [
       { key: 'name', label: 'Name' },
       { key: 'weight', label: 'Type', type: 'select', options: Object.entries(k.armorWeights ?? {}) },
-      { key: 'bonus', label: isFitd ? 'Extra armor boxes' : 'Magic bonus (+AC)', type: 'number', min: 0, max: 3 },
+      { key: 'bonus', label: L.armorBonus ?? 'Bonus', type: 'number', min: 0, max: 3 },
       { key: 'value', label: 'Value', type: 'number', min: 0 },
     ];
     case 'items': return [
       { key: 'name', label: 'Name' },
       { key: 'kind', label: 'Kind', type: 'select', options: [['potion', 'Healing potion'], ['key', 'Key'], ['treasure', 'Treasure'], ['misc', 'Other']], rerender: true },
-      { key: 'heal', label: isFitd ? 'Heals harm levels' : 'Heals (dice, e.g. 2d4 + 2)', show: s.kind === 'potion' },
+      { key: 'heal', label: L.heal ?? 'Heals', show: s.kind === 'potion' },
       { key: 'value', label: 'Value', type: 'number', min: 0 },
     ];
     case 'objects': return [
@@ -204,7 +253,7 @@ function fieldsFor(list, s) {
       { key: 'rest', label: 'Rest', type: 'select', options: [['long', 'Long rest (full recovery)'], ['short', 'Short rest']], show: s.kind === 'shrine' },
       { key: 'opensX', label: 'Opens wall at X', type: 'number', min: 0, show: s.kind === 'lever' },
       { key: 'opensY', label: 'Opens wall at Y', type: 'number', min: 0, show: s.kind === 'lever' },
-      { key: 'damage', label: isFitd ? 'Harm level (1 lesser, 2 moderate, 3 severe)' : 'Damage (dice; DEX save for half)', show: s.kind === 'trap' },
+      { key: 'damage', label: L.trapDamage ?? 'Damage', show: s.kind === 'trap' },
     ];
     case 'quests': return [
       { key: 'name', label: 'Name' },
@@ -307,8 +356,13 @@ function topicsEditor(spec, onChange) {
 // ======================================================================= sidebar
 function renderNav() {
   const nav = $('nav');
-  nav.replaceChildren(h('button', { class: `entry storyentry${sel.list === 'story' ? ' sel' : ''}`, onclick: () => go('story', null) },
-    h('span', { class: 'g' }, '📖'), ' Story ', h('small', {}, 'opening, chapters, endings, flags')));
+  nav.replaceChildren(
+    h('button', { class: `entry storyentry${sel.list === 'rules' ? ' sel' : ''}`, onclick: () => go('rules', null) },
+      h('span', { class: 'g' }, '⚙'), ' Rules ', h('small', {}, `${creator.ruleset.name}: dice, attributes, classes`)),
+    h('button', { class: `entry storyentry${sel.list === 'tiles' ? ' sel' : ''}`, onclick: () => go('tiles', null) },
+      h('span', { class: 'g' }, '🧱'), ' Tiles ', h('small', {}, `${(P().tiles ?? []).length} of your own: themes, patterns, heights`)),
+    h('button', { class: `entry storyentry${sel.list === 'story' ? ' sel' : ''}`, onclick: () => go('story', null) },
+      h('span', { class: 'g' }, '📖'), ' Story ', h('small', {}, 'opening, chapters, endings, flags')));
   for (const [list, def] of Object.entries(LISTS)) {
     nav.append(h('h3', {}, `${def.title} (${P()[list].length})`,
       h('button', { title: `Add ${def.one}`, onclick: () => {
@@ -334,6 +388,9 @@ function render() {
   const key = `${sel.list}:${sel.id}:${!!sel.creating}`;
   if (key !== lastSel) { lastSel = key; if (ed.getBoundingClientRect().top < 0) scrollTo({ top: 0 }); }
   if (sel.list === 'story') { mapUI.m = null; ed.append(story.storyEditor()); return; }
+  if (sel.list !== 'tiles') world.dispose();
+  if (sel.list === 'rules') { mapUI.m = null; ed.append(rulesPage.rulesEditor()); return; }
+  if (sel.list === 'tiles') { mapUI.m = null; ed.append(world.tilesEditor()); return; }
   const def = LISTS[sel.list];
   const spec = P()[sel.list].find((s) => s.id === sel.id);
   if (sel.list !== 'maps' || !spec) { mapUI.m = null; }
@@ -362,6 +419,14 @@ function render() {
     grid.append(h('div', { class: `field${f.wide ? ' wide' : ''}` }, h('label', {}, f.label), input));
   }
   ed.append(grid);
+  if (sel.list === 'characters' || sel.list === 'enemies') {
+    ed.append(h('h3', {}, '🎨 Look'), h('p', { class: 'help' }, 'Build how it looks: pick a preset, then change the body, sizes, colors, clothes and extras. Highlighted choices without a mark are automatic (guessed from the name).'),
+      lookStudio({ h, options, spec, kind: sel.list === 'enemies' ? 'enemy' : 'npc', onChange: () => save(), gear: () => gearOf(spec) }));
+  }
+  if (sel.list === 'objects' && spec.kind !== 'trap') {
+    ed.append(h('h3', {}, '🧱 Model'), h('p', { class: 'help' }, 'Build how it looks from 3D shapes: start from the library, add boxes, cylinders, balls, cones, ramps and flames, then size, color and place them. What it does (chest, door, sign…) is set above.'),
+      modelStudio({ h, options, spec, onChange: () => { save(); if (mapUI.renderer) redrawMap?.(); } }));
+  }
   const uses = creator.usages(spec.id);
   if (uses.length) {
     ed.append(h('h3', {}, 'Used by'), h('div', { class: 'rows usedby' }, uses.map((u) => h('div', { class: 'row' },
@@ -371,6 +436,15 @@ function render() {
   }
   ed.append(h('details', {}, h('summary', {}, 'Preview: what the engine will get'), h('div', { class: 'preview' }, previewOf(sel.list, spec))));
   ed.append(h('p', {}, h('button', { class: 'danger', onclick: () => removeEntry(sel.list, spec.id) }, `Delete ${def.one}`)));
+}
+
+/** What a character or enemy holds, for the look preview: the weapon's shape and a shield. */
+function gearOf(spec) {
+  try {
+    const mod = creator.build();
+    const eq = mod.templates[spec.id]?.equipment ?? {};
+    return { weapon: weaponShape(mod.items[eq.weapon] ? { id: eq.weapon, ...mod.items[eq.weapon] } : null), shield: !!eq.shield };
+  } catch { return { weapon: 'none', shield: false }; }
 }
 
 function previewOf(list, spec) {
@@ -406,7 +480,7 @@ const undoStack = new Map(); // map id → snapshots
 
 function snapshot(m) {
   const stack = undoStack.get(m.id) ?? [];
-  stack.push(JSON.stringify({ rows: m.rows, placements: m.placements, exits: m.exits, encounters: m.encounters, areas: m.areas }));
+  stack.push(JSON.stringify({ rows: m.rows, placements: m.placements, exits: m.exits, encounters: m.encounters, areas: m.areas, heights: m.heights ?? null, decor: m.decor ?? null }));
   if (stack.length > 60) stack.shift();
   undoStack.set(m.id, stack);
 }
@@ -414,6 +488,8 @@ function undo(m) {
   const snap = undoStack.get(m.id)?.pop();
   if (!snap) return;
   Object.assign(m, JSON.parse(snap));
+  if (!m.heights) delete m.heights;
+  if (!m.decor) delete m.decor;
   save(); render();
 }
 
@@ -426,7 +502,9 @@ function placeables() {
 }
 
 function mapScene(m) {
-  return sceneFromMapSpec(creator, m, { palette: TILE_PALETTE, objectKinds: OBJECT_KINDS, highlight: tool.mode === 'place' ? tool.ref : null });
+  const scene = sceneFromMapSpec(creator, m, { palette: creator.palette(), objectKinds: OBJECT_KINDS, highlight: tool.mode === 'place' ? tool.ref : null });
+  if (mapUI.noLight) scene.light = null; // painting is easier in daylight
+  return scene;
 }
 
 function ensureRenderer(m) {
@@ -508,6 +586,7 @@ function pointerDown(m, c) {
   if (['encounter', 'area'].includes(t.mode) || (t.mode === 'terrain' && ['rect', 'room'].includes(t.shape))) return; // drag a rectangle
   snapshot(m);
   if (t.mode === 'terrain' && t.shape === 'brush') { setTile(m, c.x, c.y, t.char); redrawMap(c); return; }
+  if (t.mode === 'height' || t.mode === 'decor') { world.applyBrush(m, c, t); redrawMap(c); return; }
   if (t.mode === 'terrain' && t.shape === 'fill') { floodFill(m, c, t.char); }
   else if (t.mode === 'place' && t.ref) {
     m.placements = m.placements.filter((p) => !(p.x === c.x && p.y === c.y));
@@ -534,6 +613,7 @@ function pointerDown(m, c) {
 function pointerMove(m, c) {
   const t = tool;
   if (mapUI.down && t.mode === 'terrain' && t.shape === 'brush') { setTile(m, c.x, c.y, t.char); redrawMap(c); return; }
+  if (mapUI.down && (t.mode === 'height' || t.mode === 'decor')) { world.applyBrush(m, c, t); redrawMap(c); return; }
   if (mapUI.down && (['encounter', 'area'].includes(t.mode) || (t.mode === 'terrain' && ['rect', 'room'].includes(t.shape)))) {
     redrawMap({ ...c, rect: rectOf(mapUI.down, c) }); return;
   }
@@ -542,13 +622,13 @@ function pointerMove(m, c) {
 
 function pointerUp(m, from, to) {
   const t = tool;
-  if (t.mode === 'terrain' && t.shape === 'brush') { save(); return; }
+  if ((t.mode === 'terrain' && t.shape === 'brush') || t.mode === 'height' || t.mode === 'decor') { save(); return; }
   const r = clampRect(m, rectOf(from, to));
   if (r.w <= 0 || r.h <= 0) return;
   if (t.mode === 'terrain' && (t.shape === 'rect' || t.shape === 'room')) {
     snapshot(m);
     // Room: a floor tile gets matching walls; a wall tile gets a plain floor inside
-    const solid = TILE_PALETTE[t.char]?.passable === false && t.char !== ' ';
+    const solid = creator.palette()[t.char]?.passable === false && t.char !== ' ';
     const floor = solid ? (t.char === 'X' ? '_' : '.') : t.char;
     const wall = solid ? t.char : wallFor(t.char);
     for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
@@ -577,7 +657,8 @@ function describeCell(m, c) {
   const look = Object.fromEntries(placeables().map((t) => [t.id, t]));
   const here = (m.placements ?? []).filter((p) => p.x === c.x && p.y === c.y).map((p) => look[p.ref]?.label ?? p.ref);
   const areas = (m.areas ?? []).filter((a) => c.x >= a.x && c.y >= a.y && c.x < a.x + a.w && c.y < a.y + a.h).map((a) => `area "${a.name}"`);
-  el.textContent = [`x ${c.x}, y ${c.y}`, TILE_PALETTE[m.rows[c.y]?.[c.x]]?.name ?? '', ...here, ...areas].filter(Boolean).join(' · ');
+  const lvl = m.heights?.[c.y]?.[c.x];
+  el.textContent = [`x ${c.x}, y ${c.y}`, creator.palette()[m.rows[c.y]?.[c.x]]?.name ?? '', lvl && lvl !== '0' ? `height ${lvl}` : '', ...here, ...areas].filter(Boolean).join(' · ');
 }
 
 /** "+ New map" form: name, size and starting ground. */
@@ -614,13 +695,14 @@ function mapEditor(m) {
   wrap.append(h('div', { class: 'grid' },
     h('div', { class: 'field' }, h('label', {}, 'Name'), h('input', { type: 'text', value: m.name, oninput: (e) => { m.name = e.target.value; save(); renderNav(); },
       onchange: () => { sel.id = creator.rename(m.id, m.name); save(); render(); } })),
+    world.lightField(m, () => { save(); redrawMap(); }),
     h('div', { class: 'field wide' }, h('label', {}, 'Message the first time the party arrives'), h('input', { type: 'text', value: m.intro ?? '', oninput: (e) => { m.intro = e.target.value; save(); } }))));
 
   // ---- size
   const doResize = (w, hh) => {
     if ((w < width || hh < height) && !confirm('Shrinking cuts off the edge of the map (and anything placed there). Continue?')) return;
     snapshot(m);
-    creator.resizeMap(m.id, w, hh, { anchor: size.anchor, fill: m.rows[1]?.[1] && TILE_PALETTE[m.rows[1][1]]?.passable ? m.rows[1][1] : '.' });
+    creator.resizeMap(m.id, w, hh, { anchor: size.anchor, fill: m.rows[1]?.[1] && creator.palette()[m.rows[1][1]]?.passable ? m.rows[1][1] : '.' });
     save(); render();
   };
   wrap.append(h('details', { class: 'sizebox' }, h('summary', {}, `Size: ${width} × ${height} tiles (change…)`),
@@ -639,6 +721,7 @@ function mapEditor(m) {
     viewBtn('top', '▦ Top-down'), viewBtn('iso', '◇ Isometric'),
     h('button', { title: 'Undo (Ctrl+Z)', onclick: () => undo(m), disabled: !(undoStack.get(m.id)?.length) }, '↶ Undo'),
     mapUI.view === 'iso' ? h('button', { onclick: () => mapUI.renderer?.fit?.() }, '⤢ Fit') : null,
+    mapUI.view === 'iso' && m.light ? h('button', { class: `tool${mapUI.noLight ? '' : ' sel'}`, title: 'Show the map\'s lighting while you paint', onclick: () => { mapUI.noLight = !mapUI.noLight; render(); } }, '💡 Lighting') : null,
     h('span', { class: 'help', style: 'margin:0' }, mapUI.view === 'iso' ? 'Right-drag (or Shift-drag) to pan, wheel to zoom.' : '')));
 
   const toolBtn = (label, active, onclick, extra = {}) => h('button', { class: `tool ${extra.cls ?? ''}${active ? ' sel' : ''}`, onclick, title: extra.title, style: extra.style }, label);
@@ -650,11 +733,13 @@ function mapEditor(m) {
     terrain.append(toolBtn(label, tool.mode === 'terrain' && tool.shape === shape, () => setTool({ mode: 'terrain', shape, char: terrainChar }), { title }));
   }
   terrain.append(h('span', { class: 'sep' }));
-  for (const [ch, t] of Object.entries(TILE_PALETTE)) {
+  for (const [ch, t] of Object.entries(creator.palette())) {
+    if (t.custom && !terrain.querySelector('.customsep')) terrain.append(h('span', { class: 'sep customsep', title: 'Your own tiles (Tiles page)' }));
     terrain.append(toolBtn(`${t.glyph === ' ' ? '·' : t.glyph} ${t.name}`, tool.mode === 'terrain' && tool.char === ch,
       () => { terrainChar = ch; setTool({ mode: 'terrain', shape: tool.mode === 'terrain' ? tool.shape : 'brush', char: ch }); }, { cls: 'swatch', style: `color:${t.color === '#000000' ? '#777' : t.color}` }));
   }
-  wrap.append(terrain);
+  terrain.append(h('button', { class: 'chip add', title: 'Make your own tiles, or add a theme (dungeon, forest, wasteland, city, snow, volcanic)', onclick: () => go('tiles', null) }, '+ Tiles…'));
+  wrap.append(terrain, ...world.mapToolbars(tool, setTool, toolBtn));
 
   // ---- what to place
   const things = placeables();
@@ -735,7 +820,7 @@ function mapEditor(m) {
 
 /** What is on the selected tile, with links to edit it and where it is used. */
 function inspector(m, c) {
-  const box = h('div', { class: 'inspector' }, h('b', {}, `Tile (${c.x}, ${c.y}): ${TILE_PALETTE[m.rows[c.y]?.[c.x]]?.name ?? ''}`));
+  const box = h('div', { class: 'inspector' }, h('b', {}, `Tile (${c.x}, ${c.y}): ${creator.palette()[m.rows[c.y]?.[c.x]]?.name ?? ''}${m.heights?.[c.y]?.[c.x] > '0' ? `, height ${m.heights[c.y][c.x]}` : ''}`));
   const here = (m.placements ?? []).filter((p) => p.x === c.x && p.y === c.y);
   for (const pl of here) {
     const hit = creator.find(pl.ref);
@@ -783,22 +868,16 @@ $('ruleset').addEventListener('change', (e) => {
   if (!confirm('Switch the rules system? Classes, tiers and weapons are re-interpreted by the new rules; your story, maps and characters are kept.')) {
     e.target.value = creator.ruleset.id; return;
   }
-  const p = structuredClone(P());
-  p.ruleset = e.target.value;
-  const next = RULESETS[p.ruleset].create;
-  const classes = Object.keys(next.classes);
-  const armory = next.armory();
-  const custom = new Set([...p.weapons, ...p.armor].map((x) => x.id));
-  const keep = (id) => (!id || custom.has(id) || armory[id] ? id : '');
-  for (const c of [...p.characters, ...p.enemies]) { c.weapon = keep(c.weapon); c.armor = keep(c.armor); }
-  for (const c of p.characters) if (!classes.includes(c.class)) c.class = classes[0];
-  load(p);
+  switchRules(e.target.value);
+  if (e.target.value === 'custom') go('rules', null);
 });
 $('btnNew').addEventListener('click', () => {
   const choice = prompt('Start a new project:\n  1 = the example "The Bandit Camp"\n  2 = empty project\n(your current project will be replaced; save it first if you want to keep it)', '1');
   if (choice === null) return;
-  const rs = RULESETS[$('ruleset').value];
-  load(choice.trim() === '2' ? { ...emptyProject(rs.id), maps: [] } : exampleProject(rs));
+  const rs = rulesetFor(P());
+  const fresh = choice.trim() === '2' ? { ...emptyProject(rs.id), maps: [] } : exampleProject(rs);
+  if (rs.rules) { fresh.ruleset = 'custom'; fresh.rules = structuredClone(rs.rules); }
+  load(fresh);
 });
 $('btnSave').addEventListener('click', () => download(`${creator.build().id}.project.json`, P()));
 $('btnExport').addEventListener('click', () => {
@@ -855,5 +934,5 @@ if (cloud) {
   const current = (() => { try { return localStorage.getItem(CURRENT); } catch { return null; } })();
   if (current) saved = (await store.get('projects', current).catch(() => null)) ?? saved;
 }
-load(saved?.characters ? saved : exampleProject(RULESETS.srd5e));
+load(saved?.characters ? saved : exampleProject(RULESETS.heroic));
 badge();

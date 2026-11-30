@@ -4,3 +4,4 @@ export { AsciiRenderer } from './AsciiRenderer.js';
 export { IsoRenderer } from './IsoRenderer.js';
 export { sceneFromEngine, sceneFromMapSpec, entityKind } from './scene.js';
 export * from './iso.js';
+export { drawModel, MODEL_PRESETS, SHAPES, PATTERNS, normalizeShape, defaultModel } from './model.js';

@@ -161,11 +161,11 @@ for (const id of SUPPORTED) {
     assert.ok(owner);
 
     // equip the ring: the stat it modifies differs per ruleset
-    const stat = id === 'srd5e' ? 'ac' : 'potency';
+    const stat = id === 'heroic' ? 'defense' : 'potency';
     const before = owner.stat(stat);
     owner.equip('ring_of_warding');
     assert.equal(owner.stat(stat), before + 1);
 
-    if (id === 'srd5e') assert.ok(engine2.leader.level >= 2, `expected a level up, got ${engine2.leader.level}`);
+    if (id === 'heroic') assert.ok(engine2.leader.level >= 2, `expected a level up, got ${engine2.leader.level}`);
   });
 }

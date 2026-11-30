@@ -1,0 +1,128 @@
+{
+  "id": "ashfall.heroic",
+  "name": "Ashfall Hollow: Heroic d20 rules pack",
+  "ruleset": "heroic",
+  "patch": true,
+  "description": "Adds Heroic d20 stats to the ruleset-neutral story. Grusk is a deliberately weak goblin boss so a level-1 party can win.",
+
+  "items": {
+    "longsword": { "name": "Longsword", "slot": "weapon", "damage": "1d8", "damageType": "slashing", "value": 15 },
+    "scimitar": { "name": "Scimitar", "slot": "weapon", "damage": "1d6", "damageType": "slashing", "light": true, "value": 25 },
+    "mace": { "name": "Mace", "slot": "weapon", "damage": "1d6", "damageType": "crushing", "value": 5 },
+    "staff": { "name": "Staff", "slot": "weapon", "damage": "1d6", "damageType": "crushing", "value": 1 },
+    "rapier": { "name": "Rapier", "slot": "weapon", "damage": "1d8", "damageType": "piercing", "light": true, "value": 25 },
+    "shortbow": { "name": "Shortbow", "slot": "weapon", "damage": "1d6", "damageType": "piercing", "ranged": true, "range": 16, "value": 25 },
+    "wolf_bite": { "name": "Bite", "slot": "weapon", "damage": "2d4", "damageType": "piercing", "light": true, "value": 0 },
+    "rat_bite": { "name": "Bite", "slot": "weapon", "damage": "1d4", "damageType": "piercing", "light": true, "value": 0 },
+    "leather": { "name": "Leather Armor", "slot": "armor", "guard": 1, "value": 10 },
+    "chain_shirt": { "name": "Chain Shirt", "slot": "armor", "guard": 3, "maxAgility": 2, "value": 50 },
+    "scale": { "name": "Scale Armor", "slot": "armor", "guard": 4, "maxAgility": 2, "value": 50 },
+    "chain_mail": { "name": "Chain Mail", "slot": "armor", "guard": 6, "maxAgility": 0, "value": 75 },
+    "shield": { "name": "Shield", "slot": "shield", "guard": 2, "value": 10 },
+    "ring_of_warding": { "modifiers": { "defense": 1, "save_might": 1, "save_agility": 1, "save_vigor": 1, "save_wits": 1, "save_will": 1, "save_charm": 1 } },
+    "healing_potion": {
+      "useIf": "target.hp < target.hp_max",
+      "use": [{ "type": "heal", "amount": "2d4 + 2" }],
+      "ai": { "when": "self.hp <= self.hp_max / 3" }
+    }
+  },
+
+  "actions": {
+    "wolf_bite": {
+      "name": "Bite (knock down)", "target": "enemy", "range": 1, "cost": { "action": 1 },
+      "check": { "id": "attack", "bonus": "self.atk_bonus", "dc": "target.defense" },
+      "on": {
+        "success": [
+          { "type": "damage", "amount": "roll('2d4') + self.atk_mod", "damageType": "piercing" },
+          { "type": "check", "check": "save", "params": { "stat": "might", "dc": 11 },
+            "on": { "failure": [{ "type": "applyCondition", "condition": "knocked_down" }] } }
+        ],
+        "critical": [{ "type": "damage", "amount": "roll('4d4') + self.atk_mod", "damageType": "piercing" }]
+      },
+      "ai": { "priority": 2 }
+    },
+    "grusk_bellow": {
+      "name": "Terrifying Bellow", "target": "enemy", "range": 6, "cost": { "bonus": 1 },
+      "requires": "!self.hasCondition('bellowed')",
+      "check": { "id": "save", "roller": "target", "stat": "will", "dc": 10 },
+      "on": { "failure": [{ "type": "applyCondition", "condition": "frightened", "duration": 1 }] },
+      "effects": [{ "type": "applyCondition", "condition": "bellowed", "on": "self" },
+                  { "type": "log", "text": "{self.name} lets out a terrifying bellow!" }],
+      "ai": { "priority": 3 }
+    }
+  },
+
+  "conditions": {
+    "bellowed": { "name": "hoarse", "endsWithCombat": true }
+  },
+
+  "checks": {
+    "persuade": { "defaults": { "bonus": 0, "dc": 10, "adv": 0, "dis": 0 }, "let": { "edge": "adv", "setback": "dis" },
+                  "roll": "1d20 + self.persuade + bonus", "target": "dc" },
+    "intimidate": { "defaults": { "bonus": 0, "dc": 10 }, "roll": "1d20 + self.intimidate + bonus", "target": "dc" }
+  },
+
+  "templates": {
+    "human": { "tags": ["humanoid"] },
+
+    "warrior": {
+      "attributes": { "life_die": 10, "might": 3, "agility": 1, "vigor": 2, "wits": -1, "will": 0, "charm": 1 },
+      "tags": ["warrior", "brawler", "save_might", "save_vigor", "trained_athletics", "trained_notice", "trained_persuade"],
+      "actions": ["catch_breath", "adrenaline"],
+      "equipment": { "weapon": "longsword", "armor": "chain_mail", "shield": "shield" }
+    },
+    "mender": {
+      "attributes": { "life_die": 8, "might": 1, "agility": 0, "vigor": 2, "wits": 0, "will": 3, "charm": 1 },
+      "tags": ["mender", "caster", "power_will", "save_will", "save_charm", "trained_medicine", "trained_insight"],
+      "actions": ["sunlance", "mend_wounds", "soothing_word", "inspire"],
+      "equipment": { "weapon": "mace", "armor": "scale", "shield": "shield" }
+    },
+    "mystic": {
+      "attributes": { "life_die": 6, "might": -1, "agility": 2, "vigor": 1, "wits": 2, "will": 1, "charm": 0 },
+      "tags": ["mystic", "caster", "power_wits", "save_wits", "save_will", "trained_lore", "trained_investigate"],
+      "actions": ["spark", "arcane_darts", "flame_wave"],
+      "equipment": { "weapon": "staff" }
+    },
+    "scout": {
+      "attributes": { "life_die": 8, "might": 0, "agility": 2, "vigor": 1, "wits": 1, "will": 0, "charm": 2 },
+      "tags": ["scout", "ambusher", "save_agility", "save_wits", "expert_stealth", "expert_persuade", "trained_acrobatics", "trained_deceive"],
+      "actions": ["quick_sprint", "quick_withdraw"],
+      "equipment": { "weapon": "rapier", "armor": "leather" }
+    },
+
+    "hero": { "extends": ["warrior", "human"] },
+    "mira": { "extends": ["mender", "human"] },
+    "elder": { "extends": ["human"] },
+
+    "goblin": {
+      "attributes": { "might": -1, "agility": 2, "vigor": 0, "wits": 0, "will": -1, "charm": -1, "fixed_hp": 7 },
+      "equipment": { "weapon": "scimitar", "armor": "leather", "shield": "shield" },
+      "rewards": [{ "type": "giveXP", "amount": 50 }]
+    },
+    "goblin_archer": { "equipment": { "weapon": "shortbow" } },
+    "goblin_chief": {
+      "level": 1,
+      "attributes": { "might": 0, "agility": 2, "vigor": 0, "will": -1, "fixed_hp": 15 },
+      "equipment": { "weapon": "scimitar", "armor": "chain_shirt", "shield": null },
+      "actions": ["grusk_bellow"],
+      "rewards": [{ "type": "giveXP", "amount": 200 }]
+    },
+    "wolf": {
+      "attributes": { "might": 1, "agility": 2, "vigor": 1, "wits": -4, "will": 1, "charm": -2, "fixed_hp": 11, "fixed_defense": 13, "base_speed": 8 },
+      "tags": ["pack_hunter", "beast"],
+      "equipment": { "weapon": "wolf_bite" },
+      "actions": ["wolf_bite"],
+      "rewards": [{ "type": "giveXP", "amount": 50 }]
+    },
+    "giant_rat": {
+      "attributes": { "might": -2, "agility": 2, "vigor": 0, "wits": -4, "will": 0, "charm": -3, "fixed_hp": 7, "fixed_defense": 12 },
+      "tags": ["pack_hunter", "beast"],
+      "equipment": { "weapon": "rat_bite" },
+      "rewards": [{ "type": "giveXP", "amount": 25 }]
+    }
+  },
+
+  "quests": {
+    "goblin_cave": { "stages": { "done": { "do": [{ "type": "giveXP", "amount": 300 }] } } }
+  }
+}

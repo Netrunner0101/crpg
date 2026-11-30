@@ -4,9 +4,9 @@
  *
  *   node examples/cli.js              play
  *   node examples/cli.js --seed 42    reproducible dice
- *   node examples/cli.js --ruleset fitd --difficulty story
+ *   node examples/cli.js --ruleset pool --difficulty story
  *   node examples/cli.js --module my-game.json     (a game exported from the Creator)
- *       rulesets: srd5e (default), fitd · difficulty: story, easy, normal, hard
+ *       rulesets: heroic (default), pool · difficulty: story, easy, normal, hard
  *
  * This file is only a *view*. All game logic lives in the engine and in
  * examples/adventure/ashfall.json, and the browser demo uses the same engine.
@@ -15,7 +15,8 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout, argv } from 'node:process';
 import { Engine, validateModule, sheet } from '../src/index.js';
-import { rulesets } from '../rulesets/index.js';
+import { rulesets, rulesetFor } from '../rulesets/index.js';
+import { rulesetId as rulesetAlias } from '../src/create/migrate.js';
 import { loadAdventure, SUPPORTED } from './adventure/index.js';
 
 const seedArg = argv.indexOf('--seed');
@@ -24,7 +25,7 @@ const arg = (name, dflt) => (argv.indexOf(name) > 0 ? argv[argv.indexOf(name) + 
 // --module my-game.json plays a module exported from the Creator (tools/creator)
 const modulePath = arg('--module', null);
 const customModule = modulePath ? JSON.parse(readFileSync(modulePath, 'utf8')) : null;
-const rulesetId = customModule?.ruleset ?? arg('--ruleset', 'srd5e');
+const rulesetId = rulesetAlias(customModule?.ruleset ?? arg('--ruleset', 'heroic'));
 const difficulty = arg('--difficulty', 'normal');
 if (!customModule && !SUPPORTED.includes(rulesetId)) {
   console.error(`Unknown ruleset "${rulesetId}". Choose one of: ${SUPPORTED.join(', ')}`);
@@ -32,7 +33,7 @@ if (!customModule && !SUPPORTED.includes(rulesetId)) {
 }
 const SAVE_FILE = `crpg-save-${customModule ? customModule.id : rulesetId}.json`;
 
-const engine = new Engine({ ruleset: rulesets[rulesetId], seed, difficulty });
+const engine = new Engine({ ruleset: customModule ? rulesetFor(customModule) : rulesets[rulesetId], seed, difficulty });
 if (customModule) engine.loadModule(customModule);
 else await loadAdventure(engine, (f) => JSON.parse(readFileSync(new URL(`./adventure/${f}`, import.meta.url), 'utf8')));
 const problems = validateModule(engine);

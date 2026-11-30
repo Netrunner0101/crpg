@@ -13,10 +13,14 @@
  *     focus: { x, y } | null,          // camera follows this
  *     eyes: [{ x, y }] | null,         // fog of war: who sees (null = no fog)
  *     path: [{ x, y }] | null,         // a planned route to preview
+ *     heightAt(x, y) → 0-9,            // raised ground (optional)
+ *     decor: [{ x, y, k }],            // grass, flowers, stones... (optional)
+ *     light: 'night' | null,           // lighting preset (optional)
  *   }
  */
 import { vitality } from '../ui/Sheet.js';
 import { weaponShape } from './look.js';
+import { heightIn } from '../world/terrain.js';
 
 export function entityKind(engine, e) {
   if (engine.state.party.includes(e.id)) return 'party';
@@ -43,7 +47,7 @@ export function sceneFromEngine(engine, { targets = [], path = null, fog = true 
       hp: combat && combat.combatants.includes(e) ? vitality(engine, e) : null,
       active: e === actor, target: targets.includes(e), leader: e === engine.leader,
       sprite: e.sprite ?? null,
-      look: e.look ?? null, template: e.template, tags: [...(e.tags ?? [])],
+      look: e.look ?? null, model: e.model ?? null, template: e.template, tags: [...(e.tags ?? [])],
       weapon: weaponShape(withId(e.equipment?.weapon, e.equipped?.('weapon'))), shield: !!e.equipment?.shield,
     });
   }
@@ -62,6 +66,9 @@ export function sceneFromEngine(engine, { targets = [], path = null, fog = true 
     eyes: fog && w.map.fog !== false ? party.map((p) => ({ x: p.position.x, y: p.position.y })) : null,
     sightRadius: w.map.sight ?? 9,
     path,
+    heightAt: (x, y) => heightIn(w.map.heights, x, y),
+    decor: w.map.decor ?? [],
+    light: w.map.light ?? null,
   };
 }
 
@@ -86,7 +93,7 @@ export function sceneFromMapSpec(creator, m, { palette, objectKinds = {}, highli
     else if (list === 'objects') { kind = 'object'; glyph = spec.glyph || objectKinds[spec.kind]?.glyph || 'o'; color ||= objectKinds[spec.kind]?.color; }
     const w = spec.weapon ? creator.find(spec.weapon)?.spec : null;
     entities.push({ key: `${pl.ref}@${pl.x},${pl.y}`, ref: pl.ref, x: pl.x, y: pl.y, glyph, color: color || '#f5cba7', name: spec.name, kind,
-      target: highlight === pl.ref, look: spec.look ?? null, template: spec.id, tags: String(spec.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
+      target: highlight === pl.ref, look: spec.look ?? null, model: list === 'objects' && spec.model?.length ? spec.model : null, template: spec.id, tags: String(spec.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
       weapon: w ? weaponShape({ id: w.id, name: w.name, ranged: w.kind === 'ranged', kind: w.kind }) : 'none' });
   }
   const overlays = [
@@ -102,5 +109,8 @@ export function sceneFromMapSpec(creator, m, { palette, objectKinds = {}, highli
       return tiles[ch] ?? tiles['.'];
     },
     entities, overlays, focus: null, eyes: null, path: null,
+    heightAt: (x, y) => heightIn(m.heights, x, y),
+    decor: m.decor ?? [],
+    light: m.light && m.light !== 'day' ? m.light : null,
   };
 }

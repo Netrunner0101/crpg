@@ -263,6 +263,8 @@ export class Engine {
    *     critical: 'natural == 20', fumble: 'natural == 1' }
    *   or
    *   { roll: '2d6 + bonus', bands: [{min:10, outcome:'strong', success:true}, ...] }
+   *   or, for pools that count hits (total = dice showing 5+):
+   *   { roll: "roll(pool + 'd10')", successes: '5', target: 'need' }
    *
    * Everything in `params` (self, target, stat, dc, bonus...) is visible to the expressions.
    */
@@ -273,8 +275,13 @@ export class Engine {
     // pre-compute named values so formulas can reference each other
     for (const [k, expr] of Object.entries(def.let ?? {})) ctx[k] = this.eval(expr, ctx);
     const firstRoll = trace.rolls.length;
-    const total = Number(this.eval(def.roll, ctx));
+    let total = Number(this.eval(def.roll, ctx));
     const natural = trace.rolls[firstRoll]?.total ?? total;
+    // dice pools that count hits: { successes: '5' } → total = dice showing 5 or more
+    if (def.successes !== undefined) {
+      const at = Number(this.eval(def.successes, ctx));
+      total = (trace.rolls[firstRoll]?.kept ?? trace.rolls[firstRoll]?.dice ?? []).filter((d) => d >= at).length;
+    }
     ctx.total = total;
     ctx.natural = natural;
     ctx.dice = trace.rolls[firstRoll]?.dice ?? []; // every die of the main roll, e.g. for count(dice, 6)

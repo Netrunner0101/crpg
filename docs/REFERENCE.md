@@ -237,6 +237,8 @@ village: {
   triggers: [{ id: 'ambush', on: 'step', area: {x,y,w,h} | at: [x,y] | entity: 'id',
                who: 'party' | 'any' | entityId, once: true, if: expr, chance: 10, do: [effects] }],
   onEnter: [effects],
+  areas: { well: { name: 'Old Well', x: 8, y: 1, w: 2, h: 2 } },   // named places for quest objectives
+  fog: true, sight: 9,                                              // isometric view: fog of war and sight radius
 }
 ```
 
@@ -274,7 +276,38 @@ rats: { name: 'Rat Problem', stages: {
   failed:  { text: 'The inn burned down.', failed: true } } }
 ```
 
-In expressions: `quests.rats.started`, `quests.rats.stage == 'done'`, `quests.rats.done`.
+In expressions: `quests.rats.started`, `quests.rats.stage == 'done'`, `quests.rats.done`, `quests.rats.failed`.
+
+### Objectives and branches
+
+A stage can list **objectives**; when the required ones are met the quest moves on by itself, to the first **branch** whose `if` is true, else `next`, else the following stage. Progress is saved.
+
+```js
+find: { text: 'Find the idol.',
+  objectives: [
+    { type: 'defeat',  ref: 'bandit', qty: 3 },          // template or entity id
+    { type: 'collect', ref: 'idol' },                     // the party carries it
+    { type: 'talk',    ref: 'mayor' },                    // talk to / bump into
+    { type: 'use',     ref: 'altar' },                    // interact with an object
+    { type: 'reach',   map: 'camp', area: 'well' },       // a named area of a map (or area: {x,y,w,h})
+    { type: 'flag',    flag: 'spared_chief' },
+    { type: 'expr',    if: 'party.length >= 2', text: 'Find a companion', optional: true } ],
+  branches: [{ if: 'flags.spared_chief', to: 'peace' }],
+  next: 'war' },
+```
+
+`engine.story.objectives(questId)` → `[{ text, count, need, done, optional }]` for a journal.
+
+### Story beats
+
+```js
+story: { beats: [
+  { id: 'intro', when: { event: 'start' }, title: 'Prologue', text: '...' },
+  { id: 'ch2',   when: { event: 'questDone', quest: 'idol' }, title: 'Chapter 2', do: [effects] },
+  { id: 'end',   when: { event: 'questFailed', quest: 'idol' }, if: 'flags.x', ending: true, text: '...' } ] }
+```
+
+`when.event`: `start`, `questStarted`, `questDone`, `questFailed`, `questStage` (+ `stage`), `enterMap` (+ `map`), `flag` (+ `flag`). Each beat fires once (`once: false` to repeat); `engine.state.story` records what fired and which ending was reached.
 
 ## Events
 
@@ -285,9 +318,23 @@ Subscribe with `engine.events.on(name, fn, {priority})`. Payloads marked ✎ can
 `condition:applied`, `condition:removed`, `item:used`, `party:join`,
 `combat:start`, `combat:round`, `combat:turn`, `combat:turnEnd`, `combat:end`,
 `move:before` ✎, `move`, `move:blocked`, `interact`, `trigger`, `map:enter`, `map:tile`,
-`dialogue:start`, `dialogue:node`, `dialogue:choice`, `dialogue:end`, `quest:stage`,
+`dialogue:start`, `dialogue:node`, `dialogue:choice`, `dialogue:end`, `quest:stage`, `quest:objective`,
+`story:beat`, `story:end`, `inventory:change`, `effects:after`,
 `heal`, `clock:tick`, `clock:complete`, `rest`, `settings:difficulty`,
 `game:start`, `game:loaded`, `plugin:installed`, and `*` (everything).
+
+## Rendering
+
+`src/render/` (import `crpg-engine/render`) holds the browser views. Both draw a *scene*: plain data built by `sceneFromEngine(engine)` (or `sceneFromMapSpec(creator, map)` in the Creator).
+
+```js
+import { IsoRenderer, AsciiRenderer, sceneFromEngine } from 'crpg-engine/render';
+const view = new IsoRenderer(canvas, { height: 560 });   // or new AsciiRenderer(canvas)
+view.setScene(sceneFromEngine(engine, { targets, path }));
+view.pick(ev.clientX, ev.clientY);                       // → { x, y }
+```
+
+The isometric view draws square tiles as 2:1 diamonds with placeholder art from each tile's `color` (walls, trees, water, doorways are recognised by id or by `passable`/`opaque`; set `iso: {...}` on a tile to override), sorts back to front, glides creatures between tiles, fades walls in front of the party and keeps a fog of war. The math lives in `src/render/iso.js` and has no DOM.
 
 ## Extension points
 

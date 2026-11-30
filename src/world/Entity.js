@@ -185,6 +185,7 @@ export class Entity {
     if (stack) stack.qty += qty;
     else if (def.stackable === false) for (let i = 0; i < qty; i++) this.inventory.push({ id: itemId, qty: 1 });
     else this.inventory.push({ id: itemId, qty });
+    this.engine.events.emit('inventory:change', { entity: this, item: itemId, qty });
   }
 
   removeItem(itemId, qty = 1) {
@@ -200,6 +201,7 @@ export class Entity {
     if (this.count(itemId) === 0) {
       for (const [slot, id] of Object.entries(this.equipment)) if (id === itemId) delete this.equipment[slot];
     }
+    if (left < qty) this.engine.events.emit('inventory:change', { entity: this, item: itemId, qty: left - qty });
     return qty - left;
   }
 

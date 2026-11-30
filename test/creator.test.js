@@ -238,7 +238,41 @@ for (const id of RULESETS) {
     engine.world.interact(engine.leader, chest.position.x, chest.position.y);
     assert.ok(engine.state.flags.opened_bandit_strongbox);
     walkTo(engine, 0, 5);
+    // the side quest started by itself on arrival and followed the key and the chest
+    assert.equal(engine.state.quests.the_strongbox.done, true);
+    assert.ok(engine.state.flags.chapter_camp);
     talkTo(engine, 'mayor_edda', ['The bandits are dealt with.']);
     assert.equal(engine.state.quests.bandits.done, true);
+    assert.equal(engine.state.story.ended, 'ending_safe');
   });
 }
+
+test('world building: map sizes, ground, resize with anchor, props, usages', async () => {
+  const { MAP_SIZES, blankRows } = await import('../src/index.js');
+  const c = new Creator(rulesets.srd5e, { name: 'Sizes' });
+  const m = c.map({ name: 'Field', size: 'medium', ground: 'outdoors' });
+  assert.equal(m.rows.length, MAP_SIZES.medium.h);
+  assert.equal(m.rows[0].length, MAP_SIZES.medium.w);
+  assert.equal(m.rows[0][0], 'T');
+  assert.equal(m.rows[5][5], ',');
+  const custom = c.map({ name: 'Huge', size: { w: 500, h: 2 } });
+  assert.equal(custom.rows[0].length, 128); // clamped to the limits
+  assert.equal(custom.rows.length, 5);
+  assert.deepEqual(blankRows(3, 3, { fill: '.', border: '' }), ['...', '...', '...']);
+
+  const hero = c.player({ name: 'Hero' });
+  const barrel = c.prop('barrel');
+  assert.equal(barrel.kind, 'decoration');
+  m.placements.push({ ref: hero.id, x: 2, y: 2 }, { ref: barrel.id, x: 31, y: 23 });
+  m.areas.push({ id: 'well', name: 'Well', x: 4, y: 4, w: 2, h: 2 });
+  c.resizeMap(m.id, 36, 28, { anchor: 'center' });
+  assert.equal(m.rows[0].length, 36);
+  assert.equal(m.rows.length, 28);
+  assert.deepEqual(m.placements.find((p) => p.ref === hero.id), { ref: hero.id, x: 4, y: 4 }); // moved with the map
+  assert.deepEqual(m.areas[0], { id: 'well', name: 'Well', x: 6, y: 6, w: 2, h: 2 });
+  c.resizeMap(m.id, 20, 20); // shrink from the top-left: things outside are dropped
+  assert.ok(!m.placements.some((p) => p.ref === barrel.id));
+  assert.ok(m.placements.some((p) => p.ref === hero.id));
+  assert.deepEqual(c.usages(hero.id).map((u) => u.what), ['placed']);
+  assert.deepEqual(c.validate(), []);
+});

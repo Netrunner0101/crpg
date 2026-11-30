@@ -107,8 +107,34 @@ export function validateModule(engine) {
     effects(m.onEnter);
   });
 
+  const OBJECTIVES = ['defeat', 'collect', 'talk', 'use', 'reach', 'flag', 'expr'];
   for (const q of engine.quests.all()) at(`quest:${q.id}`, () => {
-    for (const s of Object.values(q.stages ?? {})) effects(s.do);
+    const stages = q.stages ?? {};
+    for (const [sid, s] of Object.entries(stages)) at(`stage:${sid}`, () => {
+      effects(s.do);
+      if (s.next && !stages[s.next]) err(`next stage "${s.next}" does not exist`);
+      for (const b of s.branches ?? []) { expr(b.if, 'branch.if'); if (!stages[b.to]) err(`branch goes to missing stage "${b.to}"`); }
+      for (const [i, ob] of (s.objectives ?? []).entries()) at(`objective[${i}]:${ob?.type}`, () => {
+        if (!OBJECTIVES.includes(ob?.type)) return err(`unknown objective type "${ob?.type}"`);
+        if (['defeat', 'talk', 'use'].includes(ob.type) && !engine.templates.has(ob.ref) && !spawnIds.has(ob.ref)) err(`unknown template or entity "${ob.ref}"`);
+        if (ob.type === 'collect' && !engine.items.has(ob.ref)) err(`unknown item "${ob.ref}"`);
+        if (ob.type === 'reach') {
+          if (!engine.maps.has(ob.map)) err(`unknown map "${ob.map}"`);
+          else if (typeof ob.area === 'string' && !engine.maps.get(ob.map).areas?.[ob.area]) err(`map "${ob.map}" has no area "${ob.area}"`);
+        }
+        if (ob.type === 'flag' && !ob.flag) err('needs a flag name');
+        expr(ob.if, 'objective.if');
+      });
+    });
+  });
+
+  for (const b of engine.story?.beats ?? []) at(`story:${b.id}`, () => {
+    const w = b.when ?? {};
+    if (w.quest && !engine.quests.has(w.quest)) err(`unknown quest "${w.quest}"`);
+    if (w.event === 'questStage' && w.quest && engine.quests.has(w.quest) && !engine.quests.get(w.quest).stages?.[w.stage]) err(`quest "${w.quest}" has no stage "${w.stage}"`);
+    if (w.map && !engine.maps.has(w.map)) err(`unknown map "${w.map}"`);
+    expr(b.if, 'if');
+    effects(b.do);
   });
 
   return problems;

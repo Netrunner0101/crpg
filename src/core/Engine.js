@@ -7,6 +7,7 @@ import { builtinEffects } from '../world/Effects.js';
 import { World } from '../world/World.js';
 import { Combat, builtinAI } from '../combat/Combat.js';
 import { DialogueRunner } from '../narrative/Dialogue.js';
+import { Story } from '../narrative/Story.js';
 
 export const SAVE_VERSION = 1;
 
@@ -61,6 +62,7 @@ export class Engine {
     // ---- subsystems
     this.world = new World(this);
     this.dialogue = new DialogueRunner(this);
+    this.story = new Story(this); // quest objectives, branches and story beats
     this.combat = null;
     this.installed = new Set();
 
@@ -119,6 +121,7 @@ export class Engine {
     if (mod.functions) Object.assign(this.functions, mod.functions);
     if (mod.flags) Object.assign(this.state.flags, mod.flags);
     if (mod.start) this.startInfo = mod.start;
+    if (mod.story) this.story.load(mod.story);
     return this;
   }
 
@@ -335,6 +338,7 @@ export class Engine {
       if (payload.cancel) continue;
       results.push(handler(this, fx, ctx));
     }
+    if (results.length) this.events.emit('effects:after', { effects, ctx });
     return results;
   }
 

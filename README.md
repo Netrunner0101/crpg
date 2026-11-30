@@ -10,6 +10,8 @@ A small JavaScript engine for **computer RPGs that play like tabletop games**. T
 - **Content is JSON.** Items, monsters, classes, maps, dialogue and quests contain no code, so they can be validated, saved and modded. See the sample adventure in [`examples/adventure/ashfall.json`](examples/adventure/ashfall.json).
 - **One language for "something happens":** *effects*. Triggers, dialogue choices, attack results, potions, poison ticks and rewards all run lists like `[{type:'damage', amount:'2d6+self.str_mod'}]`.
 - **A safe formula language** for rules: `"1d20 + self.atk_bonus >= target.ac"`, `"4d6kh3"`, `"self.hasTag('undead') ? 2 : 1"`.
+- **Isometric or ASCII.** The browser player draws maps in an UnderRail-style isometric view (square tiles as diamonds, placeholder art drawn in code, fog of war, click-to-walk, walls that fade in front of you) or the classic ASCII view; press V to switch.
+- **Story & quests.** Quest objectives linked to your characters, enemies, items, objects and map areas; branches on the player's choices; several endings; chapters and an opening. All data, all checked before you play.
 - **Headless core.** A terminal UI and a browser UI are included as thin views, and the test suite plays the whole sample adventure with no UI.
 - **No dependencies or build step.** It uses plain ES modules and runs in Node ≥ 18 and modern browsers.
 
@@ -140,6 +142,8 @@ Included game systems (details in [docs/RULESETS.md](docs/RULESETS.md)):
 | `src/combat/Combat.js` | turn order, action economy, targeting, action resolution, AI |
 | `src/narrative/Dialogue.js` | branching dialogue runner |
 | `rulesets/` | game systems: `srd5e`, `fitd`, `d20`, `2d6` |
+| `src/narrative/Story.js` | quest objectives, branches and story beats (opening, chapters, endings) |
+| `src/render/` | browser views: isometric and ASCII renderers drawing a plain-data scene |
 | `src/ui/Sheet.js` | ruleset-driven character summary for any front-end |
 | `src/create/` | the Creator API: simple descriptions → game module; example project |
 | `tools/creator/` | the visual Creator (browser) |
@@ -174,9 +178,8 @@ The full list of fields, effects and events is in **[docs/REFERENCE.md](docs/REF
 
 ## Roadmap ideas
 
-- Sprite and tile-sheet renderer (the `sprite` field is already carried on entities and tiles)
+- Sprite sheets for the isometric view (the `sprite` field is already carried on entities, tiles and scenes)
 - Shops and merchants, crafting, a rest/time-of-day system (all doable today as effects and plugins)
-- Fog of war using `world.lineOfSight`
 - Reactions and opportunity attacks via `move:before` and `action:before` hooks
 - A visual content editor that writes module JSON, with `validateModule` as its linter
 

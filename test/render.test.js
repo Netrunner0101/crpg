@@ -1,0 +1,73 @@
+// Isometric math and scenes (no DOM needed).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { toScreen, toGrid, pickTile, tileStyle, isoDirection, occludes, visibleTiles, shade, depthKey } from '../src/render/iso.js';
+import { sceneFromEngine } from '../src/render/scene.js';
+import { Engine } from '../src/index.js';
+import { rulesets } from '../rulesets/index.js';
+import { loadAdventure } from '../examples/adventure/index.js';
+import { readFile } from 'node:fs/promises';
+
+test('screen ↔ grid round trip and picking', () => {
+  for (const [x, y] of [[0, 0], [3, 7], [12, 2], [40, 40]]) {
+    const s = toScreen(x, y);
+    assert.deepEqual(toGrid(s.x, s.y), { x, y });
+    // the centre of the diamond picks its own tile
+    assert.deepEqual(pickTile(s.x, s.y + 16), { x, y });
+    // just inside each corner too
+    assert.deepEqual(pickTile(s.x + 30, s.y + 16), { x, y });
+    assert.deepEqual(pickTile(s.x - 30, s.y + 16), { x, y });
+  }
+});
+
+test('tile looks come from ids or from passable/opaque flags', () => {
+  assert.equal(tileStyle({ id: 'wall', passable: false, opaque: true }).kind, 'block');
+  assert.equal(tileStyle({ id: 'tree', passable: false, opaque: true }).kind, 'tree');
+  assert.equal(tileStyle({ id: 'water', passable: true }).kind, 'water');
+  assert.equal(tileStyle({ id: 'door', passable: true, opaque: true }).kind, 'doorway');
+  assert.equal(tileStyle({ id: 'my_custom_pillar', passable: false, opaque: true }).kind, 'block');
+  assert.equal(tileStyle({ id: 'void' }).kind, 'void');
+  assert.equal(tileStyle({ id: 'marble', passable: true }).kind, 'flat');
+});
+
+test('arrow keys are screen-relative in the isometric view', () => {
+  assert.deepEqual(isoDirection(0, -1), [-1, -1]); // up → toward the top of the screen
+  assert.deepEqual(isoDirection(1, 0), [1, -1]);   // right
+  assert.deepEqual(isoDirection(1, 1), [1, 0]);    // down-right = +x
+  assert.deepEqual(isoDirection(0, -1, false), [0, -1]); // no diagonals: nearest straight step
+});
+
+test('walls in front of the party fade, walls behind do not', () => {
+  assert.equal(occludes(6, 6, 5, 5), true);
+  assert.equal(occludes(4, 4, 5, 5), false);
+  assert.equal(occludes(12, 12, 5, 5), false);
+});
+
+test('fog of war: walls block sight', () => {
+  const rows = ['.....', '..#..', '.....'];
+  const seen = visibleTiles([{ x: 2, y: 0 }], 5, 5, 3, (x, y) => rows[y][x] === '#');
+  assert.ok(seen.has('2,1'));   // the wall itself is visible
+  assert.ok(!seen.has('2,2'));  // behind it is not
+  assert.ok(seen.has('0,2'));
+});
+
+test('helpers', () => {
+  assert.equal(shade('#808080', 0.5), '#404040');
+  assert.ok(depthKey(1, 1, 1) > depthKey(1, 1, 0));
+  assert.ok(depthKey(2, 1) > depthKey(1, 1));
+});
+
+test('a scene is built from a running game', async () => {
+  const engine = new Engine({ ruleset: rulesets.srd5e, seed: 1 });
+  await loadAdventure(engine, async (f) => JSON.parse(await readFile(new URL(`../examples/adventure/${f}`, import.meta.url))));
+  engine.newGame();
+  const s = sceneFromEngine(engine);
+  assert.equal(s.mapId, engine.world.map.id);
+  assert.equal(s.width, engine.world.width);
+  const leader = s.entities.find((e) => e.leader);
+  assert.equal(leader.kind, 'party');
+  assert.deepEqual(s.focus, { x: leader.x, y: leader.y });
+  assert.ok(s.eyes.length >= 1);
+  assert.ok(s.entities.some((e) => e.kind === 'npc'));
+  assert.equal(sceneFromEngine(engine, { fog: false }).eyes, null);
+});

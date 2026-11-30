@@ -14,7 +14,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test test/*.test.js",
-    "demo": "node examples/cli.js"
+    "demo": "node examples/cli.js",
+    "eotw:validate": "node games/endoftheworld/validate.js"
   },
   "engines": {
     "node": ">=20"

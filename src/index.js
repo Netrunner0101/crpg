@@ -9,3 +9,4 @@ export { builtinEffects, pickSubject } from './world/Effects.js';
 export { Combat, resolveAction, builtinAI } from './combat/Combat.js';
 export { DialogueRunner } from './narrative/Dialogue.js';
 export { validateModule } from './core/Validate.js';
+export { sheet, vitality } from './ui/Sheet.js';

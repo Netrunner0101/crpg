@@ -1,6 +1,7 @@
 // Browser front-end. Like the CLI, this is only a view over the engine.
-import { Engine, validateModule } from '../../src/index.js';
-import d20 from '../../rulesets/d20.js';
+import { Engine, validateModule, sheet, vitality } from '../../src/index.js';
+import { rulesets } from '../../rulesets/index.js';
+import { loadAdventure } from '../adventure/index.js';
 
 const TILE = 24;
 const canvas = document.getElementById('map');
@@ -8,13 +9,17 @@ const ctx = canvas.getContext('2d');
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const content = await (await fetch('../adventure/ashfall.json')).json();
+const params = new URLSearchParams(location.search);
+const rulesetId = rulesets[params.get('ruleset')] ? params.get('ruleset') : 'srd5e';
+const difficulty = params.get('difficulty') ?? 'normal';
+const files = {};
+const read = async (f) => (files[f] ??= await (await fetch(`../adventure/${f}`)).json());
 let engine;
 let selectedAction = null;
 
-function newGame(save) {
-  engine = new Engine({ ruleset: d20 });
-  engine.loadModule(content);
+async function newGame(save) {
+  engine = new Engine({ ruleset: rulesets[rulesetId], difficulty });
+  await loadAdventure(engine, read);
   const problems = validateModule(engine);
   if (problems.length) console.warn('Content problems', problems);
   $('log').innerHTML = '';
@@ -63,7 +68,7 @@ function drawMap() {
     ctx.fillStyle = e.color ?? '#fff';
     ctx.fillText(e.glyph, x * TILE + TILE / 2, y * TILE + TILE / 2 + 1);
     if (combat && combat.combatants.includes(e)) {
-      const frac = e.resources.hp / e.resourceMax('hp');
+      const frac = vitality(engine, e);
       ctx.fillStyle = '#000'; ctx.fillRect(x * TILE + 2, y * TILE + TILE - 4, TILE - 4, 3);
       ctx.fillStyle = frac > 0.5 ? '#5cc46a' : frac > 0.25 ? '#e0a040' : '#e05a4a';
       ctx.fillRect(x * TILE + 2, y * TILE + TILE - 4, (TILE - 4) * frac, 3);
@@ -73,15 +78,21 @@ function drawMap() {
 
 function drawParty() {
   $('party').innerHTML = engine.party.map((p) => {
-    const hp = p.resources.hp; const max = p.resourceMax('hp');
-    const conds = p.conditions.map((c) => c.id).join(', ');
-    return `<div><b>${esc(p.name)}</b> · L${p.level} · AC ${p.stat('ac')} · HP ${hp}/${max} · MP ${p.resources.mp}/${p.resourceMax('mp')}
+    const sh = sheet(engine, p);
+    const conds = sh.conditions.join(', ');
+    const stats = sh.stats.map((st) => `${esc(st.label)} ${esc(st.value)}`).join(' · ');
+    const bars = sh.bars.map((b) => `${esc(b.label)} ${b.value}/${b.max}`).join(' · ');
+    return `<div><b>${esc(p.name)}</b> · L${p.level} · ${bars} · ${stats}
       ${conds ? `<span class="hint"> [${esc(conds)}]</span>` : ''}</div>
-      <div class="bar"><i style="width:${(100 * hp) / Math.max(1, max)}%"></i></div>`;
+      <div class="bar"><i style="width:${100 * vitality(engine, p)}%"></i></div>`;
   }).join('') + `<div class="hint">${Object.entries(engine.state.quests).map(([id, q]) => {
     const def = engine.quests.get(id);
     return `${q.done ? '✔' : '•'} ${esc(def.name)}: ${esc(def.stages[q.stage].text)}`;
-  }).join('<br>')}</div>`;
+  }).join('<br>')}</div><div class="hint">${Object.values(engine.state.clocks ?? {}).filter((c) => !c.done)
+    .map((c) => `◔ ${esc(c.label)} ${'■'.repeat(c.filled)}${'□'.repeat(c.segments - c.filled)}`).join('<br>')}</div>
+    <div class="hint">${esc(engine.ruleset.name)} · ${esc(engine.difficulty.label)} ·
+      <a href="?ruleset=srd5e&difficulty=${difficulty}" style="color:inherit">5e</a> /
+      <a href="?ruleset=fitd&difficulty=${difficulty}" style="color:inherit">Blades</a></div>`;
 }
 
 function button(label, onClick, { disabled = false, sel = false } = {}) {
@@ -177,8 +188,8 @@ canvas.addEventListener('click', (ev) => {
   else if (!target) act(() => c.moveTo(actor, x, y));
 });
 
-$('save').onclick = () => { localStorage.setItem('crpg-save', JSON.stringify(engine.save())); engine.log('Game saved.'); };
-$('load').onclick = () => { const s = localStorage.getItem('crpg-save'); if (s) newGame(JSON.parse(s)); };
+$('save').onclick = () => { localStorage.setItem(`crpg-save-${rulesetId}`, JSON.stringify(engine.save())); engine.log('Game saved.'); };
+$('load').onclick = () => { const s = localStorage.getItem(`crpg-save-${rulesetId}`); if (s) newGame(JSON.parse(s)); };
 $('restart').onclick = () => newGame();
 
-newGame();
+await newGame();

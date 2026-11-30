@@ -27,7 +27,7 @@ export class Engine {
    * @param {number} [opts.seed]    RNG seed for reproducible games
    * @param {object[]} [opts.plugins]
    */
-  constructor({ ruleset, seed, plugins = [] } = {}) {
+  constructor({ ruleset, seed, plugins = [], difficulty = 'normal' } = {}) {
     if (!ruleset) throw new Error('Engine needs a ruleset. Try: import d20 from "crpg-engine/rulesets/d20"');
     this.events = new EventBus();
     this.rng = new Random(seed);
@@ -55,7 +55,7 @@ export class Engine {
     });
 
     // ---- mutable state (everything here is saved)
-    this.state = { flags: {}, quests: {}, party: [], time: 0 };
+    this.state = { flags: {}, quests: {}, party: [], clocks: {}, time: 0, settings: { difficulty } };
     this.entities = new Map();
 
     // ---- subsystems
@@ -97,10 +97,22 @@ export class Engine {
   /**
    * Load a content module: plain JSON-compatible data. Keys:
    * items, actions, conditions, templates, maps, tiles, dialogues, quests, checks.
+   * With `"patch": true` every definition is deep-merged into an existing one
+   * (objects merge, arrays append) instead of replacing it.
    */
   loadModule(mod) {
     const keys = ['items', 'actions', 'conditions', 'templates', 'maps', 'tiles', 'dialogues', 'quests', 'checks'];
-    for (const key of keys) if (mod[key]) this[key].defineAll(mod[key]);
+    for (const key of keys) {
+      if (!mod[key]) continue;
+      if (mod.patch) {
+        // patch modules deep-merge into existing definitions, so a "stat pack"
+        // can add rules data to a ruleset-neutral story module
+        for (const [id, def] of Object.entries(mod[key])) {
+          const prev = this[key].tryGet(id);
+          this[key].define(id, prev ? mergeTemplates(prev, def) : { id, ...def });
+        }
+      } else this[key].defineAll(mod[key]);
+    }
     if (mod.effects) this.effects.defineAll(mod.effects);
     if (mod.scripts) this.scripts.defineAll(mod.scripts);
     if (mod.ai) for (const [id, fn] of Object.entries(mod.ai)) this.ai.define(id, fn);
@@ -140,6 +152,8 @@ export class Engine {
       party: this.party,
       combat: this.combat,
       round: this.combat?.round ?? 0,
+      clocks: this.clockView(),
+      difficulty: this.difficulty,
       has: (itemId, qty = 1) => engine.party.some((p) => p.hasItem(itemId, qty)),
       chance: (pct) => engine.rng.next() * 100 < pct,
       ...extra,
@@ -220,14 +234,18 @@ export class Engine {
     return this.state.party.map((id) => this.entities.get(id)).filter(Boolean);
   }
 
+  /** The first party member still standing (or the first member if all are down). */
   get leader() {
-    return this.party[0];
+    const party = this.party;
+    return party.find((p) => !p.isDefeated) ?? party[0];
   }
 
   addToParty(entity) {
     if (!this.state.party.includes(entity.id)) this.state.party.push(entity.id);
     entity.controller = 'player';
     entity.faction = this.ruleset.playerFaction ?? 'party';
+    // monsters may use a special default AI (ruleset.defaultAI); party members use partyAI
+    if (entity.ai === this.ruleset.defaultAI) entity.ai = this.ruleset.partyAI ?? 'basic';
     this.events.emit('party:join', { entity });
   }
 
@@ -255,6 +273,8 @@ export class Engine {
     const natural = trace.rolls[firstRoll]?.total ?? total;
     ctx.total = total;
     ctx.natural = natural;
+    ctx.dice = trace.rolls[firstRoll]?.dice ?? []; // every die of the main roll, e.g. for count(dice, 6)
+    ctx.kept = trace.rolls[firstRoll]?.kept ?? [];
 
     let outcome;
     let success;
@@ -276,7 +296,8 @@ export class Engine {
     }
     if (def.outcome) outcome = this.eval(def.outcome, { ...ctx, outcome, success }) ?? outcome;
 
-    const result = { check: id, total, natural, outcome, success, margin, rolls: trace.rolls, params };
+    const vars = Object.fromEntries(Object.keys(def.let ?? {}).map((k) => [k, ctx[k]]));
+    const result = { check: id, total, natural, outcome, success, margin, rolls: trace.rolls, dice: ctx.dice, params, vars };
     this.events.emit('check', result);
     return result;
   }
@@ -395,6 +416,92 @@ export class Engine {
     this.runEffects(def.use, { ...extra, self: user, target, item: def });
     if (def.consumable) user.removeItem(itemId, 1);
     this.events.emit('item:used', { user, item: def, target });
+  }
+
+  // ================================================================ difficulty
+
+  /**
+   * The active difficulty preset. Built-in presets scale enemy hit points
+   * (`enemyHp`) and damage dealt to the party (`enemyDamage`). A ruleset can
+   * add or override presets and fields with `ruleset.difficulty`.
+   */
+  get difficulty() {
+    const base = {
+      story: { label: 'Story', enemyHp: 0.6, enemyDamage: 0.5 },
+      easy: { label: 'Easy', enemyHp: 0.8, enemyDamage: 0.75 },
+      normal: { label: 'Normal', enemyHp: 1, enemyDamage: 1 },
+      hard: { label: 'Hard', enemyHp: 1.3, enemyDamage: 1.25 },
+    };
+    const id = this.state.settings?.difficulty ?? 'normal';
+    return { id, ...base.normal, ...(base[id] ?? {}), ...(this.ruleset.difficulty?.[id] ?? {}) };
+  }
+
+  setDifficulty(id) {
+    (this.state.settings ??= {}).difficulty = id;
+    this.events.emit('settings:difficulty', { difficulty: this.difficulty });
+  }
+
+  isPlayerSide(entity) {
+    return entity.controller === 'player' || entity.faction === (this.ruleset.playerFaction ?? 'party');
+  }
+
+  // ================================================================ clocks
+
+  /**
+   * Progress clocks (as in many modern tabletop games): a named counter with
+   * N segments. Tick them from effects and read them in expressions:
+   *   {type:'clock', clock:'alarm', segments: 4, tick: 1, onComplete:[...]}
+   *   "clocks.alarm.filled >= 2", "clocks.alarm.done"
+   */
+  tickClock(id, amount = 1, { segments, label, onComplete } = {}) {
+    const c = (this.state.clocks[id] ??= { label: label ?? id, segments: segments ?? 4, filled: 0, done: false });
+    if (segments) c.segments = segments;
+    if (label) c.label = label;
+    if (onComplete) c.onComplete = onComplete; // remembered, so any later tick can complete it
+    if (c.done && amount > 0) return c;
+    c.filled = Math.max(0, Math.min(c.segments, c.filled + amount));
+    this.log(`Clock "${c.label}": ${c.filled}/${c.segments}`, 'clock');
+    this.events.emit('clock:tick', { id, clock: c });
+    if (c.filled >= c.segments && !c.done) {
+      c.done = true;
+      this.events.emit('clock:complete', { id, clock: c });
+      this.runEffects(c.onComplete, { self: this.leader });
+    }
+    return c;
+  }
+
+  clockView() {
+    const out = {};
+    for (const [id, c] of Object.entries(this.state.clocks ?? {})) out[id] = { ...c };
+    return out;
+  }
+
+  // ================================================================ rests
+
+  /**
+   * Rest the party. The ruleset decides what a rest is:
+   *   rests: { short: { label, effects:[...] }, long: { includes:['short'], effects:[...] } }
+   * Resources with `refresh: 'short' | 'long'` refill, and conditions with
+   * `removeOnRest: 'short' | 'long'` end.
+   */
+  rest(kind = 'long') {
+    const def = this.ruleset.rests?.[kind];
+    if (!def) throw new Error(`Ruleset "${this.ruleset.id}" has no "${kind}" rest`);
+    if (this.combat) throw new Error('You cannot rest during combat');
+    const kinds = new Set([kind, ...(def.includes ?? [])]);
+    for (const m of this.party) {
+      if (m.hasTag('dead')) continue;
+      for (const [key, r] of Object.entries(this.ruleset.resources ?? {})) {
+        if (r.refresh && kinds.has(r.refresh)) m.resources[key] = m.resourceMax(key);
+      }
+      for (const c of [...m.conditions]) {
+        const cd = this.conditions.get(c.id);
+        if (cd.removeOnRest && kinds.has(cd.removeOnRest)) this.removeCondition(m, c.id);
+      }
+      this.runEffects(def.effects, { self: m, target: m, rest: kind });
+    }
+    this.log(`The party takes a ${def.label ?? kind} rest.`, 'rest');
+    this.events.emit('rest', { kind });
   }
 
   // ================================================================ quests

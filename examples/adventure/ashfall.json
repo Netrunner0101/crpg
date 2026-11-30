@@ -1,244 +1,383 @@
 {
   "id": "ashfall",
   "name": "Ashfall Hollow",
-  "ruleset": "d20",
-  "description": "A tiny sample adventure: a village, a mercenary to recruit, a locked room and a goblin cave. Every bit of it is data.",
-
+  "description": "A tiny sample adventure: a village, a hedge-witch to recruit, a locked room and a goblin cave. This file is the ruleset-neutral story; ashfall.srd5e.json and ashfall.fitd.json add the rules data for each game system.",
   "tiles": {
-    "grass": { "passable": true, "glyph": ",", "color": "#4a7a3a" },
-    "water": { "passable": true, "moveCost": 2, "glyph": "~", "color": "#3a6ea5" },
-    "door": { "passable": true, "opaque": true, "glyph": "+", "color": "#a0703a" },
-    "locked_door": { "passable": false, "opaque": true, "glyph": "L", "color": "#c0392b" },
-    "stairs_down": { "passable": true, "glyph": ">", "color": "#f1c40f" },
-    "stairs_up": { "passable": true, "glyph": "<", "color": "#f1c40f" },
-    "cave_floor": { "passable": true, "glyph": ".", "color": "#5d5348" },
-    "rock": { "passable": false, "opaque": true, "glyph": "#", "color": "#3b3631" }
-  },
-
-  "items": {
-    "gold": { "name": "Gold", "stackable": true, "value": 1 },
-    "sword": { "name": "Longsword", "slot": "weapon", "damage": "1d8", "value": 15 },
-    "dagger": { "name": "Dagger", "slot": "weapon", "damage": "1d4", "finesse": true, "value": 2 },
-    "quarterstaff": { "name": "Quarterstaff", "slot": "weapon", "damage": "1d6", "value": 1 },
-    "shortbow": { "name": "Shortbow", "slot": "weapon", "damage": "1d6", "ranged": true, "range": 8, "value": 25 },
-    "cleaver": { "name": "Rusty Cleaver", "slot": "weapon", "damage": "1d6", "value": 3 },
-    "jaws": { "name": "Jaws", "slot": "weapon", "damage": "1d6", "value": 0 },
-    "leather": { "name": "Leather Armor", "slot": "armor", "modifiers": { "ac": 1 }, "value": 10 },
-    "chain_shirt": { "name": "Chain Shirt", "slot": "armor", "modifiers": { "ac": 3 }, "value": 50 },
-    "shield": { "name": "Shield", "slot": "shield", "modifiers": { "ac": 2 }, "value": 10 },
-    "ring_of_warding": { "name": "Ring of Warding", "slot": "ring", "modifiers": { "ac": 1 }, "value": 200 },
-    "healing_potion": {
-      "name": "Potion of Healing", "consumable": true, "value": 50,
-      "useIf": "target.hp < target.hp_max",
-      "use": [{ "type": "heal", "amount": "2d4 + 2" }]
+    "grass": {
+      "passable": true,
+      "glyph": ",",
+      "color": "#4a7a3a"
     },
-    "rusty_key": { "name": "Rusty Key", "value": 0 }
-  },
-
-  "conditions": {
-    "winded": { "name": "winded", "duration": 10 }
-  },
-
-  "actions": {
-    "power_attack": {
-      "name": "Power Attack",
-      "description": "-2 to hit, +4 damage.",
-      "target": "enemy", "cost": { "action": 1 },
-      "range": "self.equipped('weapon').range || 1",
-      "check": { "id": "attack", "bonus": "self.atk_bonus - 2", "dc": "target.ac" },
-      "on": {
-        "success": [{ "type": "damage", "amount": "roll(self.equipped('weapon').damage || '1d2') + self.atk_mod + 4", "damageType": "physical" }],
-        "critical": [{ "type": "damage", "amount": "roll(self.equipped('weapon').damage || '1d2') * 2 + self.atk_mod + 4", "damageType": "physical" }]
-      },
-      "ai": { "priority": 2, "when": "self.atk_bonus >= 6" }
+    "water": {
+      "passable": true,
+      "moveCost": 2,
+      "glyph": "~",
+      "color": "#3a6ea5"
     },
-    "second_wind": {
-      "name": "Second Wind",
-      "target": "self", "cost": { "bonus": 1 },
-      "requires": "self.hp < self.hp_max && !self.hasCondition('winded')",
-      "effects": [
-        { "type": "heal", "amount": "1d10 + self.level", "on": "self" },
-        { "type": "applyCondition", "condition": "winded", "on": "self" }
-      ],
-      "ai": { "priority": 5, "when": "self.hp <= self.hp_max / 2" }
+    "door": {
+      "passable": true,
+      "opaque": true,
+      "glyph": "+",
+      "color": "#a0703a"
     },
-    "firebolt": {
-      "name": "Firebolt",
-      "target": "enemy", "range": 8, "cost": { "action": 1 },
-      "check": { "id": "attack", "bonus": "self.spell_bonus", "dc": "target.ac" },
-      "on": {
-        "success": [{ "type": "damage", "amount": "1d10", "damageType": "fire" }],
-        "critical": [{ "type": "damage", "amount": "2d10", "damageType": "fire" }]
-      },
-      "ai": { "priority": 3 }
+    "locked_door": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "L",
+      "color": "#c0392b"
     },
-    "healing_word": {
-      "name": "Healing Word",
-      "target": "ally", "range": 6, "cost": { "bonus": 1, "mp": 2 },
-      "targetIf": "target.hp < target.hp_max",
-      "effects": [{ "type": "heal", "amount": "1d4 + max(self.int_mod, self.wis_mod)" }],
-      "ai": { "priority": 6, "when": "true" }
+    "stairs_down": {
+      "passable": true,
+      "glyph": ">",
+      "color": "#f1c40f"
     },
-    "sleep_powder": {
-      "name": "Sleep Powder",
-      "description": "Enemies near the target make a WIS save or are stunned.",
-      "target": "area", "range": 6, "area": { "radius": 1 }, "cost": { "action": 1, "mp": 3 },
-      "check": { "id": "save", "roller": "target", "stat": "wis", "dc": "self.spell_dc" },
-      "on": { "failure": [{ "type": "applyCondition", "condition": "stunned", "duration": 2 }] },
-      "ai": { "priority": 4 }
+    "stairs_up": {
+      "passable": true,
+      "glyph": "<",
+      "color": "#f1c40f"
     },
-    "poison_bite": {
-      "name": "Poison Bite",
-      "target": "enemy", "cost": { "action": 1 },
-      "check": { "id": "attack", "bonus": "self.atk_bonus", "dc": "target.ac" },
-      "on": {
-        "success": [
-          { "type": "damage", "amount": "1d4 + self.atk_mod", "damageType": "physical" },
-          { "type": "check", "check": "save", "params": { "stat": "con", "dc": 11 },
-            "on": { "failure": [{ "type": "applyCondition", "condition": "poisoned" }] } }
-        ]
-      },
-      "ai": { "priority": 2 }
+    "cave_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#5d5348"
     },
-    "war_cry": {
-      "name": "War Cry",
-      "target": "self", "cost": { "bonus": 1 },
-      "requires": "!self.hasCondition('blessed')",
-      "effects": [{ "type": "applyCondition", "condition": "blessed", "on": "self", "duration": 3 },
-                  { "type": "log", "text": "{self.name} howls a war cry!" }],
-      "ai": { "priority": 9 }
+    "rock": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "#",
+      "color": "#3b3631"
     }
   },
-
+  "items": {
+    "gold": {
+      "name": "Gold",
+      "stackable": true,
+      "value": 1
+    },
+    "healing_potion": {
+      "name": "Healing Potion",
+      "consumable": true,
+      "value": 50
+    },
+    "ring_of_warding": {
+      "name": "Ring of Warding",
+      "slot": "ring",
+      "value": 200
+    },
+    "rusty_key": {
+      "name": "Rusty Key",
+      "value": 0
+    }
+  },
   "templates": {
-    "human": { "attributes": { "str": 10, "dex": 10, "con": 10, "int": 10, "wis": 10, "cha": 10 }, "tags": ["humanoid"] },
-    "fighter": {
-      "attributes": { "hd": 10, "str": 16, "con": 14, "dex": 12 },
-      "actions": ["power_attack", "second_wind"],
-      "items": [{ "id": "healing_potion", "qty": 2 }],
-      "equipment": { "weapon": "sword", "armor": "chain_shirt", "shield": "shield" }
+    "hero": {
+      "name": "Ash",
+      "glyph": "@",
+      "color": "#ffffff",
+      "items": [
+        {
+          "id": "gold",
+          "qty": 12
+        },
+        {
+          "id": "healing_potion",
+          "qty": 2
+        }
+      ]
     },
-    "mage": {
-      "attributes": { "hd": 6, "int": 16, "wis": 13, "dex": 14 },
-      "actions": ["firebolt", "healing_word", "sleep_powder"],
-      "equipment": { "weapon": "quarterstaff", "armor": "leather" }
-    },
-
-    "hero": { "extends": ["human", "fighter"], "id": "hero", "name": "Ash", "glyph": "@", "color": "#ffffff",
-              "items": [{ "id": "gold", "qty": 12 }] },
-
     "mira": {
-      "extends": ["human", "mage"], "name": "Mira", "attributes": { "con": 14 }, "glyph": "M", "color": "#c39bd3",
-      "faction": "neutral", "dialogue": "mira"
+      "name": "Mira",
+      "glyph": "M",
+      "color": "#c39bd3",
+      "faction": "neutral",
+      "dialogue": "mira"
     },
     "elder": {
-      "extends": ["human"], "name": "Elder Maren", "glyph": "E", "color": "#f5cba7",
-      "faction": "neutral", "dialogue": "elder", "tags": ["essential"]
+      "name": "Elder Maren",
+      "glyph": "E",
+      "color": "#f5cba7",
+      "faction": "neutral",
+      "dialogue": "elder",
+      "tags": [
+        "essential"
+      ]
     },
     "chest": {
-      "name": "Old Chest", "glyph": "=", "color": "#d4ac0d", "faction": "neutral", "ai": "passive",
-      "attributes": { "hd": 1 },
-      "interact": [{ "type": "if", "cond": "!flags.chest_opened",
-        "then": [
-          { "type": "setFlag", "flag": "chest_opened" },
-          { "type": "log", "text": "The chest creaks open." },
-          { "type": "giveItem", "item": "ring_of_warding" },
-          { "type": "giveItem", "item": "healing_potion", "qty": 2 }
-        ],
-        "else": [{ "type": "log", "text": "The chest is empty." }] }]
+      "name": "Old Chest",
+      "glyph": "=",
+      "color": "#d4ac0d",
+      "faction": "neutral",
+      "ai": "passive",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.chest_opened",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "chest_opened"
+            },
+            {
+              "type": "log",
+              "text": "The chest creaks open."
+            },
+            {
+              "type": "giveItem",
+              "item": "ring_of_warding"
+            },
+            {
+              "type": "giveItem",
+              "item": "healing_potion",
+              "qty": 2
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "The chest is empty."
+            }
+          ]
+        }
+      ]
     },
-
     "goblin": {
-      "name": "Goblin", "glyph": "g", "color": "#58d68d", "faction": "enemy",
-      "attributes": { "str": 8, "dex": 14, "con": 10, "hd": 6, "base_ac": 11 },
-      "equipment": { "weapon": "dagger", "armor": "leather" },
-      "interact": [{ "type": "startCombat", "enemies": ["target"] }],
-      "rewards": [{ "type": "giveXP", "amount": 50 }, { "type": "giveItem", "item": "gold", "qty": "1d6" }]
+      "name": "Goblin",
+      "glyph": "g",
+      "color": "#58d68d",
+      "faction": "enemy",
+      "interact": [
+        {
+          "type": "startCombat",
+          "enemies": [
+            "target"
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "qty": "1d6"
+        }
+      ]
     },
     "goblin_archer": {
-      "extends": "goblin", "name": "Goblin Archer",
-      "equipment": { "weapon": "shortbow" }
+      "extends": "goblin",
+      "name": "Goblin Archer"
     },
     "goblin_chief": {
-      "extends": "goblin", "name": "Grusk the Chief", "glyph": "G", "color": "#e74c3c", "level": 2,
-      "attributes": { "str": 12, "con": 10, "hd": 6 },
-      "actions": ["war_cry"],
-      "equipment": { "weapon": "cleaver", "armor": "leather" },
-      "interact": null,
-      "rewards": [{ "type": "giveXP", "amount": 200 }, { "type": "giveItem", "item": "gold", "qty": "5d6" },
-                  { "type": "giveItem", "item": "rusty_key" }]
+      "name": "Grusk the Chief",
+      "glyph": "G",
+      "color": "#e74c3c",
+      "faction": "enemy",
+      "rewards": [
+        {
+          "type": "giveItem",
+          "item": "gold",
+          "qty": "5d6"
+        },
+        {
+          "type": "giveItem",
+          "item": "rusty_key"
+        }
+      ]
     },
     "wolf": {
-      "name": "Wolf", "glyph": "w", "color": "#aab7b8", "faction": "enemy",
-      "attributes": { "str": 12, "dex": 15, "con": 12, "hd": 8, "base_ac": 11, "base_speed": 8 },
-      "equipment": { "weapon": "jaws" },
-      "rewards": [{ "type": "giveXP", "amount": 25 }]
+      "name": "Wolf",
+      "glyph": "w",
+      "color": "#aab7b8",
+      "faction": "enemy"
     },
     "giant_rat": {
-      "name": "Giant Rat", "glyph": "r", "color": "#935116", "faction": "enemy",
-      "attributes": { "str": 7, "dex": 15, "hd": 6 },
-      "actions": ["poison_bite"],
-      "rewards": [{ "type": "giveXP", "amount": 10 }]
+      "name": "Giant Rat",
+      "glyph": "r",
+      "color": "#935116",
+      "faction": "enemy"
     }
   },
-
   "quests": {
     "goblin_cave": {
       "name": "Goblins Below",
       "stages": {
-        "started": { "text": "Elder Maren asked you to drive the goblins out of the cave under the old well." },
-        "chief_slain": { "text": "Grusk is dead. Return to Elder Maren." },
-        "done": { "text": "Ashfall Hollow is safe again.", "complete": true,
-                  "do": [{ "type": "giveXP", "amount": 300 }, { "type": "giveItem", "item": "gold", "qty": 50 }] }
+        "started": {
+          "text": "Elder Maren asked you to drive the goblins out of the cave under the old well."
+        },
+        "chief_slain": {
+          "text": "Grusk is dead. Return to Elder Maren."
+        },
+        "done": {
+          "text": "Ashfall Hollow is safe again.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "gold",
+              "qty": 50
+            }
+          ]
+        }
       }
     }
   },
-
   "dialogues": {
     "elder": {
       "start": "route",
       "nodes": {
-        "route": { "route": [
-          { "if": "quests.goblin_cave.done", "goto": "thanks" },
-          { "if": "quests.goblin_cave.stage == 'chief_slain'", "goto": "reward" },
-          { "if": "quests.goblin_cave.started", "goto": "reminder" },
-          { "goto": "hello" } ] },
+        "route": {
+          "route": [
+            {
+              "if": "quests.goblin_cave.done",
+              "goto": "thanks"
+            },
+            {
+              "if": "quests.goblin_cave.stage == 'chief_slain'",
+              "goto": "reward"
+            },
+            {
+              "if": "quests.goblin_cave.started",
+              "goto": "reminder"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
         "hello": {
           "speaker": "Elder Maren",
           "text": "Traveller! Goblins crawl out of the old well every night. Their chief, Grusk, leads them. Will you help us, {self.name}?",
           "options": [
-            { "text": "I'll deal with them.", "goto": "accept" },
-            { "text": "[Persuade] Only if you pay half up front.", "if": "!flags.advance_paid",
-              "check": { "id": "skill", "stat": "cha", "dc": 12 },
-              "outcomes": { "success": "advance", "failure": "no_advance" } },
-            { "text": "[Requires 16 STR] Goblins? I'll go down there with my bare hands.", "showDisabled": true,
-              "if": "self.str >= 16", "goto": "bold" },
-            { "text": "Not now.", "end": true }
+            {
+              "text": "I'll deal with them.",
+              "goto": "accept"
+            },
+            {
+              "text": "[Persuade] Only if you pay half up front.",
+              "if": "!flags.advance_paid",
+              "check": {
+                "id": "persuade",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "advance",
+                "failure": "no_advance"
+              }
+            },
+            {
+              "text": "[Brawler] Goblins? I'll go down there with my bare hands.",
+              "showDisabled": true,
+              "if": "self.hasTag('brawler')",
+              "goto": "bold"
+            },
+            {
+              "text": "Not now.",
+              "end": true
+            }
           ]
         },
         "advance": {
           "text": "Hmph. Fair enough. Here is twenty gold.",
-          "do": [{ "type": "giveItem", "item": "gold", "qty": 20 }, { "type": "setFlag", "flag": "advance_paid" }],
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "gold",
+              "qty": 20
+            },
+            {
+              "type": "setFlag",
+              "flag": "advance_paid"
+            }
+          ],
           "next": "accept"
         },
         "no_advance": {
           "text": "We are poor folk. You will be paid when the job is done.",
-          "do": [{ "type": "setFlag", "flag": "advance_paid", "value": "false" }],
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "advance_paid",
+              "value": "false"
+            }
+          ],
           "next": "accept"
         },
-        "bold": { "text": "Ha! I like you. Take care regardless.", "next": "accept" },
-        "accept": {
-          "text": "The well's stairs are in the east square. Mira, the hedge-mage by the pond, may help you, for a price.",
-          "do": [{ "type": "quest", "quest": "goblin_cave", "stage": "started" }],
-          "options": [{ "text": "Farewell.", "end": true }]
+        "bold": {
+          "text": "Ha! I like you. Take care regardless.",
+          "next": "accept"
         },
-        "reminder": { "text": "The goblins still lurk below. Please hurry.", "options": [{ "text": "On my way.", "end": true }] },
+        "accept": {
+          "text": "The well's stairs are in the east square. Mira, the hedge-witch by the pond, may help you, for a price. And my spare beds are yours whenever you need rest.",
+          "do": [
+            {
+              "type": "quest",
+              "quest": "goblin_cave",
+              "stage": "started"
+            }
+          ],
+          "options": [
+            {
+              "text": "Farewell.",
+              "end": true
+            }
+          ]
+        },
+        "reminder": {
+          "text": "The goblins still lurk below. Please hurry.",
+          "options": [
+            {
+              "text": "We need to rest. (rest and recover)",
+              "goto": "rested",
+              "do": [
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "On my way.",
+              "end": true
+            }
+          ]
+        },
         "reward": {
           "text": "Grusk's ear! You've done it! Take this, and the key Grusk carried opens the old storeroom too.",
-          "do": [{ "type": "quest", "quest": "goblin_cave", "stage": "done" }],
-          "options": [{ "text": "Glad to help.", "end": true }]
+          "do": [
+            {
+              "type": "quest",
+              "quest": "goblin_cave",
+              "stage": "done"
+            }
+          ],
+          "options": [
+            {
+              "text": "Glad to help.",
+              "end": true
+            }
+          ]
         },
-        "thanks": { "text": "Ashfall Hollow owes you everything.", "options": [{ "text": "Goodbye.", "end": true }] }
+        "thanks": {
+          "text": "Ashfall Hollow owes you everything.",
+          "options": [
+            {
+              "text": "We need to rest. (rest and recover)",
+              "goto": "rested",
+              "do": [
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "Goodbye.",
+              "end": true
+            }
+          ]
+        },
+        "rested": {
+          "text": "Rested? Good. The night passed quietly.",
+          "next": "route"
+        }
       }
     },
     "mira": {
@@ -248,25 +387,64 @@
           "speaker": "Mira",
           "text": "A sword-swinger. Going after the goblins? I could use the coin. Ten gold and I'm yours.",
           "options": [
-            { "text": "Deal. (pay 10 gold)", "disabledIf": "!self.hasItem('gold', 10)", "showDisabled": true, "goto": "join",
-              "do": [{ "type": "takeItem", "item": "gold", "qty": 10 }] },
-            { "text": "[Persuade] Think of the glory. And the loot.",
+            {
+              "text": "Deal. (pay 10 gold)",
+              "disabledIf": "!self.hasItem('gold', 10)",
+              "showDisabled": true,
+              "goto": "join",
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "gold",
+                  "qty": 10
+                }
+              ]
+            },
+            {
+              "text": "[Persuade] Think of the glory. And the loot.",
               "if": "!flags.mira_refused",
-              "check": { "id": "skill", "stat": "cha", "dc": 13 },
-              "outcomes": { "success": "join", "failure": "refuse" } },
-            { "text": "Maybe later.", "end": true }
+              "check": {
+                "id": "persuade",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "join",
+                "failure": "refuse"
+              }
+            },
+            {
+              "text": "Maybe later.",
+              "end": true
+            }
           ]
         },
-        "refuse": { "text": "Glory doesn't buy bread. Ten gold.", "do": [{ "type": "setFlag", "flag": "mira_refused" }], "next": "hello" },
+        "refuse": {
+          "text": "Glory doesn't buy bread. Ten gold.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "mira_refused"
+            }
+          ],
+          "next": "hello"
+        },
         "join": {
           "text": "Lead on. Try not to get me killed.",
-          "do": [{ "type": "joinParty" }],
-          "options": [{ "text": "Let's go.", "end": true }]
+          "do": [
+            {
+              "type": "joinParty"
+            }
+          ],
+          "options": [
+            {
+              "text": "Let's go.",
+              "end": true
+            }
+          ]
         }
       }
     }
   },
-
   "maps": {
     "village": {
       "name": "Ashfall Hollow",
@@ -283,26 +461,133 @@
         "##############################"
       ],
       "legend": {
-        "#": "wall", ".": "floor", ",": "grass", "~": "water", "+": "door",
-        "@": { "tile": "floor", "start": true },
-        "E": { "tile": "floor", "spawn": { "template": "elder", "id": "elder" } },
-        "M": { "tile": "floor", "spawn": { "template": "mira", "id": "mira" } },
-        "C": { "tile": "floor", "spawn": { "template": "chest", "id": "chest" } },
-        "L": { "tile": "locked_door", "trigger": { "on": "bump", "do": [
-          { "type": "if", "cond": "has('rusty_key')",
-            "then": [{ "type": "setTile", "tile": "door" }, { "type": "log", "text": "The rusty key turns. The door opens." }],
-            "else": [{ "type": "log", "text": "The storeroom door is locked." }] } ] } },
-        ">": { "tile": "stairs_down", "trigger": { "on": "enter", "do": [
-          { "type": "if", "cond": "quests.goblin_cave.started",
-            "then": [{ "type": "teleport", "map": "cave", "x": 1, "y": 1 }],
-            "else": [{ "type": "log", "text": "Dark stairs lead down into the old well. Maybe ask around first." }] } ] } }
+        "#": "wall",
+        ".": "floor",
+        ",": "grass",
+        "~": "water",
+        "+": "door",
+        "@": {
+          "tile": "floor",
+          "start": true
+        },
+        "E": {
+          "tile": "floor",
+          "spawn": {
+            "template": "elder",
+            "id": "elder"
+          }
+        },
+        "M": {
+          "tile": "floor",
+          "spawn": {
+            "template": "mira",
+            "id": "mira"
+          }
+        },
+        "C": {
+          "tile": "floor",
+          "spawn": {
+            "template": "chest",
+            "id": "chest"
+          }
+        },
+        "L": {
+          "tile": "locked_door",
+          "trigger": {
+            "on": "bump",
+            "do": [
+              {
+                "type": "if",
+                "cond": "has('rusty_key')",
+                "then": [
+                  {
+                    "type": "setTile",
+                    "tile": "door"
+                  },
+                  {
+                    "type": "log",
+                    "text": "The rusty key turns. The door opens."
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "log",
+                    "text": "The storeroom door is locked."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        ">": {
+          "tile": "stairs_down",
+          "trigger": {
+            "on": "enter",
+            "do": [
+              {
+                "type": "if",
+                "cond": "quests.goblin_cave.started",
+                "then": [
+                  {
+                    "type": "teleport",
+                    "map": "cave",
+                    "x": 1,
+                    "y": 1
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "log",
+                    "text": "Dark stairs lead down into the old well. Maybe ask around first."
+                  }
+                ]
+              }
+            ]
+          }
+        }
       },
       "triggers": [
-        { "id": "wolves", "on": "step", "area": { "x": 1, "y": 1, "w": 10, "h": 4 }, "chance": 12,
-          "do": [{ "type": "log", "text": "Wolves burst out of the tall grass!" },
-                 { "type": "startCombat", "enemies": ["wolf", "wolf"] }] },
-        { "id": "intro", "on": "enter", "area": { "x": 12, "y": 1, "w": 17, "h": 8 }, "once": true,
-          "do": [{ "type": "log", "text": "Ashfall Hollow. Smoke rises from the chimneys; the villagers look nervous. (Walk into people to talk.)" }] }
+        {
+          "id": "wolves",
+          "on": "step",
+          "area": {
+            "x": 1,
+            "y": 1,
+            "w": 10,
+            "h": 4
+          },
+          "chance": 12,
+          "do": [
+            {
+              "type": "log",
+              "text": "Wolves burst out of the tall grass!"
+            },
+            {
+              "type": "startCombat",
+              "enemies": [
+                "wolf",
+                "wolf"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "intro",
+          "on": "enter",
+          "area": {
+            "x": 12,
+            "y": 1,
+            "w": 17,
+            "h": 8
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "Ashfall Hollow. Smoke rises from the chimneys; the villagers look nervous. (Walk into people to talk.)"
+            }
+          ]
+        }
       ]
     },
     "cave": {
@@ -310,33 +595,109 @@
       "layout": [
         "####################",
         "#<.......#.........#",
-        "#........#...a.....#",
+        "#........#.........#",
         "#...g....+.........#",
         "#........#.....G...#",
-        "#........#.........#",
+        "#......a.#.........#",
         "####################"
       ],
       "legend": {
-        "#": "rock", ".": "cave_floor", "+": "door",
-        "<": { "tile": "stairs_up", "trigger": { "on": "enter", "do": [{ "type": "teleport", "map": "village", "x": 20, "y": 7 }] } },
-        "g": { "tile": "cave_floor", "spawn": "goblin" },
-        "a": { "tile": "cave_floor", "spawn": { "template": "goblin_archer", "id": "archer" } },
-        "G": { "tile": "cave_floor", "spawn": { "template": "goblin_chief", "id": "grusk" } }
+        "#": "rock",
+        ".": "cave_floor",
+        "+": "door",
+        "<": {
+          "tile": "stairs_up",
+          "trigger": {
+            "on": "enter",
+            "do": [
+              {
+                "type": "teleport",
+                "map": "village",
+                "x": 20,
+                "y": 7
+              }
+            ]
+          }
+        },
+        "g": {
+          "tile": "cave_floor",
+          "spawn": "goblin"
+        },
+        "a": {
+          "tile": "cave_floor",
+          "spawn": {
+            "template": "goblin_archer",
+            "id": "archer"
+          }
+        },
+        "G": {
+          "tile": "cave_floor",
+          "spawn": {
+            "template": "goblin_chief",
+            "id": "grusk"
+          }
+        }
       },
       "triggers": [
-        { "id": "chief_fight", "on": "enter", "area": { "x": 10, "y": 1, "w": 9, "h": 5 }, "once": true,
+        {
+          "id": "chief_fight",
+          "on": "enter",
+          "area": {
+            "x": 10,
+            "y": 1,
+            "w": 9,
+            "h": 5
+          },
+          "once": true,
           "if": "!flags.grusk_dead",
           "do": [
-            { "type": "log", "text": "\"Who dares?\" Grusk roars." },
-            { "type": "startCombat", "enemies": ["grusk", "archer"],
-              "onVictory": [{ "type": "setFlag", "flag": "grusk_dead" },
-                            { "type": "quest", "quest": "goblin_cave", "stage": "chief_slain" }] }
-          ] },
-        { "id": "rat_ambush", "on": "enter", "at": [5, 4], "once": true,
-          "do": [{ "type": "startCombat", "enemies": ["giant_rat"] }] }
+            {
+              "type": "log",
+              "text": "\"Who dares?\" Grusk roars."
+            },
+            {
+              "type": "startCombat",
+              "enemies": [
+                "grusk"
+              ],
+              "onVictory": [
+                {
+                  "type": "setFlag",
+                  "flag": "grusk_dead"
+                },
+                {
+                  "type": "quest",
+                  "quest": "goblin_cave",
+                  "stage": "chief_slain"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rat_ambush",
+          "on": "enter",
+          "at": [
+            5,
+            4
+          ],
+          "once": true,
+          "do": [
+            {
+              "type": "startCombat",
+              "enemies": [
+                "giant_rat"
+              ]
+            }
+          ]
+        }
       ]
     }
   },
-
-  "start": { "party": ["hero"], "map": "village" }
+  "start": {
+    "party": [
+      "hero"
+    ],
+    "map": "village"
+  }
 }

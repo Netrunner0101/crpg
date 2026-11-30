@@ -38,19 +38,26 @@ export const builtinEffects = {
       const rules = engine.ruleset;
       let amount = Math.floor(Number(ev(engine, fx.amount, { ...ctx, target })));
       if (fx.multiplier) amount = Math.floor(amount * Number(ev(engine, fx.multiplier, { ...ctx, target })));
+      const damageType = fx.damageType !== undefined ? engine.evalParam(fx.damageType, { ...ctx, target }) : null;
+      const before = target.resources[rules.damageResource ?? 'hp'];
       const payload = engine.events.emit('damage:before', {
-        ...ctx, target, amount, damageType: fx.damageType ?? null, cancel: false,
+        ...ctx, target, amount, damageType, cancel: false,
       });
       if (payload.cancel) return;
       amount = payload.amount;
       if (rules.damageFormula) {
         amount = Math.floor(Number(ev(engine, rules.damageFormula, { ...ctx, target, amount, damageType: payload.damageType })));
       }
+      // difficulty: scale damage the party takes from non-party sources
+      const mult = engine.difficulty.enemyDamage ?? 1;
+      if (mult !== 1 && amount > 0 && engine.isPlayerSide(target) && !(ctx.self && engine.isPlayerSide(ctx.self))) {
+        amount = Math.max(1, Math.round(amount * mult));
+      }
       amount = Math.max(0, amount);
       const res = fx.resource ?? rules.damageResource ?? 'hp';
       target.resources[res] = Math.max(rules.resources?.[res]?.min ?? 0, target.resources[res] - amount);
       engine.log(`${target.name} takes ${amount}${payload.damageType ? ` ${payload.damageType}` : ''} damage.`, 'damage');
-      engine.events.emit('damage:after', { ...ctx, target, amount, damageType: payload.damageType });
+      engine.events.emit('damage:after', { ...ctx, target, amount, before, damageType: payload.damageType });
       if (target.isDefeated) engine.events.emit('entity:defeated', { entity: target, by: ctx.self });
     });
   },
@@ -62,6 +69,7 @@ export const builtinEffects = {
       const before = target.resources[res];
       target.resources[res] = Math.min(target.resourceMax(res), before + amount);
       engine.log(`${target.name} recovers ${target.resources[res] - before} ${res}.`, 'heal');
+      engine.events.emit('heal', { ...ctx, target, amount, before, resource: res });
     });
   },
 
@@ -112,7 +120,35 @@ export const builtinEffects = {
   },
 
   giveXP(engine, fx, ctx) {
-    each(pickSubject(engine, fx, ctx, 'party'), (t) => engine.grantXP(t, Number(ev(engine, fx.amount, ctx))));
+    const subject = pickSubject(engine, fx, ctx, 'party');
+    let amount = Number(ev(engine, fx.amount, ctx));
+    // ruleset.xpShare = 'split' divides XP among the party (5e style); default: everyone gets it all
+    if (Array.isArray(subject) && engine.ruleset.xpShare === 'split') {
+      const alive = subject.filter((p) => !p.hasTag('dead'));
+      amount = Math.floor(amount / Math.max(1, alive.length));
+      return each(alive, (t) => engine.grantXP(t, amount));
+    }
+    each(subject, (t) => engine.grantXP(t, amount));
+  },
+
+  /** Progress clock: { type:'clock', clock:'alarm', label:'Alarm', segments:4, tick:1, onComplete:[...] } */
+  clock(engine, fx, ctx) {
+    engine.tickClock(fx.clock, Number(ev(engine, fx.tick ?? 1, ctx)), { segments: fx.segments, label: fx.label, onComplete: fx.onComplete });
+  },
+
+  /** { type:'rest', rest:'long' }: e.g. on an inn keeper's dialogue option or a campfire trigger. */
+  rest(engine, fx) {
+    engine.rest(fx.rest ?? 'long');
+  },
+
+  /** Change a combat turn pool: { type:'pool', pool:'move', amount:'self.speed' } (Dash, Action Surge...). */
+  pool(engine, fx, ctx) {
+    const combat = ctx.combat ?? engine.combat;
+    if (!combat) return;
+    each(pickSubject(engine, fx, ctx, 'self'), (t) => {
+      const pools = combat.pool(t);
+      pools[fx.pool] = (pools[fx.pool] ?? 0) + Number(ev(engine, fx.amount ?? 1, { ...ctx, target: t }));
+    });
   },
 
   // ---------------------------------------------------------------- world state

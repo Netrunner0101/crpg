@@ -27,11 +27,12 @@ Any string field marked *expr* is evaluated by a small, safe language with no `e
 | dice | `2d6`, `d20`, `d%`, `4d6kh3` (keep highest 3), `2d20kl1` (keep lowest), `3d6!` (exploding) |
 | dice from data | `roll(self.equipped('weapon').damage)`, `dice(self.level, 6)` |
 | math | `+ - * / %`, `min max floor ceil round abs clamp(v,lo,hi)` |
-| logic | `== != < <= > >=`, `&& \|\| !` (or `and or not`), `cond ? a : b` |
+| logic | `== != < <= > >=`, `&& \|\| !` (or `and or not`), `cond ? a : b`, `a ?? b` (fallback when undefined/null) |
+| lists | `count(dice, 6)`, `sum(list)` |
 | variables | `self`, `target`, `flags.x`, `quests.q.stage`, `party`, `round`, plus params a check receives |
 | entity fields | `self.hp`, `self.hp_max`, `self.str`, `self.ac` (derived), `self.level`, `self.name` |
 | entity methods | `self.hasTag('undead')`, `self.hasCondition('poisoned')`, `self.hasItem('key', 1)`, `self.count('gold')`, `self.stat('dex_mod')`, `self.equipped('weapon')` |
-| global helpers | `has('rusty_key')` (anyone in the party has it), `chance(25)` |
+| global helpers | `has('rusty_key')` (anyone in the party has it), `chance(25)`, `clocks.alarm.filled`, `difficulty.enemyHp` |
 
 `{expr}` inside text (dialogue, logs, quest stages) is interpolated: `"Hello {self.name}"`.
 
@@ -44,7 +45,8 @@ An entity's own formulas (ruleset `derived`, resource `max`) may also use bare n
   id: 'mysystem', name: 'My System',
   attributes: { str: { default: 10 }, ... },        // stored numbers
   derived:    { str_mod: 'floor((str-10)/2)', ac: '10 + dex_mod' },  // formulas
-  resources:  { hp: { max: 'max_hp', min: 0, refillOnLevel: true }, mp: {...} },
+  resources:  { hp: { max: 'max_hp', min: 0, refillOnLevel: true, refresh: 'long' },
+                stress: { max: '9', start: '0' } },   // start: initial value (default: max)
   damageResource: 'hp',                 // what `damage`/`heal` change
   defeated: 'self.hp <= 0',             // expr: out of the fight?
   damageFormula: 'max(0, amount - target.armor)',   // optional hook (amount, target, damageType)
@@ -60,8 +62,16 @@ An entity's own formulas (ruleset `derived`, resource `max`) may also use bare n
     movePool: 'move',                    // pool that pays for movement (null = free)
     canAct: "!self.hasTag('incapacitated')",
     onTurnStart: [effects], onRoundStart: [effects],
+    onDefeatedTurn: [effects],           // a downed combatant's turn (death saves)
+    afterCombat: [effects],              // each party member when the fight ends
+    targetPriority: 'target.hp',         // AI attacks the lowest score first
     removeDefeated: true,
   },
+  rests: { short: { label, effects }, long: { includes: ['short'], effects } },   // engine.rest('long')
+  difficulty: { story: { myField: -1 } },  // extra/overridden difficulty fields
+  xpShare: 'split',                       // giveXP to the party divides the amount
+  defaultAI: 'fitd_menace', partyAI: 'basic',
+  ui: { bars: [{label, value, max, invert}], stats: [{label, value, if}], hurt: expr },  // for front-ends (src/ui/Sheet.js)
   progression: {
     xpTable: [0, 300, 900],              // or xpForLevel: 'level * 100' (level = level being reached)
     maxLevel: 20, onLevelUp: [effects],
@@ -93,8 +103,10 @@ move: {
 }
 ```
 
-`engine.check(id, {self, target, ...params})` returns `{ total, natural, outcome, success, margin, rolls }`.
-Inside `target`/`critical`/`outcome` expressions you also get `total`, `natural`, `vs`, `margin`.
+`engine.check(id, {self, target, ...params})` returns `{ total, natural, outcome, success, margin, rolls, dice, params, vars }`.
+Inside `target`/`critical`/`outcome` expressions you also get `total`, `natural`, `dice` (all dice of the main roll), `kept`, `vs`, `margin`.
+Dice pools: `roll: "pool > 0 ? roll(pool + 'd6kh1') : roll('2d6kl1')"`, `outcome: "count(dice, 6) >= 2 ? 'critical' : outcome"`.
+Effects after a check can read `check.params.x` and `check.vars.x` (values computed in `let`).
 
 Outcome-keyed effect maps (`on: {success: [...], critical: [...]}`) fall back automatically:
 `critical → success`, `fumble → failure`, `strong/weak → success`, `miss → failure`.
@@ -130,6 +142,9 @@ Every effect is `{ type, ...fields }` and may carry `if: expr`. Subjects use `on
 | `spawn` | `template`, `id`, `x`, `y` |
 | `setTile` | `tile`, `x`, `y` (defaults to the trigger's tile) |
 | `joinParty` | `entity` (default: the dialogue/interaction target) |
+| `clock` | `clock`, `label`, `segments`, `tick` (negative to empty), `onComplete` |
+| `rest` | `rest` (`'short'`, `'long'`, any key of `ruleset.rests`) |
+| `pool` | `pool`, `amount`: change a combat turn pool (Dash, Action Surge) |
 
 ## Actions
 
@@ -142,6 +157,9 @@ fireball: {
   cost: { action: 1, mp: 3 },        // turn pools and/or resources
   requires: 'self.level >= 3',       // usable at all?
   targetIf: 'target.hp < target.hp_max',
+  targetDefeated: 'also',            // true = only downed targets, 'also' = downed or standing (healing)
+  concentration: true,               // (5e) ends the caster's previous concentration
+  pre: [effects],                    // paid before the roll (e.g. 2 stress to push yourself)
   check: { id: 'save', roller: 'target', stat: 'dex', dc: 'self.spell_dc' },  // roller: 'target' = saving throw
   on: { failure: [{type:'damage', amount:'8d6', damageType:'fire'}],
         success: [{type:'damage', amount:'4d6', damageType:'fire'}] },
@@ -163,6 +181,7 @@ flame_sword: {
   actions: ['flame_burst'],      // granted while equipped
   stackable: true, consumable: false, value: 300,
   use: [effects], useIf: expr, useCost: { action: 1 },   // usable items
+  ai: { when: 'self.hp <= self.hp_max / 3' },              // the basic AI drinks it when true
 }
 ```
 
@@ -177,6 +196,7 @@ poisoned: {
   onApply: [], onRemove: [], onTurnStart: [], onTurnEnd: [],
   saveEnds: { check: 'save', stat: 'con', dc: 12 }, saveAt: 'turnEnd',
   immunity: "self.hasTag('undead')",
+  endsWithCombat: true, removeOnRest: 'short' | 'long', concentration: true,
 }
 ```
 
@@ -195,7 +215,9 @@ brokk:   { extends: ['dwarf', 'fighter'], name: 'Brokk', glyph: 'B', color: '#c0
            meta: { anything: 'you like' } }
 ```
 
-Merge rules: objects deep-merge, arrays concatenate, scalars are overridden by later layers.
+Merge rules: objects deep-merge, arrays concatenate, scalars are overridden by later layers. `null` clears an inherited equipment slot.
+
+**Rules packs.** A module with `"patch": true` deep-merges into existing definitions instead of replacing them. That lets one ruleset-neutral story module get stats from a per-ruleset pack (see `examples/adventure/`).
 
 ## Maps
 
@@ -262,6 +284,7 @@ Subscribe with `engine.events.on(name, fn, {priority})`. Payloads marked ✎ can
 `combat:start`, `combat:round`, `combat:turn`, `combat:turnEnd`, `combat:end`,
 `move:before` ✎, `move`, `move:blocked`, `interact`, `trigger`, `map:enter`, `map:tile`,
 `dialogue:start`, `dialogue:node`, `dialogue:choice`, `dialogue:end`, `quest:stage`,
+`heal`, `clock:tick`, `clock:complete`, `rest`, `settings:difficulty`,
 `game:start`, `game:loaded`, `plugin:installed`, and `*` (everything).
 
 ## Extension points
@@ -275,4 +298,7 @@ Subscribe with `engine.events.on(name, fn, {priority})`. Payloads marked ✎ can
 | a new AI | `engine.ai.define('coward', (engine, combat, actor) => {...})` → template `ai: 'coward'` |
 | rule tweaks without forking | listen to `damage:before`, `entity:modifier`, `action:before`… and edit the payload |
 | a bundle of all of the above | a plugin: `{ id, install(engine) {...}, items: {...}, actions: {...} }` → `engine.use(plugin)` |
+| out-of-turn actions | `combat.react(reactor, actionId, target)` (pays `reaction`) |
+| progress clocks | `engine.tickClock(id, n, {segments, label, onComplete})` |
+| difficulty | `new Engine({ difficulty })`, `engine.setDifficulty('story')`, `engine.difficulty` |
 | a different renderer | read `engine.world`, `engine.party`, `engine.combat`, and `engine.dialogue.view()`; call `moveParty`, `combat.perform`, `dialogue.choose` |

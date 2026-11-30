@@ -7,7 +7,10 @@
  *   turn: { action: 1, bonus: 1, move: 'self.speed' },  // pools refilled each turn
  *   movePool: 'move',                          // which pool pays for movement (null: free movement)
  *   canAct: "!self.hasTag('incapacitated')",   // optional
- *   onTurnStart: [effects], onRoundStart: [effects]
+ *   onTurnStart: [effects], onRoundStart: [effects],
+ *   onDefeatedTurn: [effects],                 // runs when a downed combatant's turn comes up (death saves)
+ *   afterCombat: [effects],                    // runs for each party member when the fight ends
+ *   targetPriority: 'target.hp'                // AI attacks the lowest score first
  * }
  *
  * An action definition (engine.actions) looks like:
@@ -74,6 +77,8 @@ export class Combat {
     }
     this.order = rolls.map((r) => r.e);
     this.initiative = Object.fromEntries(rolls.map((r) => [r.e.id, r.init]));
+    // everyone starts with full pools so reactions work before their first turn
+    for (const e of this.combatants) this.refillPools(e);
     engine.log(`Combat! Order: ${rolls.map((r) => `${r.e.name} (${r.init})`).join(', ')}`, 'combat');
     engine.events.emit('combat:start', { combat: this });
     this.nextTurn();
@@ -90,7 +95,15 @@ export class Combat {
         this.engine.runEffects(this.rules.onRoundStart, { combat: this });
       }
       const actor = this.current;
-      if (actor.isDefeated) continue;
+      if (actor.isDefeated) {
+        // e.g. 5e death saving throws for downed characters
+        if (this.rules.onDefeatedTurn) {
+          this.engine.runEffects(this.rules.onDefeatedTurn, { self: actor, target: actor, combat: this });
+          if (this.checkEnd()) return;
+          if (!actor.isDefeated) { this.beginTurn(actor); if (this.over) return; return; }
+        }
+        continue;
+      }
       this.beginTurn(actor);
       if (this.over) return;
       if (actor.isDefeated || !this.canAct(actor)) {
@@ -103,12 +116,17 @@ export class Combat {
     }
   }
 
-  beginTurn(actor) {
+  refillPools(actor) {
     const pools = {};
     for (const [k, v] of Object.entries(this.rules.turn ?? { action: 1 })) {
       pools[k] = Number(this.engine.eval(v, { self: actor }));
     }
     this.pools.set(actor.id, pools);
+    return pools;
+  }
+
+  beginTurn(actor) {
+    this.refillPools(actor);
     this.engine.tickConditions(actor, 'turnStart');
     this.engine.runEffects(this.rules.onTurnStart, { self: actor, combat: this });
     this.engine.events.emit('combat:turn', { combat: this, actor });
@@ -155,13 +173,19 @@ export class Combat {
       engine.log('Defeat...', 'combat');
       engine.runEffects(this.onDefeat, ctx);
     }
+    // ruleset clean-up for each party member (e.g. wake downed characters, clear combat-only conditions)
+    for (const m of this.sides.party) engine.runEffects(this.rules.afterCombat, { self: m, target: m, combat: this, winner });
+    for (const e of this.combatants) {
+      for (const c of [...e.conditions]) if (engine.conditions.get(c.id).endsWithCombat) engine.removeCondition(e, c.id);
+    }
     engine.events.emit('combat:end', { combat: this, winner });
   }
 
   // ------------------------------------------------------------ actions
 
   pool(actor) {
-    return this.pools.get(actor.id) ?? {};
+    if (!this.pools.has(actor.id)) this.pools.set(actor.id, {});
+    return this.pools.get(actor.id);
   }
 
   canAfford(actor, cost = {}) {
@@ -208,7 +232,8 @@ export class Combat {
 
   targetsFor(actor, def) {
     const kind = def.target ?? 'enemy';
-    const pool = this.combatants.filter((e) => (def.targetDefeated ? e.isDefeated : !e.isDefeated));
+    // targetDefeated: true = only downed targets, 'also' = downed or standing (e.g. healing)
+    const pool = this.combatants.filter((e) => (def.targetDefeated === 'also' ? true : def.targetDefeated ? e.isDefeated : !e.isDefeated));
     let list;
     switch (kind) {
       case 'self': return [actor];
@@ -239,6 +264,29 @@ export class Combat {
     const result = resolveAction(this.engine, actor, def, target, { combat: this });
     this.checkEnd();
     return result;
+  }
+
+  /**
+   * Act outside your own turn (an opportunity attack, a parry...). Pays from
+   * the reactor's pools; `cost` defaults to { reaction: 1 }.
+   */
+  react(reactor, actionId, target, { cost = { reaction: 1 } } = {}) {
+    if (this.over || reactor.isDefeated) return null;
+    const def = this.engine.actions.get(actionId);
+    if (!this.canAfford(reactor, cost)) return null;
+    if (!this.inRange(reactor, target, def)) return null;
+    this.pay(reactor, cost);
+    this.engine.log(`${reactor.name} reacts!`, 'combat');
+    const result = resolveAction(this.engine, reactor, def, target, { combat: this, reaction: true });
+    this.checkEnd();
+    return result;
+  }
+
+  /** Lower is attacked first by the AI; ruleset.combat.targetPriority can redefine it. */
+  targetScore(actor, target) {
+    if (this.rules.targetPriority) return Number(this.engine.eval(this.rules.targetPriority, { self: actor, target }));
+    const res = this.engine.ruleset.damageResource ?? 'hp';
+    return target.resources[res] ?? 0;
   }
 
   /** Use an item during your turn; costs item.useCost (default one action). */
@@ -307,11 +355,13 @@ export function resolveAction(engine, actor, def, target, extra = {}) {
   if (def.area && target?.position && engine.world.map) {
     const r = Number(engine.eval(def.area.radius ?? 1, { self: actor }));
     const pool = extra.combat ? extra.combat.combatants : engine.world.entitiesOnMap();
+    const wantsAllies = def.target === 'ally';
     targets = pool.filter((e) => !e.isDefeated && e.position && engine.world.distance(e.position, target.position) <= r
-      && (def.area.friendlyFire || !extra.combat || extra.combat.isHostile(actor, e)));
+      && (def.area.friendlyFire || !extra.combat || extra.combat.isHostile(actor, e) !== wantsAllies));
   }
 
   engine.log(`${actor.name} uses ${def.name ?? def.id}${target && target !== actor ? ` on ${target.name}` : ''}.`, 'action');
+  engine.runEffects(def.pre, { ...extra, self: actor, target, action: def }); // costs paid before rolling (e.g. push yourself)
   const results = [];
   if (!targets.length) targets = [null];
   for (const t of targets) {
@@ -345,6 +395,14 @@ export const builtinAI = {
    * the weakest target in range; otherwise walk toward the nearest foe.
    */
   basic(engine, combat, actor) {
+    // drink a potion (or use any item whose `ai.when` says so) first
+    for (const stack of actor.inventory) {
+      const item = engine.items.get(stack.id);
+      if (!item.use || !item.ai?.when || combat.over) continue;
+      if (!combat.canAfford(actor, item.useCost ?? { action: 1 })) continue;
+      if (item.useIf && !engine.eval(item.useIf, { self: actor, target: actor })) continue;
+      if (engine.eval(item.ai.when, { self: actor })) { combat.useItem(actor, stack.id, actor); break; }
+    }
     for (let guard = 0; guard < 10 && !combat.over && combat.current === actor; guard++) {
       const options = combat.actionsFor(actor)
         .filter((a) => a.usable && (a.def.ai?.use ?? true) && ['enemy', 'area', 'self', 'ally'].includes(a.def.target ?? 'enemy'))
@@ -354,8 +412,7 @@ export const builtinAI = {
       for (const opt of options) {
         const targets = combat.targetsFor(actor, opt.def);
         if (!targets.length) continue;
-        const res = engine.ruleset.damageResource ?? 'hp';
-        const target = targets.sort((a, b) => (a.resources[res] ?? 0) - (b.resources[res] ?? 0))[0];
+        const target = targets.sort((a, b) => combat.targetScore(actor, a) - combat.targetScore(actor, b))[0];
         combat.perform(actor, opt.id, opt.def.target === 'self' ? actor : target);
         acted = true;
         break;

@@ -4,6 +4,8 @@
  *
  *   node examples/cli.js              play
  *   node examples/cli.js --seed 42    reproducible dice
+ *   node examples/cli.js --ruleset fitd --difficulty story
+ *       rulesets: srd5e (default), fitd · difficulty: story, easy, normal, hard
  *
  * This file is only a *view*. All game logic lives in the engine and in
  * examples/adventure/ashfall.json, and the browser demo uses the same engine.
@@ -11,16 +13,23 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout, argv } from 'node:process';
-import { Engine, validateModule } from '../src/index.js';
-import d20 from '../rulesets/d20.js';
+import { Engine, validateModule, sheet } from '../src/index.js';
+import { rulesets } from '../rulesets/index.js';
+import { loadAdventure, SUPPORTED } from './adventure/index.js';
 
 const seedArg = argv.indexOf('--seed');
 const seed = seedArg > 0 ? Number(argv[seedArg + 1]) : undefined;
-const SAVE_FILE = 'crpg-save.json';
+const arg = (name, dflt) => (argv.indexOf(name) > 0 ? argv[argv.indexOf(name) + 1] : dflt);
+const rulesetId = arg('--ruleset', 'srd5e');
+const difficulty = arg('--difficulty', 'normal');
+if (!SUPPORTED.includes(rulesetId)) {
+  console.error(`Unknown ruleset "${rulesetId}". Choose one of: ${SUPPORTED.join(', ')}`);
+  process.exit(1);
+}
+const SAVE_FILE = `crpg-save-${rulesetId}.json`;
 
-const mod = JSON.parse(readFileSync(new URL('./adventure/ashfall.json', import.meta.url), 'utf8'));
-const engine = new Engine({ ruleset: d20, seed });
-engine.loadModule(mod);
+const engine = new Engine({ ruleset: rulesets[rulesetId], seed, difficulty });
+await loadAdventure(engine, (f) => JSON.parse(readFileSync(new URL(`./adventure/${f}`, import.meta.url), 'utf8')));
 const problems = validateModule(engine);
 if (problems.length) {
   console.error('Content problems:\n  ' + problems.join('\n  '));
@@ -71,7 +80,10 @@ function bar(cur, max, width = 10) {
 function renderParty() {
   return engine.party.map((p) => {
     const cond = p.conditions.length ? ` [${p.conditions.map((c) => c.id).join(', ')}]` : '';
-    return `${C.bold}${p.name}${C.reset} L${p.level}  HP ${bar(p.resources.hp, p.resourceMax('hp'))} ${p.resources.hp}/${p.resourceMax('hp')}  MP ${p.resources.mp}/${p.resourceMax('mp')}  AC ${p.stat('ac')}${cond}`;
+    const sh = sheet(engine, p);
+    const bars = sh.bars.map((b) => `${b.label} ${bar(b.value, b.max)} ${b.value}/${b.max}`).join('  ');
+    const stats = sh.stats.map((st) => `${st.label} ${st.value}`).join('  ');
+    return `${C.bold}${p.name}${C.reset} L${p.level}  ${bars}  ${stats}${cond}`;
   }).join('\n');
 }
 
@@ -82,7 +94,9 @@ function renderLog(n = 8) {
 function screen(extra = '') {
   stdout.write('\x1b[2J\x1b[H');
   console.log(renderMap());
-  console.log('\n' + renderParty());
+  console.log(`\n${C.dim}${engine.ruleset.name} · ${engine.difficulty.label}${C.reset}\n` + renderParty());
+  const clocks = Object.values(engine.state.clocks ?? {}).filter((c) => !c.done);
+  if (clocks.length) console.log(clocks.map((c) => `◔ ${c.label} ${'■'.repeat(c.filled)}${'□'.repeat(c.segments - c.filled)}`).join('   '));
   console.log(`\n${C.dim}─── log ───${C.reset}\n${renderLog()}`);
   if (extra) console.log('\n' + extra);
 }
@@ -156,7 +170,7 @@ async function combatTurn() {
       const targets = combat.targetsFor(actor, a.def);
       if (targets.length === 1) target = targets[0];
       else {
-        screen(targets.map((t, i) => `  ${i + 1}. ${t.name} (HP ${t.resources.hp})`).join('\n'));
+        screen(targets.map((t, i) => `  ${i + 1}. ${t.name} (${sheet(engine, t).stats.map((st) => `${st.label} ${st.value}`).join(', ')})`).join('\n'));
         target = targets[Number(await ask('target: ')) - 1];
         if (!target) return;
       }

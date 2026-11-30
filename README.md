@@ -4,7 +4,8 @@ A small JavaScript engine for **computer RPGs that play like tabletop games**. T
 
 ![Browser demo: wolves ambush the party in the tall grass](docs/screenshot.png)
 
-- **Bring your own rules.** d20, 2d6 narrative play and d100 roll-under all run on the same core. See [`rulesets/`](rulesets).
+- **Bring your own rules.** Ships with full **5e SRD** rules (advantage, death saves, concentration, opportunity attacks, spell slots, SRD conditions) and **Forged in the Dark** (Blades in the Dark SRD: action rolls, position & effect, stress, harm, clocks), plus small d20/2d6 examples. All run on the same core. See [docs/RULESETS.md](docs/RULESETS.md).
+- **Modern features:** progress clocks, short/long rests, difficulty settings (story → hard), reactions, rules "packs" that patch content per ruleset.
 - **Content is JSON.** Items, monsters, classes, maps, dialogue and quests contain no code, so they can be validated, saved and modded. See the sample adventure in [`examples/adventure/ashfall.json`](examples/adventure/ashfall.json).
 - **One language for "something happens":** *effects*. Triggers, dialogue choices, attack results, potions, poison ticks and rewards all run lists like `[{type:'damage', amount:'2d6+self.str_mod'}]`.
 - **A safe formula language** for rules: `"1d20 + self.atk_bonus >= target.ac"`, `"4d6kh3"`, `"self.hasTag('undead') ? 2 : 1"`.
@@ -20,7 +21,11 @@ npm test
 ```
 
 ```bash
-node examples/cli.js
+node examples/cli.js --ruleset srd5e
+```
+
+```bash
+node examples/cli.js --ruleset fitd --difficulty story
 ```
 
 Browser demo (ES modules need an HTTP server):
@@ -29,7 +34,7 @@ Browser demo (ES modules need an HTTP server):
 npx http-server -c-1 . -p 8080
 ```
 
-Then open <http://localhost:8080/examples/web/>.
+Then open <http://localhost:8080/examples/web/?ruleset=srd5e> (or `?ruleset=fitd&difficulty=easy`).
 
 ## 30-second tour
 
@@ -90,10 +95,11 @@ What a ruleset can define:
 | Progression | `progression` | XP tables or formulas, level-up effects |
 | Map geometry | `distance` | chebyshev, manhattan, euclidean, 5e "5-10-5" diagonals |
 
-Two complete examples are included:
+Included game systems (details in [docs/RULESETS.md](docs/RULESETS.md)):
 
-- [`rulesets/d20.js`](rulesets/d20.js): six abilities, proficiency, AC, natural-20 crits, saves, action/bonus/move turns.
-- [`rulesets/2d6.js`](rulesets/2d6.js): stats from -1 to +3, `2d6+stat` giving strong hit / weak hit / miss, armor soak, side initiative.
+- [`rulesets/srd5e.js`](rulesets/srd5e.js): **5e SRD 5.1**: skills, saves, advantage/disadvantage, crits, death saves, concentration, opportunity attacks, SRD conditions, damage types, spell slots, rests, Fighter/Rogue features, SRD spells.
+- [`rulesets/fitd.js`](rulesets/fitd.js): **Forged in the Dark** (Blades in the Dark SRD): d6 action pools, position & effect, push yourself, assist, stress & trauma, harm levels, armor & resistance, clocks, downtime.
+- [`rulesets/d20.js`](rulesets/d20.js) and [`rulesets/2d6.js`](rulesets/2d6.js): small examples to learn from.
 
 ## Architecture
 
@@ -128,8 +134,9 @@ Two complete examples are included:
 | `src/world/World.js` | grid maps, movement, triggers, A* pathfinding, line of sight |
 | `src/combat/Combat.js` | turn order, action economy, targeting, action resolution, AI |
 | `src/narrative/Dialogue.js` | branching dialogue runner |
-| `rulesets/` | example game systems |
-| `examples/` | sample adventure (JSON), terminal UI, browser UI |
+| `rulesets/` | game systems: `srd5e`, `fitd`, `d20`, `2d6` |
+| `src/ui/Sheet.js` | ruleset-driven character summary for any front-end |
+| `examples/` | sample adventure (ruleset-neutral story + one rules pack per system), terminal UI, browser UI |
 | `test/` | unit tests plus a bot that plays the whole adventure |
 
 ## Extending without forking
@@ -165,4 +172,4 @@ The full list of fields, effects and events is in **[docs/REFERENCE.md](docs/REF
 
 ## License
 
-MIT
+Code: MIT. The 5e ruleset includes material from the SRD 5.1 by Wizards of the Coast LLC (CC-BY-4.0); the Forged in the Dark ruleset is based on Blades in the Dark by One Seven Design / John Harper (CC-BY-3.0). Full attribution: [docs/RULESETS.md](docs/RULESETS.md#attribution).

@@ -1,0 +1,84 @@
+{
+  "id": "ashfall.fitd",
+  "name": "Ashfall Hollow: Forged in the Dark rules pack",
+  "ruleset": "fitd",
+  "patch": true,
+  "description": "Adds Forged in the Dark (Blades in the Dark SRD, CC-BY-3.0) stats to the ruleset-neutral story. Goblins are weak 'mook' foes; Grusk is a 6-segment clock.",
+
+  "items": {
+    "blade": { "name": "Fine Blade", "slot": "weapon", "potency": 0, "value": 2 },
+    "heavy_blade": { "name": "Heavy Blade", "slot": "weapon", "value": 2 },
+    "bow": { "name": "Bow", "slot": "weapon", "ranged": true, "value": 2 },
+    "spirit_focus": { "name": "Spirit Focus", "slot": "trinket", "modifiers": { "potency": 0 }, "value": 2 },
+    "armor": { "name": "Armor", "slot": "armor", "armorBoxes": 1, "value": 2 },
+    "ring_of_warding": { "slot": "trinket", "modifiers": { "potency": 1 } },
+    "healing_potion": {
+      "name": "Restorative Draught",
+      "useIf": "target.harm_level > 0",
+      "use": [{ "type": "heal", "amount": "1" }],
+      "ai": { "when": "self.harm_level >= 2" }
+    }
+  },
+
+  "checks": {
+    "persuade": { "defaults": { "bonus": 0 }, "let": { "pool": "self.sway + bonus" },
+                  "roll": "pool > 0 ? roll(pool + 'd6kh1') : roll('2d6kl1')",
+                  "bands": [{ "min": 6, "outcome": "full", "success": true }, { "min": 4, "outcome": "partial", "success": true }, { "outcome": "bad" }],
+                  "outcome": "pool > 0 && count(dice, 6) >= 2 ? 'critical' : outcome" },
+    "intimidate": { "defaults": { "bonus": 0 }, "let": { "pool": "self.command + bonus" },
+                    "roll": "pool > 0 ? roll(pool + 'd6kh1') : roll('2d6kl1')",
+                    "bands": [{ "min": 6, "outcome": "full", "success": true }, { "min": 4, "outcome": "partial", "success": true }, { "outcome": "bad" }] }
+  },
+
+  "templates": {
+    "cutter": {
+      "attributes": { "skirmish": 2, "wreck": 1, "command": 1, "sway": 1, "prowl": 1, "survey": 1 },
+      "tags": ["cutter", "brawler"],
+      "actions": ["wreck", "command"],
+      "equipment": { "weapon": "heavy_blade", "armor": "armor" },
+      "meta": { "favored": ["skirmish", "wreck", "command", "prowl"] }
+    },
+    "whisper": {
+      "attributes": { "attune": 2, "study": 1, "survey": 1, "consort": 1, "finesse": 1, "sway": 1 },
+      "tags": ["whisper"],
+      "actions": ["spirit_bolt"],
+      "equipment": { "weapon": "blade", "trinket": "spirit_focus" },
+      "meta": { "favored": ["attune", "study", "sway"] }
+    },
+    "hound": {
+      "attributes": { "hunt": 2, "survey": 2, "skirmish": 1, "prowl": 1, "consort": 1 },
+      "tags": ["hound"],
+      "actions": ["hunt"],
+      "equipment": { "weapon": "bow" },
+      "meta": { "favored": ["hunt", "survey", "prowl"] }
+    },
+    "slide": {
+      "attributes": { "sway": 2, "consort": 2, "finesse": 1, "prowl": 1, "command": 1 },
+      "tags": ["slide"],
+      "actions": ["command"],
+      "equipment": { "weapon": "blade" },
+      "meta": { "favored": ["sway", "consort", "command"] }
+    },
+
+    "hero": { "extends": ["cutter"] },
+    "mira": { "extends": ["whisper"] },
+
+    "goblin": {
+      "attributes": { "out_at": 1, "threat": 2 },
+      "tags": ["mook"]
+    },
+    "goblin_archer": {},
+    "goblin_chief": {
+      "attributes": { "out_at": 4, "threat": 2 },
+      "tags": ["boss"],
+      "meta": { "clock": 6 },
+      "rewards": [{ "type": "giveXP", "amount": 2 }]
+    },
+    "wolf": { "attributes": { "out_at": 1, "threat": 2, "base_speed": 7 }, "tags": ["mook", "beast"] },
+    "giant_rat": { "attributes": { "out_at": 1, "threat": 1 }, "tags": ["mook", "beast"] }
+  },
+
+  "quests": {
+    "goblin_cave": { "stages": { "done": { "do": [{ "type": "giveXP", "amount": 3 }] } } }
+  }
+}

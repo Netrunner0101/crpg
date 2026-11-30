@@ -40,7 +40,8 @@ export function validateModule(engine) {
           const id = typeof t === 'string' ? t : t.template;
           if (!engine.templates.has(id) && !spawnIds.has(id)) err(`unknown template or entity "${id}"`);
         }
-        effects(fx.then); effects(fx.else); effects(fx.do); effects(fx.onVictory); effects(fx.onDefeat);
+        effects(fx.then); effects(fx.else); effects(fx.do); effects(fx.onVictory); effects(fx.onDefeat); effects(fx.onComplete);
+        if (fx.type === 'check' && !engine.checks.has(fx.check ?? 'default')) err(`unknown check "${fx.check}"`);
         for (const row of fx.table ?? []) effects(row.do);
         for (const v of Object.values(fx.on ?? fx.outcomes ?? {})) if (Array.isArray(v)) effects(v);
       });
@@ -71,7 +72,7 @@ export function validateModule(engine) {
     for (const p of [].concat(t.extends ?? [])) if (!engine.templates.has(p)) err(`extends unknown template "${p}"`);
     for (const act of t.actions ?? []) if (!engine.actions.has(act)) err(`unknown action "${act}"`);
     for (const it of t.items ?? []) { const id = typeof it === 'string' ? it : it.id; if (!engine.items.has(id)) err(`unknown item "${id}"`); }
-    for (const it of Object.values(t.equipment ?? {})) if (!engine.items.has(it)) err(`unknown item "${it}"`);
+    for (const it of Object.values(t.equipment ?? {})) if (it && !engine.items.has(it)) err(`unknown item "${it}"`);
     if (t.dialogue && !engine.dialogues.has(t.dialogue)) err(`unknown dialogue "${t.dialogue}"`);
     effects(t.rewards);
   });
@@ -85,6 +86,7 @@ export function validateModule(engine) {
       for (const r of n.route ?? []) { expr(r.if, 'route.if'); link(r.goto); }
       for (const o of n.options ?? []) {
         expr(o.if, 'option.if'); expr(o.disabledIf, 'option.disabledIf'); effects(o.do); link(o.goto);
+        if (o.check && !engine.checks.has(o.check.id ?? 'default')) err(`option uses unknown check "${o.check.id ?? 'default'}"`);
         for (const g of Object.values(o.outcomes ?? {})) link(g);
       }
     });

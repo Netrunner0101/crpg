@@ -1,4 +1,4 @@
 node_modules/
 *.log
 .DS_Store
-crpg-save.json
+crpg-save-*.json

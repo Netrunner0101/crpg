@@ -12,9 +12,10 @@
  *   numbers, 'strings', "strings", true/false/null
  *   dice:  2d6  d20  d%  4d6kh3 (keep highest)  2d20kl1 (keep lowest)  3d6! (exploding)
  *   math:  + - * / %  and unary -
- *   logic: == != < <= > >=  && || !  (and/or/not also work)  cond ? a : b
+ *   logic: == != < <= > >=  && || !  (and/or/not also work)  cond ? a : b  a ?? b
  *   paths: self.stats.str, target.hp, flags.quest_stage
- *   calls: min(a,b) max floor ceil round abs clamp(v,lo,hi) roll('2d6') dice(n, sides)
+ *   calls: min(a,b) max floor ceil round abs clamp(v,lo,hi) count(list, v) sum(list)
+ *          roll('2d6') dice(n, sides)
  *          plus any function you put in the scope, and method calls such as self.hasTag('x').
  *
  * Every die rolled is recorded in `trace.rolls`, so the UI can show
@@ -84,7 +85,7 @@ function tokenize(src) {
       continue;
     }
     const two = src.slice(i, i + 2);
-    if (['==', '!=', '<=', '>=', '&&', '||'].includes(two)) {
+    if (['==', '!=', '<=', '>=', '&&', '||', '??'].includes(two)) {
       tokens.push({ type: 'op', value: two });
       i += 2;
       continue;
@@ -103,7 +104,7 @@ function tokenize(src) {
 // ---------------------------------------------------------------- parser (Pratt)
 
 const BINARY = {
-  '||': 1, '&&': 2,
+  '??': 1, '||': 1, '&&': 2,
   '==': 3, '!=': 3,
   '<': 4, '<=': 4, '>': 4, '>=': 4,
   '+': 5, '-': 5,
@@ -207,6 +208,9 @@ export const BUILTINS = {
   round: Math.round,
   abs: Math.abs,
   clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)),
+  /** count(list, value): how many entries equal value, e.g. count(dice, 6) */
+  count: (list, value) => (list ?? []).filter((x) => x === value).length,
+  sum: (list) => (list ?? []).reduce((a, b) => a + b, 0),
 };
 
 /** Read one property, honouring the `resolveVar` protocol that entities implement. */
@@ -297,6 +301,7 @@ function run(node, scope, rng, trace) {
     case 'bin': {
       if (node.op === '&&') return run(node.a, scope, rng, trace) && run(node.b, scope, rng, trace);
       if (node.op === '||') return run(node.a, scope, rng, trace) || run(node.b, scope, rng, trace);
+      if (node.op === '??') return run(node.a, scope, rng, trace) ?? run(node.b, scope, rng, trace);
       const a = run(node.a, scope, rng, trace);
       const b = run(node.b, scope, rng, trace);
       switch (node.op) {

@@ -26,7 +26,7 @@ export class Entity {
     this.tags = new Set(data.tags ?? []);
     this.faction = data.faction ?? 'neutral';
     this.controller = data.controller ?? 'ai'; // 'player' | 'ai'
-    this.ai = data.ai ?? 'basic';
+    this.ai = data.ai ?? engine.ruleset.defaultAI ?? 'basic';
     this.sprite = data.sprite ?? null;
     this.glyph = data.glyph ?? '?';
     this.color = data.color ?? null;
@@ -55,13 +55,16 @@ export class Entity {
       else this.addItem(it.id, it.qty ?? 1);
     }
     for (const [slot, itemId] of Object.entries(data.equipment ?? {})) {
+      if (!itemId) continue; // a template can clear an inherited slot with null
       if (!this.hasItem(itemId)) this.addItem(itemId, 1);
       this.equip(itemId, slot, { silent: true });
     }
 
-    // Resources start at max unless the template says otherwise.
-    for (const key of Object.keys(rules.resources ?? {})) {
-      this.resources[key] = data.resources?.[key] ?? this.resourceMax(key);
+    // Resources start at max unless the ruleset (`start`) or template says otherwise.
+    for (const [key, def] of Object.entries(rules.resources ?? {})) {
+      if (data.resources?.[key] !== undefined) this.resources[key] = data.resources[key];
+      else if (def.start !== undefined) this.resources[key] = Number(evaluate(def.start, this.scope, { rng: this.engine.rng }));
+      else this.resources[key] = this.resourceMax(key);
     }
   }
 
@@ -121,9 +124,15 @@ export class Entity {
   }
 
   resourceMax(key) {
-    const def = this.engine.ruleset.resources?.[key];
+    const rules = this.engine.ruleset;
+    const def = rules.resources?.[key];
     if (!def) return undefined;
-    return Math.max(0, Math.floor(Number(evaluate(def.max, this.scope, { rng: this.engine.rng }))));
+    let max = Math.max(0, Math.floor(Number(evaluate(def.max, this.scope, { rng: this.engine.rng }))));
+    // difficulty: enemies get more or fewer hit points
+    if (key === rules.damageResource && !this.engine.isPlayerSide(this) && def.scaleWithDifficulty !== false) {
+      max = Math.max(1, Math.round(max * this.engine.difficulty.enemyHp));
+    }
+    return max;
   }
 
   /**
@@ -133,7 +142,8 @@ export class Entity {
    */
   resolveVar(name) {
     if (name in this.resources) return this.resources[name];
-    if (name.endsWith('_max')) {
+    const rules = this.engine.ruleset;
+    if (name.endsWith('_max') && !(name in this.attributes) && rules.derived?.[name] === undefined) {
       const key = name.slice(0, -4);
       if (key in this.resources) return this.resourceMax(key);
     }

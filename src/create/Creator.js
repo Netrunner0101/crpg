@@ -9,9 +9,9 @@
  *   import { Creator } from './src/index.js';
  *   import { rulesets } from './rulesets/index.js';
  *
- *   const c = new Creator(rulesets.srd5e, { name: 'Bandit Camp' });
- *   c.player({ name: 'Ash', class: 'fighter' });
- *   c.enemy({ name: 'Bandit', tier: 'normal', weapon: 'scimitar' });
+ *   const c = new Creator(rulesets.heroic, { name: 'Bandit Camp' });
+ *   c.player({ name: 'Ash', class: 'warrior' });
+ *   c.enemy({ name: 'Bandit', tier: 'normal', weapon: 'sabre' });
  *   c.map({ name: 'Camp', rows: ['#####', '#...#', '#####'], placements: [{ ref: 'ash', x: 1, y: 1 }, { ref: 'bandit', x: 3, y: 1 }] });
  *   const module = c.build();           // → engine.loadModule(module); engine.newGame();
  *   const problems = c.validate();      // [] when everything is consistent
@@ -21,6 +21,7 @@
  */
 import { Engine } from '../core/Engine.js';
 import { validateModule } from '../core/Validate.js';
+import { migrateProject } from './migrate.js';
 
 /** Map paint palette: character → tile. Ruleset-neutral. */
 export const TILE_PALETTE = {
@@ -125,7 +126,7 @@ export function slug(text, fallback = 'thing') {
   return s;
 }
 
-export function emptyProject(rulesetId = 'srd5e', name = 'My Adventure') {
+export function emptyProject(rulesetId = 'heroic', name = 'My Adventure') {
   return { name, ruleset: rulesetId, characters: [], enemies: [], weapons: [], armor: [], items: [], objects: [], quests: [], maps: [], story: emptyStory() };
 }
 
@@ -172,13 +173,13 @@ const num = (v, d = 0) => (v === '' || v === undefined || v === null || Number.i
 
 export class Creator {
   /**
-   * @param {object} ruleset  e.g. rulesets.srd5e (should have a `create` kit)
+   * @param {object} ruleset  e.g. rulesets.heroic (should have a `create` kit)
    * @param {object} [project] an existing project, or partial settings like { name }
    */
   constructor(ruleset, project = {}) {
     this.ruleset = ruleset;
     this.kit = ruleset.create ?? {};
-    this.project = { ...emptyProject(ruleset.id), ...structuredClone(project), ruleset: ruleset.id };
+    this.project = { ...emptyProject(ruleset.id), ...migrateProject(structuredClone(project)), ruleset: ruleset.id };
     for (const k of LISTS) this.project[k] ??= [];
     this.project.story = { ...emptyStory(), ...(this.project.story ?? {}) };
   }

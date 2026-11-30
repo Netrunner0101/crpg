@@ -30,39 +30,39 @@ Any string field marked *expr* is evaluated by a small, safe language with no `e
 | logic | `== != < <= > >=`, `&& \|\| !` (or `and or not`), `cond ? a : b`, `a ?? b` (fallback when undefined/null) |
 | lists | `count(dice, 6)`, `sum(list)` |
 | variables | `self`, `target`, `flags.x`, `quests.q.stage`, `party`, `round`, plus params a check receives |
-| entity fields | `self.hp`, `self.hp_max`, `self.str`, `self.ac` (derived), `self.level`, `self.name` |
-| entity methods | `self.hasTag('undead')`, `self.hasCondition('poisoned')`, `self.hasItem('key', 1)`, `self.count('gold')`, `self.stat('dex_mod')`, `self.equipped('weapon')` |
+| entity fields | `self.hp`, `self.hp_max`, `self.might`, `self.defense` (derived), `self.level`, `self.name` |
+| entity methods | `self.hasTag('undead')`, `self.hasCondition('poisoned')`, `self.hasItem('key', 1)`, `self.count('gold')`, `self.stat('agility')`, `self.equipped('weapon')` |
 | global helpers | `has('rusty_key')` (anyone in the party has it), `inParty(target)`, `chance(25)`, `clocks.alarm.filled`, `difficulty.enemyHp` |
 
 `{expr}` inside text (dialogue, logs, quest stages) is interpolated: `"Hello {self.name}"`.
 
-An entity's own formulas (ruleset `derived`, resource `max`) may also use bare names: `floor((str - 10) / 2)`.
+An entity's own formulas (ruleset `derived`, resource `max`) may also use bare names: `10 + agility`.
 
 ## Ruleset
 
 ```js
 {
   id: 'mysystem', name: 'My System',
-  attributes: { str: { default: 10 }, ... },        // stored numbers
-  derived:    { str_mod: 'floor((str-10)/2)', ac: '10 + dex_mod' },  // formulas
+  attributes: { might: { default: 0 }, ... },       // stored numbers
+  derived:    { defense: '10 + agility', max_hp: '8 + vigor * level' },  // formulas
   resources:  { hp: { max: 'max_hp', min: 0, refillOnLevel: true, refresh: 'long' },
-                stress: { max: '9', start: '0' } },   // start: initial value (default: max)
+                strain: { max: '8', start: '0' } },   // start: initial value (default: max)
   damageResource: 'hp',                 // what `damage`/`heal` change
   defeated: 'self.hp <= 0',             // expr: out of the fight?
   damageFormula: 'max(0, amount - target.armor)',   // optional hook (amount, target, damageType)
   slots: ['weapon', 'armor'],           // equipment slots
-  distance: 'chebyshev' | 'manhattan' | 'euclidean' | 'diagonal5e10',
+  distance: 'chebyshev' | 'manhattan' | 'euclidean' | 'alternating',
   playerFaction: 'party',
   defaultCheck: 'attack',
   checks: { ... },                       // see Checks
   combat: {
-    initiative: '1d20 + self.dex_mod',
+    initiative: '1d20 + self.agility',
     initiativeMode: 'individual' | 'side', firstSide: 'party',
     turn: { action: 1, bonus: 1, move: 'self.speed' },   // pools refilled each turn
     movePool: 'move',                    // pool that pays for movement (null = free)
     canAct: "!self.hasTag('incapacitated')",
     onTurnStart: [effects], onRoundStart: [effects],
-    onDefeatedTurn: [effects],           // a downed combatant's turn (death saves)
+    onDefeatedTurn: [effects],           // a downed combatant's turn (bleeding-out rolls)
     afterCombat: [effects],              // each party member when the fight ends
     targetPriority: 'target.hp',         // AI attacks the lowest score first
     removeDefeated: true,
@@ -70,10 +70,10 @@ An entity's own formulas (ruleset `derived`, resource `max`) may also use bare n
   rests: { short: { label, effects }, long: { includes: ['short'], effects } },   // engine.rest('long')
   difficulty: { story: { myField: -1 } },  // extra/overridden difficulty fields
   xpShare: 'split',                       // giveXP to the party divides the amount
-  defaultAI: 'fitd_menace', partyAI: 'basic',
+  defaultAI: 'pool_menace', partyAI: 'basic',
   ui: { bars: [{label, value, max, invert}], stats: [{label, value, if}], hurt: expr },  // for front-ends (src/ui/Sheet.js)
   progression: {
-    xpTable: [0, 300, 900],              // or xpForLevel: 'level * 100' (level = level being reached)
+    xpTable: [0, 250, 750],              // or xpForLevel: 'level * 100' (level = level being reached)
     maxLevel: 20, onLevelUp: [effects],
   },
   defaultActions: ['attack'],            // every entity knows these
@@ -159,9 +159,9 @@ fireball: {
   requires: 'self.level >= 3',       // usable at all?
   targetIf: 'target.hp < target.hp_max',
   targetDefeated: 'also',            // true = only downed targets, 'also' = downed or standing (healing)
-  concentration: true,               // (5e) ends the caster's previous concentration
-  pre: [effects],                    // paid before the roll (e.g. 2 stress to push yourself)
-  check: { id: 'save', roller: 'target', stat: 'dex', dc: 'self.spell_dc' },  // roller: 'target' = saving throw
+  sustained: true,                   // (Heroic d20) ends the caster's previous sustained power
+  pre: [effects],                    // paid before the roll (e.g. 2 strain to dig deep)
+  check: { id: 'save', roller: 'target', stat: 'agility', dc: 'self.power_dc' },  // roller: 'target' = the target saves
   on: { failure: [{type:'damage', amount:'8d6', damageType:'fire'}],
         success: [{type:'damage', amount:'4d6', damageType:'fire'}] },
   effects: [ ...always... ],
@@ -177,7 +177,7 @@ Entities get actions from `ruleset.defaultActions`, their template's `actions`, 
 flame_sword: {
   name: 'Flame Sword', slot: 'weapon',
   damage: '1d8',                 // any custom fields are visible via self.equipped('weapon').damage
-  modifiers: { atk_bonus: 1, ac: '1' },   // add to any attribute or derived stat (expr allowed)
+  modifiers: { atk_bonus: 1, defense: '1' },   // add to any attribute or derived stat (expr allowed)
   grantsTags: ['resist_fire'],
   actions: ['flame_burst'],      // granted while equipped
   stackable: true, consumable: false, value: 300,
@@ -195,9 +195,9 @@ poisoned: {
   modifiers: { atk_bonus: -2 }, tags: ['sickened'],
   stacking: 'refresh' | 'stack' | 'ignore', maxStacks: 5,   // `stacks` is in scope for modifiers
   onApply: [], onRemove: [], onTurnStart: [], onTurnEnd: [],
-  saveEnds: { check: 'save', stat: 'con', dc: 12 }, saveAt: 'turnEnd',
+  saveEnds: { check: 'save', stat: 'vigor', dc: 12 }, saveAt: 'turnEnd',
   immunity: "self.hasTag('undead')",
-  endsWithCombat: true, removeOnRest: 'short' | 'long', concentration: true,
+  endsWithCombat: true, removeOnRest: 'short' | 'long', sustained: true,
 }
 ```
 
@@ -206,9 +206,9 @@ poisoned: {
 Creatures, classes, races, NPCs, even chests are templates. Compose them with `extends`:
 
 ```js
-dwarf:   { attributes: { con: 12 }, tags: ['dwarf'] },
-fighter: { attributes: { hd: 10 }, actions: ['second_wind'], equipment: { weapon: 'axe' } },
-brokk:   { extends: ['dwarf', 'fighter'], name: 'Brokk', glyph: 'B', color: '#c0a060',
+dwarf:   { attributes: { vigor: 1 }, tags: ['dwarf'] },
+warrior: { attributes: { life_die: 10 }, actions: ['catch_breath'], equipment: { weapon: 'axe' } },
+brokk:   { extends: ['dwarf', 'warrior'], name: 'Brokk', glyph: 'B', color: '#c0a060',
            faction: 'enemy', ai: 'basic', level: 3,
            items: [{ id: 'gold', qty: 10 }], dialogue: 'brokk_talk',
            interact: [effects],        // when the party bumps into or interacts with it

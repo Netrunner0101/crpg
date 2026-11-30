@@ -163,7 +163,7 @@ export class World {
     switch (this.engine.ruleset.distance ?? 'chebyshev') {
       case 'manhattan': return dx + dy;
       case 'euclidean': return Math.round(Math.hypot(dx, dy));
-      case 'diagonal5e10': return Math.max(dx, dy) + Math.floor(Math.min(dx, dy) / 2);
+      case 'alternating': // every second diagonal step costs 2 return Math.max(dx, dy) + Math.floor(Math.min(dx, dy) / 2);
       default: return Math.max(dx, dy);
     }
   }

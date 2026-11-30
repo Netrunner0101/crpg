@@ -12,4 +12,5 @@ export { validateModule } from './core/Validate.js';
 export { sheet, vitality } from './ui/Sheet.js';
 export { Creator, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, OBJECTIVE_TYPES, STORY_MOMENTS, QUEST_STARTS, BRANCH_CONDITIONS, flagId, emptyStory, MAP_SIZES, MAP_LIMITS, MAP_FILLS, PROP_PRESETS, blankRows, slug, emptyProject } from './create/Creator.js';
 export { exampleProject } from './create/example.js';
+export { migrateProject, rulesetId, RULESET_ALIASES } from './create/migrate.js';
 export { createStore, MemoryStore, LocalStore, SupabaseStore, newId, KINDS } from './storage/Store.js';

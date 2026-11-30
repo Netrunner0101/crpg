@@ -122,7 +122,7 @@ export const builtinEffects = {
   giveXP(engine, fx, ctx) {
     const subject = pickSubject(engine, fx, ctx, 'party');
     let amount = Number(ev(engine, fx.amount, ctx));
-    // ruleset.xpShare = 'split' divides XP among the party (5e style); default: everyone gets it all
+    // ruleset.xpShare = 'split' divides XP among the party; default: everyone gets it all
     if (Array.isArray(subject) && engine.ruleset.xpShare === 'split') {
       const alive = subject.filter((p) => !p.hasTag('dead'));
       amount = Math.floor(amount / Math.max(1, alive.length));
@@ -195,7 +195,7 @@ export const builtinEffects = {
     if (row?.do) engine.runEffects(row.do, ctx);
   },
 
-  /** Make a check mid-effect: { type:'check', check:'save', params:{stat:'con', dc:12}, on:{success:[..], failure:[..]} } */
+  /** Make a check mid-effect: { type:'check', check:'save', params:{stat:'vigor', dc:12}, on:{success:[..], failure:[..]} } */
   check(engine, fx, ctx) {
     const subject = fx.who === 'self' ? ctx.self : ctx.target ?? ctx.self;
     const params = Object.fromEntries(Object.entries(fx.params ?? {}).map(([k, v]) => [k, engine.evalParam(v, ctx)]));

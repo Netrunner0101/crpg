@@ -10,7 +10,8 @@ export function exampleProject(ruleset) {
   const classes = Object.keys(kit.classes ?? {});
   const pick = (...prefs) => prefs.find((x) => classes.includes(x)) ?? classes[0];
   const armory = kit.armory?.() ?? {};
-  const fitd = ruleset.id === 'fitd';
+  // pool-style systems count wounds and XP in small numbers
+  const small = kit.features?.damageDice === false;
 
   const c = new Creator(ruleset, {
     name: 'The Bandit Camp', description: 'Bandits have made camp east of Riverside. Drive them out.',
@@ -40,7 +41,7 @@ export function exampleProject(ruleset) {
       { id: 's2', text: 'The bandit leader is beaten. Tell the mayor.' },
       { id: 's3', text: 'Riverside is safe again.', end: 'complete' },
     ],
-    reward: { xp: fitd ? 2 : 300, gold: 30 },
+    reward: { xp: small ? 2 : 300, gold: 30 },
   });
   c.quest({
     name: 'The Strongbox',
@@ -49,14 +50,14 @@ export function exampleProject(ruleset) {
     stages: [
       { id: 'key', text: 'The bandit loot is behind a locked door. Find the key.', objectives: [{ type: 'collect', ref: 'iron_key' }] },
       { id: 'open', text: 'You have the key. Open the strongbox.', objectives: [{ type: 'use', ref: 'bandit_strongbox' }] },
-      { id: 'done', text: 'The strongbox is yours.', end: 'complete', reward: { xp: fitd ? 1 : 50 } },
+      { id: 'done', text: 'The strongbox is yours.', end: 'complete', reward: { xp: small ? 1 : 50 } },
     ],
   });
 
   // ---- people
-  c.player({ name: 'Rowan', class: pick('fighter', 'cutter'), gold: 10, items: [{ item: 'healing_potion', qty: 2 }] });
+  c.player({ name: 'Rowan', class: pick('warrior', 'brawler'), gold: 10, items: [{ item: 'healing_potion', qty: 2 }] });
   c.companion({
-    name: 'Isolde', class: pick('cleric', 'whisper'), glyph: 'I', color: '#c39bd3', cost: 5,
+    name: 'Isolde', class: pick('mender', 'adept'), glyph: 'I', color: '#c39bd3', cost: 5,
     greeting: 'Off to fight the bandits? I could help, for a small fee.',
     topics: [{ ask: 'What do you do?', answer: 'I keep people alive. Mostly.' }],
   });
@@ -86,7 +87,7 @@ export function exampleProject(ruleset) {
   c.object({ name: 'Campfire', kind: 'shrine', rest: 'short', glyph: '*', color: '#f39c12', text: 'You catch your breath by the dying campfire. (short rest)' });
   c.object({ name: 'Strongbox Door', kind: 'door', key: 'iron_key' });
   c.object({ name: 'Bandit Strongbox', kind: 'chest', gold: 25, loot: [{ item: 'healing_potion', qty: 2 }] });
-  c.object({ name: 'Tripwire', kind: 'trap', damage: fitd ? 1 : '1d6', text: 'You stumble over a tripwire!' });
+  c.object({ name: 'Tripwire', kind: 'trap', damage: small ? 1 : '1d6', text: 'You stumble over a tripwire!' });
 
   // ---- world
   c.map({

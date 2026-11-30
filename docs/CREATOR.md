@@ -17,13 +17,13 @@ npm start
 
 Open <http://localhost:8080/tools/creator/> (or your Railway domain + `/tools/creator/`). It starts with an example game, *The Bandit Camp*, to explore and change.
 
-1. **Choose the rules system** (top bar): 5e SRD or Forged in the Dark. You can switch later; classes, tiers and gear are re-interpreted by the new rules.
+1. **Choose the rules system** (top bar): Heroic d20 or Dice Pool d6. You can switch later; classes, tiers and gear are re-interpreted by the new rules.
 2. **Characters**: set the *role*:
    - **Player character**: starts in your party (the game starts where you place them).
    - **Companion**: can be recruited (free, or for a price; a Persuade option is added automatically).
    - **NPC**: talks. Give them a *greeting* and *topics*. Each topic can start or complete a quest, give an item (once), let the party rest, join the party, or start a fight.
-3. **Enemies**: pick a **tier** (minion / normal / elite / boss) and **level**. The rules system works out HP, AC, attack bonus and XP (5e), or harm threshold, threat and clocks (Blades). Set *notices you within N tiles* to make them attack on sight.
-4. **Weapons / Armor / Items**: describe them simply (light/medium/heavy/ranged, magic bonus). Each rules system also has a full standard armory (SRD weapons and armor for 5e).
+3. **Enemies**: pick a **tier** (minion / normal / elite / boss) and **level**. The rules system works out HP, defense, attack bonus and XP (Heroic d20), or wound threshold, threat and clocks (Dice Pool d6). Set *notices you within N tiles* to make them attack on sight.
+4. **Weapons / Armor / Items**: describe them simply (light/medium/heavy/ranged, magic bonus). Each rules system also has a standard armory of weapons and armor.
 5. **Objects**: chests (loot), doors (optionally locked by a key item), signs, rest spots (bed, campfire, shrine), levers (open a wall), traps (hidden), decorations.
 6. **Quests**: stages with **objectives** linked to things in your game (talk to *Mayor Edda*, defeat ×3 *Bandit*, carry the *Iron Key*, use the *Strongbox*, reach the *Old Well* area, a story flag). When the objectives are done the quest moves on by itself. **Branches** send it different ways ("if the flag *spared the chief* is set, go to *Mercy*"), and a quest can have several endings that complete or fail it, each with its own reward. Choose **how it starts**: a quest giver (the conversation topic is made for you), at the start of the game, on entering a map, after another quest, or when a flag is set. The **Quest flow** graph shows the whole quest; click a box to jump to that stage.
 7. **Story** (top of the sidebar): the opening text, chapters and endings (each happens when a quest starts / is completed / fails, a map is entered or a flag is set), and the story flags. Conversation topics can **set a flag** and can be shown only when a flag is (or isn't) set, which is how the player's choices steer the story.
@@ -44,22 +44,22 @@ The status bar always says what is still missing ("Place your player character o
 import { Engine, Creator } from './src/index.js';
 import { rulesets } from './rulesets/index.js';
 
-const c = new Creator(rulesets.srd5e, { name: 'Crypt of Bones' });
+const c = new Creator(rulesets.heroic, { name: 'Crypt of Bones' });
 
-c.weapon({ name: 'Moon Blade', kind: 'medium', damageType: 'radiant', bonus: 1 });
+c.weapon({ name: 'Moon Blade', kind: 'medium', damageType: 'light', bonus: 1 });
 c.potion({ name: 'Healing Draught' });
 c.item({ name: 'Crypt Key', kind: 'key' });
 c.quest({ name: 'Lay Them to Rest', stages: ['Enter the crypt.', 'Destroy the Bone Lord.', 'Return to the priest.'], reward: { xp: 300, gold: 50 } });
 
-c.player({ name: 'Mara', class: 'cleric', weapon: 'moon_blade', items: [{ item: 'healing_draught', qty: 2 }] });
-c.companion({ name: 'Finn', class: 'rogue', cost: 15, greeting: 'Crypts? I love crypts.' });
+c.player({ name: 'Mara', class: 'mender', weapon: 'moon_blade', items: [{ item: 'healing_draught', qty: 2 }] });
+c.companion({ name: 'Finn', class: 'scout', cost: 15, greeting: 'Crypts? I love crypts.' });
 c.npc({ name: 'Father Aldo', greeting: 'The dead walk, child.', topics: [
   { ask: 'How can I help?', answer: 'Destroy the Bone Lord.', action: 'startQuest', quest: 'lay_them_to_rest' },
   { ask: 'It is done.', answer: 'Bless you!', action: 'completeQuest', quest: 'lay_them_to_rest', needStage: 2 },
   { ask: 'May we rest?', answer: 'The chapel is yours.', action: 'rest' },
 ] });
 
-c.enemy({ name: 'Skeleton', tier: 'minion', weapon: 'shortsword', tags: 'vuln_bludgeoning', aggro: 4 });
+c.enemy({ name: 'Skeleton', tier: 'minion', weapon: 'shortsword', tags: 'weak_crushing', aggro: 4 });
 c.enemy({ name: 'Bone Lord', tier: 'boss', level: 2, weapon: 'greatsword', onDefeat: { quest: 'lay_them_to_rest', stage: 3 } });
 c.object({ name: 'Crypt Door', kind: 'door', key: 'crypt_key' });
 c.object({ name: 'Ossuary Chest', kind: 'chest', gold: 40, loot: [{ item: 'crypt_key' }] });
@@ -74,7 +74,7 @@ c.map({ name: 'Crypt', rows: ['XXXXXXXX', 'X______X', 'X______X', 'XXXXXXXX'],
   placements: [{ ref: 'skeleton', x: 4, y: 1 }, { ref: 'bone_lord', x: 6, y: 2 }, { ref: 'ossuary_chest', x: 6, y: 1 }] });
 
 console.log(c.validate());            // [] when ready
-const engine = new Engine({ ruleset: rulesets.srd5e });
+const engine = new Engine({ ruleset: rulesets.heroic });
 engine.loadModule(c.build());
 engine.newGame();
 ```
@@ -101,7 +101,7 @@ Map tile characters: `#` wall, `.` floor, `,` grass, `:` road, `~` water (slow),
 
 ### Teaching a new ruleset to the Creator
 
-The Creator asks the ruleset's `create` kit to translate descriptions. To support your own system, add a `create` object to it (see the end of `rulesets/srd5e.js` or `rulesets/fitd.js`):
+The Creator asks the ruleset's `create` kit to translate descriptions. To support your own system, add a `create` object to it (see the creation kit in `rulesets/heroic.js` or `rulesets/pool.js`):
 
 ```js
 create: {
@@ -118,9 +118,11 @@ create: {
   potion: (spec) => ({ consumable: true, use: [...] }),
   trap: (spec) => [/* effects on the one who springs it */],
   persuadeCheck: { roll: '...', target: 'dc' },            // used by generated Persuade options
+  labels: { class: 'Class', weaponBonus: 'Magic bonus', armorBonus: '…', heal: '…', trapDamage: '…', tagsHint: '…' }, // form words
+  features: { damageDice: true, enemyArmor: true, ranges: true }, // which form fields make sense in this system
 }
 ```
 
 ### Difficulty of generated enemies
 
-Tier numbers are deliberately gentle. On *Normal*, a simple bot party beats the example's boss about 95% of the time with either ruleset, and almost always on *Story*. In 5e a level-1 *boss* has 16 HP and AC 13. Players can pick the difficulty (`?difficulty=story` in the web player, `--difficulty` in the terminal).
+Tier numbers are deliberately gentle. On *Normal*, a simple bot party beats the example's boss about 95% of the time with either ruleset, and almost always on *Story*. In Heroic d20 a level-1 *boss* has 16 HP and defense 13. Players can pick the difficulty (`?difficulty=story` in the web player, `--difficulty` in the terminal).

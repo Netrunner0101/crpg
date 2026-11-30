@@ -1,7 +1,7 @@
 {
   "id": "ashfall",
   "name": "Ashfall Hollow",
-  "description": "A tiny sample adventure: a village, a hedge-witch to recruit, a locked room and a goblin cave. This file is the ruleset-neutral story; ashfall.srd5e.json and ashfall.fitd.json add the rules data for each game system.",
+  "description": "A tiny sample adventure: a village, a hedge-witch to recruit, a locked room and a goblin cave. This file is the ruleset-neutral story; ashfall.heroic.json and ashfall.pool.json add the rules data for each game system.",
   "tiles": {
     "grass": {
       "passable": true,

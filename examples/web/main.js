@@ -1,6 +1,7 @@
 // Browser front-end. Like the CLI, this is only a view over the engine.
 import { Engine, validateModule, sheet, vitality, createStore } from '../../src/index.js';
 import { rulesets } from '../../rulesets/index.js';
+import { rulesetId as rulesetAlias } from '../../src/create/migrate.js';
 import { loadAdventure } from '../adventure/index.js';
 import { AsciiRenderer, IsoRenderer, sceneFromEngine, isoDirection } from '../../src/render/index.js';
 
@@ -18,7 +19,8 @@ if (params.get('game')) {
 } else if (params.get('custom')) {
   try { custom = JSON.parse(localStorage.getItem('crpg-custom-module') ?? 'null'); } catch { custom = null; }
 }
-const rulesetId = custom?.ruleset && rulesets[custom.ruleset] ? custom.ruleset : rulesets[params.get('ruleset')] ? params.get('ruleset') : 'srd5e';
+const wanted = rulesetAlias(custom?.ruleset ?? params.get('ruleset') ?? 'heroic');
+const rulesetId = rulesets[wanted] ? wanted : 'heroic';
 const saveKey = `${custom ? `game-${params.get('game') ?? custom.id}` : `sample-${rulesetId}`}-slot1`;
 const difficulty = params.get('difficulty') ?? 'normal';
 const files = {};
@@ -113,8 +115,8 @@ function drawParty() {
   }).join('')}</div><div class="hint">${Object.values(engine.state.clocks ?? {}).filter((c) => !c.done)
     .map((c) => `◔ ${esc(c.label)} ${'■'.repeat(c.filled)}${'□'.repeat(c.segments - c.filled)}`).join('<br>')}</div>
     <div class="hint">${esc(engine.ruleset.name)} · ${esc(engine.difficulty.label)} ·
-      ${custom ? `custom game: ${esc(custom.name ?? custom.id)} · <a href="../../tools/creator/" style="color:inherit">back to the Creator</a>` : `<a href="?ruleset=srd5e&difficulty=${difficulty}" style="color:inherit">5e</a> /
-      <a href="?ruleset=fitd&difficulty=${difficulty}" style="color:inherit">Blades</a>`}</div>`;
+      ${custom ? `custom game: ${esc(custom.name ?? custom.id)} · <a href="../../tools/creator/" style="color:inherit">back to the Creator</a>` : `<a href="?ruleset=heroic&difficulty=${difficulty}" style="color:inherit">d20</a> /
+      <a href="?ruleset=pool&difficulty=${difficulty}" style="color:inherit">d6 pool</a>`}</div>`;
 }
 
 function button(label, onClick, { disabled = false, sel = false } = {}) {

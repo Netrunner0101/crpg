@@ -58,7 +58,7 @@ test('helpers', () => {
 });
 
 test('a scene is built from a running game', async () => {
-  const engine = new Engine({ ruleset: rulesets.srd5e, seed: 1 });
+  const engine = new Engine({ ruleset: rulesets.heroic, seed: 1 });
   await loadAdventure(engine, async (f) => JSON.parse(await readFile(new URL(`../examples/adventure/${f}`, import.meta.url))));
   engine.newGame();
   const s = sceneFromEngine(engine);
@@ -98,7 +98,7 @@ test('looks: designer fields win, the rest is filled in', async () => {
 });
 
 test('scenes carry looks and held weapons', async () => {
-  const engine = new Engine({ ruleset: rulesets.srd5e, seed: 1 });
+  const engine = new Engine({ ruleset: rulesets.heroic, seed: 1 });
   await loadAdventure(engine, async (f) => JSON.parse(await readFile(new URL(`../examples/adventure/${f}`, import.meta.url))));
   engine.newGame();
   const leader = sceneFromEngine(engine).entities.find((e) => e.leader);
@@ -112,7 +112,7 @@ test('scenes carry looks and held weapons', async () => {
 
 test('the Creator passes a chosen look into the game', async () => {
   const { Creator } = await import('../src/index.js');
-  const c = new Creator(rulesets.srd5e);
+  const c = new Creator(rulesets.heroic);
   const e = c.enemy({ name: 'Ogre', look: { skin: '#8a7a5a', headgear: 'horns', hair: '' } });
   const mod = c.build();
   assert.deepEqual(mod.templates[e.id].look, { skin: '#8a7a5a', headgear: 'horns' });

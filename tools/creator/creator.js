@@ -1,12 +1,12 @@
 // Visual Creator: make characters, enemies, items, objects, quests and maps
 // with forms and a map painter, then play or export the game.
 // Everything here is a thin UI over src/create/Creator.js.
-import { Creator, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, OBJECTIVE_TYPES, MAP_SIZES, MAP_LIMITS, MAP_FILLS, PROP_PRESETS, exampleProject, emptyProject, createStore, newId, slug } from '../../src/index.js';
+import { Creator, migrateProject, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, OBJECTIVE_TYPES, MAP_SIZES, MAP_LIMITS, MAP_FILLS, PROP_PRESETS, exampleProject, emptyProject, createStore, newId, slug } from '../../src/index.js';
 import { AsciiRenderer, IsoRenderer, sceneFromMapSpec } from '../../src/render/index.js';
 import { storyUI } from './story.js';
 import { rulesets } from '../../rulesets/index.js';
 
-const RULESETS = { srd5e: rulesets.srd5e, fitd: rulesets.fitd };
+const RULESETS = { heroic: rulesets.heroic, pool: rulesets.pool };
 const STORE = 'crpg-creator-project';      // offline copy of the open project
 const CURRENT = 'crpg-creator-current';     // id of the open project
 const store = createStore(globalThis.CRPG_CONFIG); // Supabase when configured, else this browser
@@ -68,7 +68,8 @@ function download(name, data) {
 }
 
 function load(project) {
-  const rs = RULESETS[project.ruleset] ?? RULESETS.srd5e;
+  project = migrateProject(project);
+  const rs = RULESETS[project.ruleset] ?? RULESETS.heroic;
   project.uid ??= newId();
   creator = new Creator(rs, project);
   $('projectName').value = P().name;
@@ -138,12 +139,13 @@ const LISTS = {
 // ======================================================================= fields
 function fieldsFor(list, s) {
   const k = kit();
-  const isFitd = creator.ruleset.id === 'fitd';
+  const L = k.labels ?? {};
+  const has = (f) => k.features?.[f] !== false;
   switch (list) {
     case 'characters': return [
       { key: 'name', label: 'Name' },
       { key: 'role', label: 'Role', type: 'select', options: Object.entries(ROLES), rerender: true },
-      { key: 'class', label: isFitd ? 'Playbook' : 'Class', type: 'select', options: Object.entries(k.classes ?? {}) },
+      { key: 'class', label: L.class ?? 'Class', type: 'select', options: Object.entries(k.classes ?? {}) },
       { key: 'level', label: 'Level', type: 'number', min: 1, max: 20 },
       { key: 'glyph', label: 'Map symbol (1 character)', maxlength: 1 },
       { key: 'color', label: 'Color', type: 'color' },
@@ -163,33 +165,33 @@ function fieldsFor(list, s) {
       { key: 'glyph', label: 'Map symbol', maxlength: 1 },
       { key: 'color', label: 'Color', type: 'color' },
       { key: 'weapon', label: 'Weapon', type: 'select', options: weaponOptions() },
-      { key: 'armor', label: 'Armor', type: 'select', options: armorOptions(), show: !isFitd },
+      { key: 'armor', label: 'Armor', type: 'select', options: armorOptions(), show: has('enemyArmor') },
       { key: 'aggro', label: 'Notices you within (tiles, 0 = only when bumped)', type: 'number', min: 0, max: 12 },
       { key: 'gold', label: `${Currency()} dropped (number or dice, e.g. 1d6)` },
       { key: 'xp', label: 'XP (blank = automatic)', type: 'number', min: 0 },
       { key: 'loot', label: 'Loot', type: 'itemlist', wide: true },
       { key: 'onDefeat', label: 'When defeated, move a quest to a stage', type: 'questStage', wide: true },
-      { key: 'tags', label: isFitd ? 'Extra tags (advanced)' : 'Extra tags (advanced: resist_fire, vuln_radiant, pack_tactics…)', wide: true },
+      { key: 'tags', label: `Extra tags (advanced${L.tagsHint ? `: ${L.tagsHint}` : ''})`, wide: true },
     ];
     case 'weapons': return [
       { key: 'name', label: 'Name' },
       { key: 'kind', label: 'Kind', type: 'select', options: Object.entries(k.weaponKinds ?? {}) },
-      { key: 'damage', label: 'Damage dice (optional, e.g. 2d6)', show: !isFitd },
-      { key: 'damageType', label: 'Damage type', type: 'select', options: [['', '(from kind)'], ...(k.damageTypes ?? []).map((d) => [d, d])], show: !isFitd },
-      { key: 'range', label: 'Range in tiles (ranged only)', type: 'number', min: 1, show: s.kind === 'ranged' && !isFitd },
-      { key: 'bonus', label: isFitd ? 'Quality (+effect)' : 'Magic bonus (+hit, +damage)', type: 'number', min: 0, max: 3 },
+      { key: 'damage', label: 'Damage dice (optional, e.g. 2d6)', show: has('damageDice') },
+      { key: 'damageType', label: 'Damage type', type: 'select', options: [['', '(from kind)'], ...(k.damageTypes ?? []).map((d) => [d, d])], show: has('damageDice') && (k.damageTypes ?? []).length > 0 },
+      { key: 'range', label: 'Range in tiles (ranged only)', type: 'number', min: 1, show: s.kind === 'ranged' && has('ranges') },
+      { key: 'bonus', label: L.weaponBonus ?? 'Bonus', type: 'number', min: 0, max: 3 },
       { key: 'value', label: 'Value', type: 'number', min: 0 },
     ];
     case 'armor': return [
       { key: 'name', label: 'Name' },
       { key: 'weight', label: 'Type', type: 'select', options: Object.entries(k.armorWeights ?? {}) },
-      { key: 'bonus', label: isFitd ? 'Extra armor boxes' : 'Magic bonus (+AC)', type: 'number', min: 0, max: 3 },
+      { key: 'bonus', label: L.armorBonus ?? 'Bonus', type: 'number', min: 0, max: 3 },
       { key: 'value', label: 'Value', type: 'number', min: 0 },
     ];
     case 'items': return [
       { key: 'name', label: 'Name' },
       { key: 'kind', label: 'Kind', type: 'select', options: [['potion', 'Healing potion'], ['key', 'Key'], ['treasure', 'Treasure'], ['misc', 'Other']], rerender: true },
-      { key: 'heal', label: isFitd ? 'Heals harm levels' : 'Heals (dice, e.g. 2d4 + 2)', show: s.kind === 'potion' },
+      { key: 'heal', label: L.heal ?? 'Heals', show: s.kind === 'potion' },
       { key: 'value', label: 'Value', type: 'number', min: 0 },
     ];
     case 'objects': return [
@@ -204,7 +206,7 @@ function fieldsFor(list, s) {
       { key: 'rest', label: 'Rest', type: 'select', options: [['long', 'Long rest (full recovery)'], ['short', 'Short rest']], show: s.kind === 'shrine' },
       { key: 'opensX', label: 'Opens wall at X', type: 'number', min: 0, show: s.kind === 'lever' },
       { key: 'opensY', label: 'Opens wall at Y', type: 'number', min: 0, show: s.kind === 'lever' },
-      { key: 'damage', label: isFitd ? 'Harm level (1 lesser, 2 moderate, 3 severe)' : 'Damage (dice; DEX save for half)', show: s.kind === 'trap' },
+      { key: 'damage', label: L.trapDamage ?? 'Damage', show: s.kind === 'trap' },
     ];
     case 'quests': return [
       { key: 'name', label: 'Name' },
@@ -855,5 +857,5 @@ if (cloud) {
   const current = (() => { try { return localStorage.getItem(CURRENT); } catch { return null; } })();
   if (current) saved = (await store.get('projects', current).catch(() => null)) ?? saved;
 }
-load(saved?.characters ? saved : exampleProject(RULESETS.srd5e));
+load(saved?.characters ? saved : exampleProject(RULESETS.heroic));
 badge();

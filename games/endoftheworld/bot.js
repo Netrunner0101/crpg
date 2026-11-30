@@ -8,7 +8,12 @@ export class BotError extends Error {}
 
 /** Let the AI play every fight to the end. */
 export function autoBattle(engine) {
-  while (engine.combat) engine.combat.runAI({ includePlayers: true });
+  let fight = null;
+  while (engine.combat) {
+    fight = engine.combat;
+    fight.runAI({ includePlayers: true });
+  }
+  if (fight?.winner === 'enemy') throw new BotError('the party was wiped out');
 }
 
 export function partyWiped(engine) {

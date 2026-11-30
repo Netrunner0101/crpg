@@ -14,7 +14,7 @@ import eotw from '../../rulesets/eotw.js';
 import { systems } from './systems/index.js';
 
 /** Content modules, in load order. */
-export const CONTENT = ['core.json', 'companions.json', 'bunker.json', 'podium.json', 'reelsville.json', 'clickburg.json'];
+export const CONTENT = ['core.json', 'companions.json', 'bunker.json', 'podium.json', 'reelsville.json', 'clickburg.json', 'fortbytes.json'];
 
 /** Data files for the systems (not engine modules). */
 export const DATA = ['death_lines.json'];

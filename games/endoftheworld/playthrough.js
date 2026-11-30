@@ -140,3 +140,25 @@ export function playClickburg(engine) {
   chat(engine, 'kayleigh', [PASS('Go dark, Kayleigh. Show them', 'Hand me your audience'), PASS('Rest well', 'Like and subscribe.')]);
   return engine;
 }
+
+/** Fort Bytes: SENTRY-9, the black market, boot camp, Dex and Gerald's quests, take command. */
+export function playFortBytes(engine) {
+  if (engine.world.map.id !== 'fortbytes') engine.world.enter('fortbytes', 6, 26);
+  const bunk = () => chat(engine, 'bunk_warden', ['A bunk', 'Bye.']);
+  bunk();
+  if (engine.party.some((p) => p.id === 'gerald')) chat(engine, 'quartermaster_quinn', ['[Gerald]', 'Bye.']);
+  use(engine, 'records_terminal', ['Change status', 'Log off.']);
+  chat(engine, 'mechanic_mabel', ["I'll handle SENTRY-9.", 'Bye.']);
+  use(engine, 'sentry_panel', [PASS('[Tech]'), PASS('Log off.', 'Fight.')]);
+  autoBattle(engine);
+  bunk();
+  chat(engine, 'corporal_swapsy', ["I'll find you something.", 'Bye.']);
+  chat(engine, 'corporal_swapsy', [PASS('One smart toaster.', "I'm reporting you"), 'Bye.']);
+  chat(engine, 'drill_sergeant', ['Line them up.']);
+  autoBattle(engine);
+  bunk();
+  chat(engine, 'adjutant_pratt', ["I'll see the General.", 'Bye.']);
+  chat(engine, 'general_hack', ['What is Operation Reboot?', 'Your coup ends here', 'Bring it.']);
+  autoBattle(engine);
+  return engine;
+}

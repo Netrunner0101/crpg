@@ -1,0 +1,1073 @@
+{
+  "id": "eotw.companions",
+  "name": "EndOfTheWorld: companions",
+  "ruleset": "eotw",
+  "description": "The six recruitable companions (plus one extra), their synergy tags, support partners and banter.",
+  "templates": {
+    "dex": {
+      "extends": [
+        "class_techsoldier",
+        "human"
+      ],
+      "name": "Dex Hollis",
+      "glyph": "X",
+      "color": "#7d9a5a",
+      "faction": "neutral",
+      "look": {
+        "skin": "#8d5a3b",
+        "hair": "#1b1b1b",
+        "hairStyle": "short",
+        "outfit": "#556b2f",
+        "trim": "#2b2d2f",
+        "build": "broad",
+        "headgear": "goggles",
+        "gear": [
+          "vest",
+          "bandolier"
+        ]
+      },
+      "dialogue": "dex",
+      "tags": [
+        "companion"
+      ],
+      "meta": {
+        "synergyTags": [
+          "military",
+          "tech"
+        ],
+        "supportPartner": "rex",
+        "personalQuest": "dex_papers",
+        "banter": [
+          "Dex: \"I deserted Fort Bytes because the General made us read the manual. Out loud. To him.\"",
+          "Dex: \"You know what a scientist is? Neither does anyone else. That's the problem.\"",
+          "Dex: \"My rifle has a button labeled DO NOT. I respect it. I fear it.\"",
+          "Dex: \"If I die, tell everyone I died doing what I loved. Which is complaining.\"",
+          "Dex: \"Back in Fort Bytes we fixed a jeep by yelling at it. It worked twice.\"",
+          "Dex: \"You smell like 2026. Like canned air and regret.\"",
+          "Dex: \"Rule one of the wasteland: never trust a man with a podium.\"",
+          "Dex: \"I counted the stars last night. Got to nine. Then I got bored.\"",
+          "Dex: \"Rex Hardcastle? THE Rex Hardcastle? I watched Explosion 4 eleven times in the bunker.\""
+        ]
+      },
+      "items": [
+        {
+          "id": "energy_drink",
+          "qty": 1
+        }
+      ]
+    },
+    "roxy": {
+      "extends": [
+        "class_smoothblade",
+        "human"
+      ],
+      "name": "Roxy Vale",
+      "glyph": "R",
+      "color": "#c0392b",
+      "faction": "neutral",
+      "look": {
+        "skin": "#f3d2b3",
+        "hair": "#c0392b",
+        "hairStyle": "ponytail",
+        "outfit": "#1b1b1b",
+        "trim": "#c0392b",
+        "build": "slim"
+      },
+      "dialogue": "roxy",
+      "tags": [
+        "companion"
+      ],
+      "meta": {
+        "synergyTags": [
+          "showbiz",
+          "spycraft"
+        ],
+        "supportPartner": "candy",
+        "personalQuest": "roxy_material",
+        "banter": [
+          "Roxy: \"I was a spy who did stand-up as cover. Then the stand-up got better reviews.\"",
+          "Roxy: \"Two scientists walk into a bar. Exactly. They don't. That's the joke now.\"",
+          "Roxy: \"I can kill a man with a punchline. Usually it takes a knife too.\"",
+          "Roxy: \"My handler said: blend in. So I became the loudest woman in every room.\"",
+          "Roxy: \"Heckling is just interrogation with a drink minimum.\"",
+          "Roxy: \"Candy and I did a sketch once. It got banned in four countries. Three of them are gone now.\"",
+          "Roxy: \"Never trust a man who laughs at all your jokes. He's either a fan or a fed.\"",
+          "Roxy: \"The apocalypse killed my tour. Honestly? Best reviews I ever got.\""
+        ]
+      }
+    },
+    "candy": {
+      "extends": [
+        "class_medic",
+        "human"
+      ],
+      "name": "Dr. Candy Rush",
+      "glyph": "C",
+      "color": "#ff69b4",
+      "faction": "neutral",
+      "look": {
+        "skin": "#e8b89a",
+        "hair": "#f4d03f",
+        "hairStyle": "long",
+        "outfit": "#ff69b4",
+        "trim": "#ecf0f1",
+        "build": "normal"
+      },
+      "dialogue": "candy",
+      "tags": [
+        "companion"
+      ],
+      "meta": {
+        "synergyTags": [
+          "showbiz",
+          "medical"
+        ],
+        "supportPartner": "roxy",
+        "personalQuest": "candy_degree",
+        "banter": [
+          "Candy: \"My doctorate is honorary. From a film. Called 'The Doctor Will See You Now'. Don't look it up.\"",
+          "Candy: \"Hold still, sweetie. I've seen worse. I've FILMED worse.\"",
+          "Candy: \"Bedside manner is just acting with blood.\"",
+          "Candy: \"The scientists left the hospitals and took the instructions. I use vibes.\"",
+          "Candy: \"Roxy keeps telling the story about the banned sketch. It was two minutes long. Two!\"",
+          "Candy: \"I can stitch a wound in the dark. Long story. Professional story.\"",
+          "Candy: \"Rule of the set: hydrate, stretch, and never trust a producer.\"",
+          "Candy: \"If you're dying, tell me your best side. I'll make sure the death is flattering.\""
+        ]
+      }
+    },
+    "rex": {
+      "extends": [
+        "class_techsoldier",
+        "human"
+      ],
+      "name": "Rex Hardcastle",
+      "glyph": "H",
+      "color": "#e67e22",
+      "faction": "neutral",
+      "look": {
+        "skin": "#c68e5e",
+        "hair": "#7a2e1e",
+        "hairStyle": "mohawk",
+        "beard": true,
+        "outfit": "#3d2b22",
+        "trim": "#e67e22",
+        "build": "broad",
+        "gear": [
+          "pads",
+          "bandolier"
+        ]
+      },
+      "dialogue": "rex",
+      "tags": [
+        "companion"
+      ],
+      "meta": {
+        "synergyTags": [
+          "military",
+          "showbiz"
+        ],
+        "supportPartner": "dex",
+        "personalQuest": "rex_catchphrase",
+        "banter": [
+          "Rex: \"Time to take out the trash.\" (He says this every time. Even when there is no trash.)",
+          "Rex: \"I did all my own stunts. Then I did all my own surgeries.\"",
+          "Rex: \"Hasta la vista, uh... other guy's line. Don't sue me.\"",
+          "Rex: \"In Explosion 3 I punched a helicopter. The helicopter was real. The punch was real. My hand is not real anymore.\"",
+          "Rex: \"Dex says he watched my movies eleven times. That makes one of us.\"",
+          "Rex: \"Pain is temporary. Box office is forever. Box office is gone. So: pain.\"",
+          "Rex: \"I'm too old for this. I've been too old for this since sequel two.\"",
+          "Rex: \"Yippee-ki-... no. No, I'll think of my own.\"",
+          "Rex: \"Catchphrase!\" (He forgot it.)"
+        ]
+      }
+    },
+    "skyler": {
+      "extends": [
+        "class_hypecaster",
+        "human"
+      ],
+      "name": "Skyler Swipe",
+      "glyph": "Y",
+      "color": "#9b59b6",
+      "faction": "neutral",
+      "look": {
+        "skin": "#f3d2b3",
+        "hair": "#5dade2",
+        "hairStyle": "spiky",
+        "outfit": "#9b59b6",
+        "trim": "#f1c40f",
+        "build": "slim",
+        "gear": [
+          "backpack"
+        ]
+      },
+      "dialogue": "skyler",
+      "tags": [
+        "companion"
+      ],
+      "meta": {
+        "synergyTags": [
+          "fame",
+          "tech"
+        ],
+        "supportPartner": "gerald",
+        "personalQuest": "skyler_apology",
+        "banter": [
+          "Skyler: \"I got cancelled for saying the moon landing was real. In Clickburg that's a hate crime.\"",
+          "Skyler: \"Smash that like button. Ha. Sorry. Reflex. Please don't smash anything.\"",
+          "Skyler: \"My phone has 3% battery and I will protect it with my life.\"",
+          "Skyler: \"Gerald filed a form to be my friend. I signed it. Best day of my life.\"",
+          "Skyler: \"Day 4,000 without followers. I talk to my reflection. It unfollowed me.\"",
+          "Skyler: \"Hype is just magic for people who failed chemistry. So, everyone.\"",
+          "Skyler: \"If I die, don't post about it. Actually, do. Tag me.\"",
+          "Skyler: \"Fun fact: I was verified. Now I'm just... a person. Disgusting.\""
+        ]
+      }
+    },
+    "gerald": {
+      "extends": [
+        "class_medic",
+        "human"
+      ],
+      "name": "Gerald Formsworth",
+      "glyph": "G",
+      "color": "#7f8c8d",
+      "faction": "neutral",
+      "look": {
+        "skin": "#e0c8a8",
+        "hair": "#95a5a6",
+        "hairStyle": "short",
+        "outfit": "#5d6d7e",
+        "trim": "#ecf0f1",
+        "build": "slim",
+        "headgear": "hat"
+      },
+      "dialogue": "gerald",
+      "tags": [
+        "companion"
+      ],
+      "meta": {
+        "synergyTags": [
+          "order",
+          "medical"
+        ],
+        "supportPartner": "skyler",
+        "personalQuest": "gerald_form",
+        "banter": [
+          "Gerald: \"I have healed you. Please initial here, here, and here.\"",
+          "Gerald: \"The scientists filled out their forms. Every one. That is how I know they planned it.\"",
+          "Gerald: \"Violence is just paperwork with the steps skipped.\"",
+          "Gerald: \"Form 27-B: Request to Exist. Mine was approved in triplicate.\"",
+          "Gerald: \"Skyler is a delightful young person. Their posture is a disaster.\"",
+          "Gerald: \"I once stapled a man's wound closed. He thanked me. In writing.\"",
+          "Gerald: \"Deadlines are the only thing that survived the war intact.\"",
+          "Gerald: \"I am not fighting. I am processing them. Aggressively.\""
+        ]
+      }
+    },
+    "bg_guy": {
+      "extends": [
+        "human"
+      ],
+      "name": "Background Guy #4",
+      "glyph": "b",
+      "color": "#95a5a6",
+      "faction": "neutral",
+      "dialogue": "bg_guy",
+      "attributes": {
+        "life_die": 8,
+        "might": 1,
+        "agility": 1,
+        "vigor": 2
+      },
+      "equipment": {
+        "weapon": "pipe",
+        "armor": "rags"
+      },
+      "tags": [
+        "companion",
+        "extra"
+      ],
+      "look": {
+        "skin": "#c68e5e",
+        "hair": "#3b2a17",
+        "hairStyle": "short",
+        "outfit": "#95a5a6",
+        "build": "normal"
+      },
+      "meta": {
+        "synergyTags": [
+          "showbiz"
+        ],
+        "banter": [
+          "Background Guy #4: \"...\" (He has no lines. He is contractually forbidden.)",
+          "Background Guy #4 nods meaningfully in the background.",
+          "Background Guy #4 mouths \"rhubarb rhubarb\" with deep feeling.",
+          "Background Guy #4 dies dramatically, then gets up. Old habit.",
+          "Background Guy #4 points at something offscreen. There is nothing there.",
+          "Background Guy #4 holds up a sign: \"IS THIS MY BIG BREAK?\"",
+          "Background Guy #4 walks past the same spot three times to look like a crowd.",
+          "Background Guy #4 hums the theme from a movie that never got released."
+        ]
+      }
+    }
+  },
+  "dialogues": {
+    "dex": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "inParty(target)",
+              "goto": "chat"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Dex Hollis",
+          "text": "Whoa. Bunker 101 opened? Nobody walks out of there. Usually it's just raccoons with tiny job titles. You're... a person? A smart person or a dumb person?",
+          "options": [
+            {
+              "text": "[Comedian] Smart enough to know a punchline when I see one. You're wearing it.",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "comedian"
+            },
+            {
+              "text": "[Politician] I am whoever you need me to be, Dex. And I need you on my team.",
+              "if": "self.hasTag('origin_politician')",
+              "showDisabled": true,
+              "goto": "politician"
+            },
+            {
+              "text": "[Soldier] Stand up straight, soldier. Name and unit.",
+              "if": "self.hasTag('origin_soldier')",
+              "showDisabled": true,
+              "goto": "soldier"
+            },
+            {
+              "text": "Who are you?",
+              "goto": "who"
+            }
+          ]
+        },
+        "comedian": {
+          "text": "Ha! A comic. Thank god. Everyone left alive is either a senator or a guy who thinks he is. Okay, funny person, I'm in.",
+          "next": "offer"
+        },
+        "politician": {
+          "text": "Ugh. A politician. You people survived everything. Fine. At least you'll survive the next thing too, and I want to be standing behind you when you do.",
+          "next": "offer"
+        },
+        "soldier": {
+          "text": "(He snaps a salute before he can stop himself.) Hollis, Dexter. Fort Bytes, Signals, deserted. Sir. Ma'am. Whatever. You sound like the last real soldier.",
+          "next": "offer"
+        },
+        "who": {
+          "text": "Dex Hollis. Ex-Fort Bytes. I deserted when General Hack made us salute a toaster. I've been waiting out here because the bunker had a vending machine sign. Turns out it was a metaphor.",
+          "next": "offer"
+        },
+        "offer": {
+          "text": "Look: the world is run by idiots who don't know how anything works. All the scientists died. ALL of them. Same week. You don't think that's weird? Let's find out why. Together. I've got a rifle and low standards.",
+          "options": [
+            {
+              "text": "Welcome aboard, Dex.",
+              "goto": "joined",
+              "do": [
+                {
+                  "type": "joinParty"
+                },
+                {
+                  "type": "emit",
+                  "event": "companion:recruited"
+                },
+                {
+                  "type": "log",
+                  "text": "Dex Hollis joins the party.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "joined": {
+          "text": "Great. Bus to Podium comes \"whenever\". Podium's where the politicians are. If anyone knows why the scientists died, it's the people who didn't.",
+          "options": [
+            {
+              "text": "Let's go.",
+              "end": true
+            }
+          ]
+        },
+        "chat": {
+          "speaker": "Dex Hollis",
+          "text": "{randomBanter(target)}",
+          "options": [
+            {
+              "text": "Carry on.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "bg_guy": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "inParty(target)",
+              "goto": "chat"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Background Guy #4",
+          "text": "(He looks at you. He looks at the camera that is not there. He holds up a sign: \"HIRE ME. NO LINES REQUIRED.\")",
+          "options": [
+            {
+              "text": "You're hired.",
+              "goto": "joined",
+              "do": [
+                {
+                  "type": "joinParty"
+                },
+                {
+                  "type": "emit",
+                  "event": "companion:recruited"
+                },
+                {
+                  "type": "log",
+                  "text": "Background Guy #4 joins the party. Silently.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Maybe later.",
+              "end": true
+            }
+          ]
+        },
+        "joined": {
+          "text": "(He gives a thumbs up so sincere it hurts.)",
+          "options": [
+            {
+              "text": "Let's go.",
+              "end": true
+            }
+          ]
+        },
+        "chat": {
+          "speaker": "Background Guy #4",
+          "text": "{randomBanter(target)}",
+          "options": [
+            {
+              "text": "Carry on.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "roxy": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "inParty(target)",
+              "goto": "chat"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Roxy Vale",
+          "text": "A woman at the bar is doing crowd work on an empty room. \"You. Fresh face. Bunker pale. Tell me, what do you call a world with no scientists? ...This one. I'm Roxy. I used to be a spy. Now I'm just funny on purpose.\"",
+          "options": [
+            {
+              "text": "[Comedian] I'd heckle you, but you're doing it to yourself.",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "tag0"
+            },
+            {
+              "text": "[Politician] I can get you a bigger room.",
+              "if": "self.hasTag('origin_politician')",
+              "showDisabled": true,
+              "goto": "tag1"
+            },
+            {
+              "text": "[Soldier] You move like you've been trained.",
+              "if": "self.hasTag('origin_soldier')",
+              "showDisabled": true,
+              "goto": "tag2"
+            },
+            {
+              "text": "Want to come with me?",
+              "goto": "offer"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "offer": {
+          "text": "\"Vancey's people stole my notebook. Half jokes, half old spy codes. If I travel with you, I get to stab people who deserve it. That's a tour I'd book.\"",
+          "options": [
+            {
+              "text": "Welcome aboard.",
+              "goto": "joined",
+              "do": [
+                {
+                  "type": "joinParty"
+                },
+                {
+                  "type": "emit",
+                  "event": "companion:recruited"
+                },
+                {
+                  "type": "log",
+                  "text": "Roxy Vale joins the party.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "joined": {
+          "text": "\"Great. My rider: snacks, knives, and no clapping on one and three.\"",
+          "options": [
+            {
+              "text": "Let's go.",
+              "end": true
+            }
+          ]
+        },
+        "chat": {
+          "speaker": "Roxy Vale",
+          "text": "{randomBanter(target)}",
+          "options": [
+            {
+              "text": "Carry on.",
+              "end": true
+            }
+          ]
+        },
+        "tag0": {
+          "text": "\"Ooh. A professional. Fine, you can open for me. Opening for me means you walk in front when people shoot.\"",
+          "next": "offer"
+        },
+        "tag1": {
+          "text": "\"Bigger room, worse jokes, more applause. Classic politics. I'm listening.\"",
+          "next": "offer"
+        },
+        "tag2": {
+          "text": "\"Ten years of tradecraft. Then I learned comedy timing. Turns out it's the same skill: know when they'll flinch.\"",
+          "next": "offer"
+        }
+      }
+    },
+    "candy": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "inParty(target)",
+              "goto": "chat"
+            },
+            {
+              "if": "!(quests.reel_main.started)",
+              "goto": "not_yet"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Dr. Candy Rush",
+          "text": "A woman in a pink lab coat is stitching up a stuntman with sequin thread. \"Hold still, sweetie. Oh. A new face! I'm Dr. Candy Rush. The doctorate is from a movie, but the stitches are real.\"",
+          "options": [
+            {
+              "text": "[Comedian] Is there a doctor in the house? ...Is there?",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "tag0"
+            },
+            {
+              "text": "[Politician] Free healthcare, if you join me.",
+              "if": "self.hasTag('origin_politician')",
+              "showDisabled": true,
+              "goto": "tag1"
+            },
+            {
+              "text": "[Soldier] I need a medic in my unit.",
+              "if": "self.hasTag('origin_soldier')",
+              "showDisabled": true,
+              "goto": "tag2"
+            },
+            {
+              "text": "Want to come with me?",
+              "goto": "offer"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "offer": {
+          "text": "\"Cutt's set is getting people killed for real. I patch them up, he kills them again for the sequel. I'd rather patch up people who might live. Take me with you?\"",
+          "options": [
+            {
+              "text": "Welcome aboard.",
+              "goto": "joined",
+              "do": [
+                {
+                  "type": "joinParty"
+                },
+                {
+                  "type": "emit",
+                  "event": "companion:recruited"
+                },
+                {
+                  "type": "log",
+                  "text": "Dr. Candy Rush joins the party.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "joined": {
+          "text": "\"Wonderful. I'll bring my bag. Don't look in my bag.\"",
+          "options": [
+            {
+              "text": "Let's go.",
+              "end": true
+            }
+          ]
+        },
+        "chat": {
+          "speaker": "Dr. Candy Rush",
+          "text": "{randomBanter(target)}",
+          "options": [
+            {
+              "text": "Carry on.",
+              "end": true
+            }
+          ]
+        },
+        "tag0": {
+          "text": "\"Ha! There is now. Sort of. Don't ask what kind.\"",
+          "next": "offer"
+        },
+        "tag1": {
+          "text": "\"A politician promising free healthcare. Now THAT's fiction. I love it.\"",
+          "next": "offer"
+        },
+        "tag2": {
+          "text": "\"A medic in a unit. Like in the war movies! I was in one of those. Not the kind you're thinking. Okay, maybe the kind you're thinking.\"",
+          "next": "offer"
+        },
+        "not_yet": {
+          "speaker": "Dr. Candy Rush",
+          "text": "\"Busy, sweetie. Cutt has me on call. Go see him about his movie first; then we'll talk.\"",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "rex": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "inParty(target)",
+              "goto": "chat"
+            },
+            {
+              "if": "!(quests.reel_main.started)",
+              "goto": "not_yet"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Rex Hardcastle",
+          "text": "A huge man in a torn tank top is doing push-ups next to a burning car. Possibly he set it on fire for ambiance. \"Rex Hardcastle. You've seen my movies. Everybody saw my movies. Nobody saw the last three.\"",
+          "options": [
+            {
+              "text": "[Comedian] Explosion 9 was my favorite comedy.",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "tag0"
+            },
+            {
+              "text": "[Politician] Rex, America needs a hero again.",
+              "if": "self.hasTag('origin_politician')",
+              "showDisabled": true,
+              "goto": "tag1"
+            },
+            {
+              "text": "[Soldier] I've seen real combat. You're all show.",
+              "if": "self.hasTag('origin_soldier')",
+              "showDisabled": true,
+              "goto": "tag2"
+            },
+            {
+              "text": "Want to come with me?",
+              "goto": "offer"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "offer": {
+          "text": "\"Cutt fired me. Said I'm too old for the sequel. I'm not too old for YOUR sequel. Let's make it rated R.\"",
+          "options": [
+            {
+              "text": "Welcome aboard.",
+              "goto": "joined",
+              "do": [
+                {
+                  "type": "joinParty"
+                },
+                {
+                  "type": "emit",
+                  "event": "companion:recruited"
+                },
+                {
+                  "type": "log",
+                  "text": "Rex Hardcastle joins the party.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "joined": {
+          "text": "\"Time to take out the trash.\" (There is no trash. He just needed to say it.)",
+          "options": [
+            {
+              "text": "Let's go.",
+              "end": true
+            }
+          ]
+        },
+        "chat": {
+          "speaker": "Rex Hardcastle",
+          "text": "{randomBanter(target)}",
+          "options": [
+            {
+              "text": "Carry on.",
+              "end": true
+            }
+          ]
+        },
+        "tag0": {
+          "text": "\"It was an action drama. ...It WAS funny though. The helicopter scene. I cried laughing. Then I cried.\"",
+          "next": "offer"
+        },
+        "tag1": {
+          "text": "\"America's gone, pal. But I like how you said that. Say it slower. With music.\"",
+          "next": "offer"
+        },
+        "tag2": {
+          "text": "\"Show? SHOW? I punched a REAL helicopter. ...Okay. My hand is a prop now. But my heart is real.\"",
+          "next": "offer"
+        },
+        "not_yet": {
+          "speaker": "Rex Hardcastle",
+          "text": "\"Can't talk. Training. Come back when Cutt's movie is rolling. I want to ruin it.\"",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "skyler": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "inParty(target)",
+              "goto": "chat"
+            },
+            {
+              "if": "!(flags.skyler_rescued)",
+              "goto": "not_yet"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Skyler Swipe",
+          "text": "A pale kid in a hoodie hugs a phone at 3% battery. \"Are you... are you real? Not a bot? Nobody has looked at me in four years. I'm Skyler. I was cancelled. Fully. Like, physically locked in a basement.\"",
+          "options": [
+            {
+              "text": "[Comedian] Cancelled? I got cancelled every night. It's called a tour.",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "tag0"
+            },
+            {
+              "text": "[Politician] I've been cancelled four times and re-elected five.",
+              "if": "self.hasTag('origin_politician')",
+              "showDisabled": true,
+              "goto": "tag1"
+            },
+            {
+              "text": "[Soldier] Stand up. You're out now.",
+              "if": "self.hasTag('origin_soldier')",
+              "showDisabled": true,
+              "goto": "tag2"
+            },
+            {
+              "text": "Want to come with me?",
+              "goto": "offer"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "offer": {
+          "text": "\"I can hype people. Like, magically. Hype is the only thing that still works out here. Let me follow you? I mean, like, literally follow. Not the app.\"",
+          "options": [
+            {
+              "text": "Welcome aboard.",
+              "goto": "joined",
+              "do": [
+                {
+                  "type": "joinParty"
+                },
+                {
+                  "type": "emit",
+                  "event": "companion:recruited"
+                },
+                {
+                  "type": "log",
+                  "text": "Skyler Swipe joins the party.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "joined": {
+          "text": "\"Okay! New arc! Redemption arc! Episode one: I go outside.\"",
+          "options": [
+            {
+              "text": "Let's go.",
+              "end": true
+            }
+          ]
+        },
+        "chat": {
+          "speaker": "Skyler Swipe",
+          "text": "{randomBanter(target)}",
+          "options": [
+            {
+              "text": "Carry on.",
+              "end": true
+            }
+          ]
+        },
+        "tag0": {
+          "text": "\"Wait, you can come back from it? Teach me. Please. I'll do anything. I'll do brand deals.\"",
+          "next": "offer"
+        },
+        "tag1": {
+          "text": "\"That's... that's the most inspiring thing anyone has ever said to me. That's horrible. I love it.\"",
+          "next": "offer"
+        },
+        "tag2": {
+          "text": "\"Yes! Yes, sir! I don't know how to stand up anymore. I'll try.\"",
+          "next": "offer"
+        },
+        "not_yet": {
+          "speaker": "Skyler Swipe",
+          "text": "\"(Skyler is behind a locked basement door, whispering to a phone.)\"",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "gerald": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "inParty(target)",
+              "goto": "chat"
+            },
+            {
+              "if": "!(quests.podium_filibuster.started)",
+              "goto": "not_yet"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Gerald Formsworth",
+          "text": "A thin man behind a desk in the middle of the street is stamping forms. \"Next. Name, purpose of existence, and Form 27-B. No 27-B? Then you don't exist. Sit down, non-person.\"",
+          "options": [
+            {
+              "text": "[Comedian] Do you have a form for laughing?",
+              "if": "self.hasTag('origin_comedian')",
+              "showDisabled": true,
+              "goto": "tag0"
+            },
+            {
+              "text": "[Politician] I sign things. You stamp things. We're the same, Gerald.",
+              "if": "self.hasTag('origin_politician')",
+              "showDisabled": true,
+              "goto": "tag1"
+            },
+            {
+              "text": "[Soldier] I'm requisitioning you.",
+              "if": "self.hasTag('origin_soldier')",
+              "showDisabled": true,
+              "goto": "tag2"
+            },
+            {
+              "text": "Want to come with me?",
+              "goto": "offer"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "offer": {
+          "text": "\"The senate has not passed a law since the war. I have nothing to file. If I come with you, I could file... incident reports. So many incident reports. I am also a trained first-aider. Paper cuts, mostly. And worse.\"",
+          "options": [
+            {
+              "text": "Welcome aboard.",
+              "goto": "joined",
+              "do": [
+                {
+                  "type": "joinParty"
+                },
+                {
+                  "type": "emit",
+                  "event": "companion:recruited"
+                },
+                {
+                  "type": "log",
+                  "text": "Gerald Formsworth joins the party.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "joined": {
+          "text": "\"Wonderful. I'll need you to sign my request to accompany you. And my request to be asked again next week.\"",
+          "options": [
+            {
+              "text": "Let's go.",
+              "end": true
+            }
+          ]
+        },
+        "chat": {
+          "speaker": "Gerald Formsworth",
+          "text": "{randomBanter(target)}",
+          "options": [
+            {
+              "text": "Carry on.",
+              "end": true
+            }
+          ]
+        },
+        "tag0": {
+          "text": "\"Form 9-L: Request for Levity. Denied in 2027. I have never laughed since. It is very efficient.\"",
+          "next": "offer"
+        },
+        "tag1": {
+          "text": "\"We are NOT the same. You sign things you don't read. I read things I am not allowed to sign. ...But I respect the hustle.\"",
+          "next": "offer"
+        },
+        "tag2": {
+          "text": "\"Requisition requires Form 1-R in triplicate. ...You have it? You HAVE it? Oh, this is the best day of the decade.\"",
+          "next": "offer"
+        },
+        "not_yet": {
+          "speaker": "Gerald Formsworth",
+          "text": "\"Without a filed request I cannot even look at you. (He is looking at you.) Check with the senate. They have a filibuster that needs ending.\"",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

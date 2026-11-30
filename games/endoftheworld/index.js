@@ -14,7 +14,7 @@ import eotw from '../../rulesets/eotw.js';
 import { systems } from './systems/index.js';
 
 /** Content modules, in load order. */
-export const CONTENT = [];
+export const CONTENT = ['core.json', 'companions.json', 'bunker.json'];
 
 export const DEFAULT_DIFFICULTY = 'hard';
 
@@ -40,8 +40,16 @@ export async function loadGame(engine, read = defaultRead) {
   return engine;
 }
 
-/** A new engine running EndOfTheWorld (Hard unless you say otherwise). */
-export async function createGame({ seed, difficulty = DEFAULT_DIFFICULTY, read } = {}) {
+export const HERO_CLASSES = ['techsoldier', 'smoothblade', 'medic', 'hypecaster'];
+
+/**
+ * A new engine running EndOfTheWorld (Hard unless you say otherwise).
+ * `heroClass` picks the Sleeper's class; the origin is chosen in Bunker 101.
+ */
+export async function createGame({ seed, difficulty = DEFAULT_DIFFICULTY, heroClass = 'techsoldier', read } = {}) {
+  if (!HERO_CLASSES.includes(heroClass)) throw new Error(`Unknown class "${heroClass}" (try: ${HERO_CLASSES.join(', ')})`);
   const engine = new Engine({ ruleset: eotw, seed, difficulty });
-  return loadGame(engine, read);
+  await loadGame(engine, read);
+  engine.startInfo = { ...engine.startInfo, party: [{ template: `hero_${heroClass}`, id: 'hero' }] };
+  return engine;
 }

@@ -14,7 +14,8 @@ after(() => new Promise((r) => server.close(r)));
 
 test('serves the landing page, the Creator, the player and engine modules', async () => {
   for (const [path, type] of [['/', 'text/html'], ['/tools/creator/', 'text/html'], ['/examples/web/', 'text/html'],
-    ['/src/index.js', 'text/javascript'], ['/rulesets/heroic.js', 'text/javascript'], ['/examples/adventure/ashfall.json', 'application/json']]) {
+    ['/src/index.js', 'text/javascript'], ['/rulesets/heroic.js', 'text/javascript'], ['/examples/adventure/ashfall.json', 'application/json'],
+    ['/games/endoftheworld/web/', 'text/html'], ['/games/endoftheworld/content/core.json', 'application/json']]) {
     const res = await fetch(base + path);
     assert.equal(res.status, 200, path);
     assert.ok(res.headers.get('content-type').startsWith(type), `${path}: ${res.headers.get('content-type')}`);

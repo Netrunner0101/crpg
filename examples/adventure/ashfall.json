@@ -74,6 +74,15 @@
       "name": "Ash",
       "glyph": "@",
       "color": "#ffffff",
+      "look": {
+        "skin": "#e0b48a",
+        "hair": "#7a2e1e",
+        "hairStyle": "spiky",
+        "outfit": "#3a6ea5",
+        "trim": "#c0392b",
+        "cape": true,
+        "build": "broad"
+      },
       "items": [
         {
           "id": "gold",
@@ -89,6 +98,15 @@
       "name": "Mira",
       "glyph": "M",
       "color": "#c39bd3",
+      "look": {
+        "skin": "#f3d2b3",
+        "hair": "#d8d0c0",
+        "hairStyle": "long",
+        "outfit": "#8e6bb0",
+        "trim": "#e2b33c",
+        "headgear": "hood",
+        "build": "slim"
+      },
       "faction": "neutral",
       "dialogue": "mira"
     },
@@ -96,6 +114,15 @@
       "name": "Elder Maren",
       "glyph": "E",
       "color": "#f5cba7",
+      "look": {
+        "skin": "#c68e5e",
+        "hair": "#e8e2d8",
+        "hairStyle": "short",
+        "beard": true,
+        "outfit": "#7a6a50",
+        "trim": "#3b2a17",
+        "headgear": "hat"
+      },
       "faction": "neutral",
       "dialogue": "elder",
       "tags": [
@@ -144,6 +171,15 @@
       "name": "Goblin",
       "glyph": "g",
       "color": "#58d68d",
+      "look": {
+        "body": "small",
+        "skin": "#6fbf5a",
+        "outfit": "#6b4f2e",
+        "trim": "#3b2a17",
+        "ears": "pointy",
+        "eyes": "#f1c40f",
+        "headgear": "bandana"
+      },
       "faction": "enemy",
       "interact": [
         {
@@ -163,12 +199,32 @@
     },
     "goblin_archer": {
       "extends": "goblin",
-      "name": "Goblin Archer"
+      "name": "Goblin Archer",
+      "look": {
+        "body": "small",
+        "skin": "#58a84a",
+        "outfit": "#4a5a2e",
+        "trim": "#7a2e1e",
+        "ears": "pointy",
+        "eyes": "#f1c40f",
+        "headgear": "hood"
+      }
     },
     "goblin_chief": {
       "name": "Grusk the Chief",
       "glyph": "G",
       "color": "#e74c3c",
+      "look": {
+        "body": "small",
+        "build": "broad",
+        "skin": "#4f9a40",
+        "outfit": "#7a1f1f",
+        "trim": "#e2b33c",
+        "ears": "pointy",
+        "eyes": "#f1c40f",
+        "headgear": "horns",
+        "cape": true
+      },
       "faction": "enemy",
       "rewards": [
         {
@@ -186,12 +242,22 @@
       "name": "Wolf",
       "glyph": "w",
       "color": "#aab7b8",
+      "look": {
+        "body": "beast",
+        "skin": "#8d969a",
+        "eyes": "#f1c40f"
+      },
       "faction": "enemy"
     },
     "giant_rat": {
       "name": "Giant Rat",
       "glyph": "r",
       "color": "#935116",
+      "look": {
+        "body": "critter",
+        "skin": "#7a5a3a",
+        "eyes": "#e05a4a"
+      },
       "faction": "enemy"
     }
   },

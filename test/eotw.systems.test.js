@@ -291,6 +291,13 @@ test('recruitment: 8 slots, the first 4 active, the 9th refused', async () => {
   assert.equal(engine.eval('activeCount()'), MAX_ACTIVE);
 });
 
+test('recruitment: joining on Hard does not keep the enemy HP bonus', async () => {
+  const engine = await game(14);
+  assert.equal(engine.leader.resources.hp, engine.leader.resourceMax('hp'));
+  const [rex] = recruit(engine, 'rex');
+  assert.equal(rex.resources.hp, rex.resourceMax('hp'));
+});
+
 test('recruitment: only active members fight; activate, bench and swap', async () => {
   const engine = await game(13);
   recruit(engine, 'dex', 'roxy', 'candy', 'rex', 'skyler');

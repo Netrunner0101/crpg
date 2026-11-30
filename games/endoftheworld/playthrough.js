@@ -9,6 +9,9 @@ export function playBunker(engine) {
   engine.newGame();
   chat(engine, 'bunker_terminal', ['Soldier', 'Log off']);
   use(engine, 'bunker_locker');
+  const hero = engine.leader;
+  const gun = hero.equipment.weapon;
+  hero.equip('tactical_baton'); // everything in here fights at arm's length
   const rats = engine.world.entitiesOnMap().filter((e) => e.template === 'pest_rat');
   for (const r of rats) {
     if (r.isDefeated || !r.position) continue;
@@ -20,6 +23,7 @@ export function playBunker(engine) {
   if (turret.position) walkTo(engine, turret.position.x, turret.position.y, { adjacent: true });
   autoBattle(engine);
   use(engine, 'door_console');
+  if (gun) hero.equip(gun);
   walkTo(engine, 9, 1, { adjacent: true });
   chat(engine, 'dex', ['Who are you?', 'Welcome aboard', "Let's go."]);
   return engine;
@@ -96,8 +100,8 @@ export function playReelsville(engine) {
   chat(engine, 'rex', YES);
   chat(engine, 'bg_guy', ["You're hired.", "Let's go."]);
   const { party } = engine.eotw;
-  party.activate('rex');
-  party.activate('candy');
+  party.swap('roxy', 'rex'); // Dex and Rex are bonded
+  party.swap('gerald', 'candy');
   chat(engine, 'craft_services', ['Snack and nap', 'Bye.']);
   chat(engine, 'head_writer', [PASS('[Comedian]', '[Persuasion] "They died'), 'Bye.']);
   use(engine, 'writers_trash');

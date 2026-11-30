@@ -24,11 +24,15 @@
             },
             {
               "type": "log",
-              "text": "Your locker. Inside: a pipe pistol, two energy drinks, and a note in your own handwriting: \"DON'T TRUST THE DUMB ONES.\" That narrows nothing down."
+              "text": "Your locker. Inside: a pipe pistol, a tactical baton, two energy drinks, and a note in your own handwriting: \"DON'T TRUST THE DUMB ONES.\" That narrows nothing down."
             },
             {
               "type": "giveItem",
               "item": "pipe_pistol"
+            },
+            {
+              "type": "giveItem",
+              "item": "tactical_baton"
             },
             {
               "type": "giveItem",
@@ -141,6 +145,13 @@
     },
     "pest_rat": {
       "extends": "bunker_rat",
+      "name": "Bunker Rat",
+      "attributes": {
+        "might": -2,
+        "agility": 0,
+        "fixed_hp": 4
+      },
+      "aggro": 2,
       "rewards": [
         {
           "type": "incFlag",
@@ -290,7 +301,7 @@
           ]
         },
         "help_fight": {
-          "text": "WALK INTO HOSTILES. ROLL A D20, ADD YOUR BONUS, BEAT THEIR DEFENSE. A NATURAL 20 DOUBLES THE DAMAGE. AT 0 HP YOU BLEED OUT: THREE BAD ROLLS AND YOU ARE A STATISTIC.",
+          "text": "WALK INTO HOSTILES. ROLL A D20, ADD YOUR BONUS, BEAT THEIR DEFENSE. A NATURAL 20 DOUBLES THE DAMAGE. SHOOTING SOMETHING STANDING NEXT TO YOU IS HARD (SETBACK): STEP BACK, OR HIT IT WITH A STICK. AT 0 HP YOU BLEED OUT: THREE BAD ROLLS AND YOU ARE A STATISTIC.",
           "next": "menu"
         },
         "help_talk": {

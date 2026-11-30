@@ -104,6 +104,14 @@ export function plugin() {
         for (const m of active) engine.grantXP(m, share);
         for (const m of party.reserve().filter(alive)) engine.grantXP(m, Math.floor(share / 2));
       });
+      // members are created before they join, so Hard's bonus enemy HP may have been
+      // applied to them: trim every resource back to its (party) maximum
+      engine.events.on('party:join', ({ entity }) => {
+        for (const key of Object.keys(engine.ruleset.resources ?? {})) {
+          const max = entity.resourceMax(key);
+          if (entity.resources[key] > max) entity.resources[key] = max;
+        }
+      }, { priority: 10 });
       // late recruits catch up
       engine.events.on('party:join', ({ entity }) => {
         const hero = engine.party[0];

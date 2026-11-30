@@ -754,14 +754,14 @@
         "success": [
           {
             "type": "damage",
-            "amount": "1d6 + 1",
+            "amount": "1d4 + 1",
             "damageType": "ballistic"
           }
         ],
         "critical": [
           {
             "type": "damage",
-            "amount": "2d6 + 1",
+            "amount": "2d4 + 1",
             "damageType": "ballistic"
           }
         ]
@@ -2078,7 +2078,7 @@
         "will": 3,
         "charm": -1,
         "training_bonus": 4,
-        "fixed_hp": 90,
+        "fixed_hp": 80,
         "fixed_defense": 16
       },
       "equipment": {

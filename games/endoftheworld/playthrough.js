@@ -108,3 +108,35 @@ export function playReelsville(engine) {
   chat(engine, 'max_cutt', [PASS('Hand me the studio. Or', 'Make me the star'), PASS('Meeting adjourned.', "I'm a star.")]);
   return engine;
 }
+
+/** Clickburg: free Skyler, stop the challenge, spoil the giveaway, go live, take the audience. */
+export function playClickburg(engine) {
+  if (engine.world.map.id !== 'clickburg') engine.world.enter('clickburg', 28, 13);
+  chat(engine, 'kayleigh', [PASS('[Street Smarts]', 'What kind of collab?'), "I'll go live.", 'Bye.']);
+  chat(engine, 'nap_attendant', ['A pod.', 'Bye.']);
+  // Cancel Culture: the key, the door, Skyler
+  chat(engine, 'moderator_mo', ["Who's in there?", PASS("Here's 30 coin", '[Deceit]'), PASS('Thanks.', 'Bye.')]);
+  if (!engine.party.some((p) => p.hasItem('cancel_key'))) chat(engine, 'moderator_mo', ["Here's 30 coin", 'Thanks.']);
+  walkTo(engine, 8, 10);
+  engine.world.moveParty(-1, 0); // bump the Cancel Room door open
+  chat(engine, 'skyler', YES);
+  engine.eotw.party.activate('skyler');
+  use(engine, 'confession_booth', ['Post it.', 'Log off.']);
+  // the Rad Water Challenge and the giveaway
+  chat(engine, 'brayden', [PASS('[Persuasion] Brayden'), PASS('Good man.', 'Logging off.')]);
+  chat(engine, 'nap_attendant', ['A pod.', 'Bye.']);
+  chat(engine, 'giveaway_gary', ['[Street Smarts]', PASS('Bye, Gary.', 'Bye.')]);
+  if (!engine.state.flags.giveaway_resolved) walkTo(engine, 26, 9);
+  autoBattle(engine);
+  use(engine, 'giveaway_bait');
+  use(engine, 'kayleigh_laptop', [PASS('[Tech]'), 'Log off.']);
+  // going live
+  chat(engine, 'nap_attendant', ['A pod.', 'Bye.']);
+  walkTo(engine, 21, 2);
+  engine.world.moveParty(0, -1); // the backstage stairs
+  use(engine, 'stream_console', ['Go live.']);
+  autoBattle(engine);
+  use(engine, 'basement_stairs');
+  chat(engine, 'kayleigh', [PASS('Go dark, Kayleigh. Show them', 'Hand me your audience'), PASS('Rest well', 'Like and subscribe.')]);
+  return engine;
+}

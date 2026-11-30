@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRPG Creator</title>
+  <style>
+    :root { --bg: #14110f; --panel: #1f1a17; --panel2: #29221e; --line: #3a322c; --ink: #e8dcc8; --dim: #8a7f70;
+            --accent: #e0a040; --bad: #e05a4a; --good: #5cc46a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+    header h1 { font-size: 16px; margin: 0 8px 0 0; color: var(--accent); }
+    header input[type=text] { width: 220px; }
+    .spacer { flex: 1; }
+    main { display: grid; grid-template-columns: 250px 1fr; min-height: calc(100vh - 54px); }
+    @media (max-width: 760px) { main { grid-template-columns: 1fr; } nav { border-right: 0; border-bottom: 1px solid var(--line); } header input[type=text] { width: 100%; } }
+    nav { background: var(--panel); border-right: 1px solid var(--line); padding: 8px; overflow-y: auto; }
+    nav h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 12px 6px 4px; display: flex; justify-content: space-between; align-items: center; }
+    nav h3 button { padding: 1px 8px; font-size: 12px; }
+    nav .entry { display: block; width: 100%; text-align: left; padding: 5px 8px; margin: 1px 0; border: 1px solid transparent; background: none; color: var(--ink); border-radius: 4px; cursor: pointer; font: inherit; }
+    nav .entry:hover { background: var(--panel2); }
+    nav .entry.sel { border-color: var(--accent); background: #3a2f22; }
+    nav .entry .g { display: inline-block; width: 18px; font-family: ui-monospace, monospace; text-align: center; }
+    nav .entry small { color: var(--dim); }
+    section#editor { padding: 16px 20px; overflow: auto; }
+    section#editor h2 { margin: 0 0 4px; font-size: 18px; }
+    .help { color: var(--dim); font-size: 13px; margin: 0 0 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 16px; max-width: 980px; }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field.wide { grid-column: 1 / -1; }
+    .field label { font-size: 12px; color: var(--dim); }
+    input, select, textarea, button { font: inherit; color: var(--ink); background: var(--panel2); border: 1px solid #4a3f37; border-radius: 4px; padding: 5px 7px; }
+    textarea { min-height: 60px; resize: vertical; }
+    input[type=color] { padding: 1px; height: 32px; }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: #4a3818; border-color: var(--accent); }
+    button.danger { border-color: #6b2f28; color: #f0b0a8; }
+    .rows { display: flex; flex-direction: column; gap: 6px; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--panel); border: 1px solid var(--line); padding: 6px; border-radius: 4px; }
+    .row > * { flex: 0 1 auto; }
+    .row .grow { flex: 1 1 160px; }
+    .topic { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--panel); border: 1px solid var(--line); padding: 8px; border-radius: 4px; }
+    .topic .full { grid-column: 1 / -1; }
+    @media (max-width: 760px) { .topic { grid-template-columns: 1fr; } }
+    #status { padding: 8px 14px; font-size: 13px; border-bottom: 1px solid var(--line); background: #191512; }
+    #status.ok { color: var(--good); } #status.bad { color: #f0b0a8; }
+    #status ul { margin: 4px 0 0 18px; padding: 0; }
+    .preview { font-family: ui-monospace, monospace; background: #0b0908; border: 1px solid var(--line); padding: 8px; border-radius: 4px; white-space: pre-wrap; color: #cbbfa8; font-size: 12px; max-width: 980px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+    .tool.sel { border-color: var(--accent); background: #3a2f22; }
+    .swatch { font-family: ui-monospace, monospace; min-width: 34px; }
+    canvas { background: #000; border: 1px solid var(--line); cursor: crosshair; max-width: 100%; touch-action: none; image-rendering: pixelated; }
+    .coords { color: var(--dim); font-size: 12px; min-height: 18px; }
+    details summary { cursor: pointer; color: var(--dim); margin: 10px 0 6px; }
+    .empty { color: var(--dim); padding: 30px 0; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>⚒ CRPG Creator</h1>
+  <input type="text" id="projectName" aria-label="Project name" placeholder="Game name">
+  <select id="ruleset" aria-label="Game system">
+    <option value="srd5e">5e SRD rules</option>
+    <option value="fitd">Forged in the Dark rules</option>
+  </select>
+  <span class="spacer"></span>
+  <button id="btnNew">New…</button>
+  <button id="btnImport">Open project…</button>
+  <button id="btnSave">Save project</button>
+  <button id="btnExport">Export game</button>
+  <button id="btnPlay" class="primary">▶ Play</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+</header>
+<div id="status"></div>
+<main>
+  <nav id="nav"></nav>
+  <section id="editor"></section>
+</main>
+<script type="module" src="./creator.js"></script>
+</body>
+</html>

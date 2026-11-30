@@ -6,6 +6,7 @@ A small JavaScript engine for **computer RPGs that play like tabletop games**. T
 
 - **Bring your own rules.** Ships with full **5e SRD** rules (advantage, death saves, concentration, opportunity attacks, spell slots, SRD conditions) and **Forged in the Dark** (Blades in the Dark SRD: action rolls, position & effect, stress, harm, clocks), plus small d20/2d6 examples. All run on the same core. See [docs/RULESETS.md](docs/RULESETS.md).
 - **Modern features:** progress clocks, short/long rests, difficulty settings (story → hard), reactions, rules "packs" that patch content per ruleset.
+- **Easy creation.** A visual **Creator** (`tools/creator/`) to make characters, companions, NPCs, enemies, weapons, armor, items, objects, quests and maps with forms and a map painter, then ▶ Play or export. The same thing is available as a simple API: `new Creator(ruleset).enemy({ name: 'Ogre', tier: 'elite', level: 3 })`. See [docs/CREATOR.md](docs/CREATOR.md).
 - **Content is JSON.** Items, monsters, classes, maps, dialogue and quests contain no code, so they can be validated, saved and modded. See the sample adventure in [`examples/adventure/ashfall.json`](examples/adventure/ashfall.json).
 - **One language for "something happens":** *effects*. Triggers, dialogue choices, attack results, potions, poison ticks and rewards all run lists like `[{type:'damage', amount:'2d6+self.str_mod'}]`.
 - **A safe formula language** for rules: `"1d20 + self.atk_bonus >= target.ac"`, `"4d6kh3"`, `"self.hasTag('undead') ? 2 : 1"`.
@@ -34,7 +35,7 @@ Browser demo (ES modules need an HTTP server):
 npx http-server -c-1 . -p 8080
 ```
 
-Then open <http://localhost:8080/examples/web/?ruleset=srd5e> (or `?ruleset=fitd&difficulty=easy`).
+Then open the **Creator** at <http://localhost:8080/tools/creator/> to make your own game, or play the sample at <http://localhost:8080/examples/web/?ruleset=srd5e> (or `?ruleset=fitd&difficulty=easy`).
 
 ## 30-second tour
 
@@ -136,6 +137,8 @@ Included game systems (details in [docs/RULESETS.md](docs/RULESETS.md)):
 | `src/narrative/Dialogue.js` | branching dialogue runner |
 | `rulesets/` | game systems: `srd5e`, `fitd`, `d20`, `2d6` |
 | `src/ui/Sheet.js` | ruleset-driven character summary for any front-end |
+| `src/create/` | the Creator API: simple descriptions → game module; example project |
+| `tools/creator/` | the visual Creator (browser) |
 | `examples/` | sample adventure (ruleset-neutral story + one rules pack per system), terminal UI, browser UI |
 | `test/` | unit tests plus a bot that plays the whole adventure |
 

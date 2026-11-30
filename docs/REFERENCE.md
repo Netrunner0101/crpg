@@ -32,7 +32,7 @@ Any string field marked *expr* is evaluated by a small, safe language with no `e
 | variables | `self`, `target`, `flags.x`, `quests.q.stage`, `party`, `round`, plus params a check receives |
 | entity fields | `self.hp`, `self.hp_max`, `self.str`, `self.ac` (derived), `self.level`, `self.name` |
 | entity methods | `self.hasTag('undead')`, `self.hasCondition('poisoned')`, `self.hasItem('key', 1)`, `self.count('gold')`, `self.stat('dex_mod')`, `self.equipped('weapon')` |
-| global helpers | `has('rusty_key')` (anyone in the party has it), `chance(25)`, `clocks.alarm.filled`, `difficulty.enemyHp` |
+| global helpers | `has('rusty_key')` (anyone in the party has it), `inParty(target)`, `chance(25)`, `clocks.alarm.filled`, `difficulty.enemyHp` |
 
 `{expr}` inside text (dialogue, logs, quest stages) is interpolated: `"Hello {self.name}"`.
 
@@ -136,7 +136,8 @@ Every effect is `{ type, ...fields }` and may carry `if: expr`. Subjects use `on
 | `chance` | `chance` (percent expr), `do`, `else` |
 | `random` | `table: [{weight, do}]` |
 | `check` | `check`, `params`, `on: {success, failure, ...}`, `who` (default: target rolls) |
-| `startCombat` | `enemies: [templateId \| entityId \| 'target' \| {template,x,y}]`, `allies`, `onVictory`, `onDefeat` |
+| `startCombat` | `enemies: [templateId \| entityId \| 'target' \| {template,x,y}]`, `allies`, `nearby` (also pull in hostiles within N tiles), `onVictory`, `onDefeat` |
+| `despawn` | `entity` (default: the target): remove it from the map (opened door, picked-up object) |
 | `startDialogue` | `dialogue`, `speaker` |
 | `teleport` | `map`, `x`, `y` |
 | `spawn` | `template`, `id`, `x`, `y` |
@@ -211,6 +212,7 @@ brokk:   { extends: ['dwarf', 'fighter'], name: 'Brokk', glyph: 'B', color: '#c0
            faction: 'enemy', ai: 'basic', level: 3,
            items: [{ id: 'gold', qty: 10 }], dialogue: 'brokk_talk',
            interact: [effects],        // when the party bumps into or interacts with it
+           aggro: 4,                   // enemies: start a fight when the party comes within 4 tiles (with line of sight)
            rewards: [effects],         // when defeated in combat
            meta: { anything: 'you like' } }
 ```

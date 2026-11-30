@@ -32,6 +32,7 @@ export class Entity {
     this.color = data.color ?? null;
     this.dialogue = data.dialogue ?? null;
     this.interact = data.interact ?? null; // effects run when the party interacts / bumps
+    this.aggro = data.aggro ?? 0; // enemies: notice the party within this many tiles (0 = never)
     this.rewards = data.rewards ?? null; // effects run when this entity is defeated
     this.position = data.position ?? null; // {map, x, y}
     this.meta = { ...(data.meta ?? {}) }; // free-form designer data
@@ -260,6 +261,7 @@ export class Entity {
       sprite: this.sprite,
       dialogue: this.dialogue,
       interact: this.interact,
+      aggro: this.aggro,
       rewards: this.rewards,
       position: this.position,
       meta: this.meta,

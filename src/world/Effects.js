@@ -204,8 +204,15 @@ export const builtinEffects = {
   },
 
   // ---------------------------------------------------------------- scene changes
+  /** `nearby: 4` also pulls in hostile creatures within 4 tiles of the target/party. */
   startCombat(engine, fx, ctx) {
-    engine.startCombat({ enemies: fx.enemies, allies: fx.allies, onVictory: fx.onVictory, onDefeat: fx.onDefeat, ctx });
+    engine.startCombat({ enemies: fx.enemies, allies: fx.allies, nearby: fx.nearby, onVictory: fx.onVictory, onDefeat: fx.onDefeat, ctx });
+  },
+
+  /** Remove an entity from the map (an opened door, a picked-up object). Default: the target. */
+  despawn(engine, fx, ctx) {
+    const e = fx.entity ? engine.entity(fx.entity) : ctx.target;
+    if (e) engine.world.remove(e);
   },
 
   startDialogue(engine, fx, ctx) {

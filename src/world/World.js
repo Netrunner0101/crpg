@@ -284,7 +284,25 @@ export class World {
     if (!this.move(party[0], dx, dy)) return false;
     if (party[0].position.map !== trail[0].map) return true; // a trigger moved us to another map
     for (let i = 1; i < party.length; i++) party[i].position = { ...trail[i - 1] };
+    this.checkAggro(party[0]);
     return true;
+  }
+
+  /**
+   * Enemies with `aggro: N` notice the party within N tiles (with line of
+   * sight) and start a fight, pulling in their friends nearby.
+   */
+  checkAggro(leader) {
+    if (this.engine.combat || this.engine.dialogue.active || !leader?.position) return;
+    for (const e of this.entitiesOnMap()) {
+      if (!e.aggro || e.isDefeated || e.faction !== 'enemy') continue;
+      const d = this.distance(e.position, leader.position);
+      if (d <= e.aggro && this.lineOfSight(e.position, leader.position)) {
+        this.engine.log(`${e.name} spots you!`, 'combat');
+        this.engine.startCombat({ enemies: [e], nearby: Math.max(3, e.aggro) });
+        return;
+      }
+    }
   }
 
   /** Interact with whatever is at x,y: an NPC with dialogue, a chest, a lever... */

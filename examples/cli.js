@@ -5,6 +5,7 @@
  *   node examples/cli.js              play
  *   node examples/cli.js --seed 42    reproducible dice
  *   node examples/cli.js --ruleset fitd --difficulty story
+ *   node examples/cli.js --module my-game.json     (a game exported from the Creator)
  *       rulesets: srd5e (default), fitd · difficulty: story, easy, normal, hard
  *
  * This file is only a *view*. All game logic lives in the engine and in
@@ -20,16 +21,20 @@ import { loadAdventure, SUPPORTED } from './adventure/index.js';
 const seedArg = argv.indexOf('--seed');
 const seed = seedArg > 0 ? Number(argv[seedArg + 1]) : undefined;
 const arg = (name, dflt) => (argv.indexOf(name) > 0 ? argv[argv.indexOf(name) + 1] : dflt);
-const rulesetId = arg('--ruleset', 'srd5e');
+// --module my-game.json plays a module exported from the Creator (tools/creator)
+const modulePath = arg('--module', null);
+const customModule = modulePath ? JSON.parse(readFileSync(modulePath, 'utf8')) : null;
+const rulesetId = customModule?.ruleset ?? arg('--ruleset', 'srd5e');
 const difficulty = arg('--difficulty', 'normal');
-if (!SUPPORTED.includes(rulesetId)) {
+if (!customModule && !SUPPORTED.includes(rulesetId)) {
   console.error(`Unknown ruleset "${rulesetId}". Choose one of: ${SUPPORTED.join(', ')}`);
   process.exit(1);
 }
-const SAVE_FILE = `crpg-save-${rulesetId}.json`;
+const SAVE_FILE = `crpg-save-${customModule ? customModule.id : rulesetId}.json`;
 
 const engine = new Engine({ ruleset: rulesets[rulesetId], seed, difficulty });
-await loadAdventure(engine, (f) => JSON.parse(readFileSync(new URL(`./adventure/${f}`, import.meta.url), 'utf8')));
+if (customModule) engine.loadModule(customModule);
+else await loadAdventure(engine, (f) => JSON.parse(readFileSync(new URL(`./adventure/${f}`, import.meta.url), 'utf8')));
 const problems = validateModule(engine);
 if (problems.length) {
   console.error('Content problems:\n  ' + problems.join('\n  '));

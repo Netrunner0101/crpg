@@ -10,7 +10,13 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const params = new URLSearchParams(location.search);
-const rulesetId = rulesets[params.get('ruleset')] ? params.get('ruleset') : 'srd5e';
+// ?custom=1 plays the game you made in the Creator (tools/creator)
+let custom = null;
+if (params.get('custom')) {
+  try { custom = JSON.parse(localStorage.getItem('crpg-custom-module') ?? 'null'); } catch { custom = null; }
+}
+const rulesetId = custom?.ruleset && rulesets[custom.ruleset] ? custom.ruleset : rulesets[params.get('ruleset')] ? params.get('ruleset') : 'srd5e';
+const saveKey = `crpg-save-${custom ? `custom-${custom.id}` : rulesetId}`;
 const difficulty = params.get('difficulty') ?? 'normal';
 const files = {};
 const read = async (f) => (files[f] ??= await (await fetch(`../adventure/${f}`)).json());
@@ -19,7 +25,8 @@ let selectedAction = null;
 
 async function newGame(save) {
   engine = new Engine({ ruleset: rulesets[rulesetId], difficulty });
-  await loadAdventure(engine, read);
+  if (custom) engine.loadModule(custom);
+  else await loadAdventure(engine, read);
   const problems = validateModule(engine);
   if (problems.length) console.warn('Content problems', problems);
   $('log').innerHTML = '';
@@ -91,8 +98,8 @@ function drawParty() {
   }).join('<br>')}</div><div class="hint">${Object.values(engine.state.clocks ?? {}).filter((c) => !c.done)
     .map((c) => `◔ ${esc(c.label)} ${'■'.repeat(c.filled)}${'□'.repeat(c.segments - c.filled)}`).join('<br>')}</div>
     <div class="hint">${esc(engine.ruleset.name)} · ${esc(engine.difficulty.label)} ·
-      <a href="?ruleset=srd5e&difficulty=${difficulty}" style="color:inherit">5e</a> /
-      <a href="?ruleset=fitd&difficulty=${difficulty}" style="color:inherit">Blades</a></div>`;
+      ${custom ? `custom game: ${esc(custom.name ?? custom.id)} · <a href="../../tools/creator/" style="color:inherit">back to the Creator</a>` : `<a href="?ruleset=srd5e&difficulty=${difficulty}" style="color:inherit">5e</a> /
+      <a href="?ruleset=fitd&difficulty=${difficulty}" style="color:inherit">Blades</a>`}</div>`;
 }
 
 function button(label, onClick, { disabled = false, sel = false } = {}) {
@@ -139,7 +146,7 @@ function drawContext() {
     box.append(button('End turn', () => act(() => c.endTurn())));
     return;
   }
-  box.innerHTML = '<span class="hint">Exploring. Find Elder Maren in the village square.</span>';
+  box.innerHTML = `<span class="hint">Exploring. ${custom ? esc(custom.description ?? '') : 'Find Elder Maren in the village square.'}</span>`;
 }
 
 function render() {
@@ -188,8 +195,8 @@ canvas.addEventListener('click', (ev) => {
   else if (!target) act(() => c.moveTo(actor, x, y));
 });
 
-$('save').onclick = () => { localStorage.setItem(`crpg-save-${rulesetId}`, JSON.stringify(engine.save())); engine.log('Game saved.'); };
-$('load').onclick = () => { const s = localStorage.getItem(`crpg-save-${rulesetId}`); if (s) newGame(JSON.parse(s)); };
+$('save').onclick = () => { localStorage.setItem(saveKey, JSON.stringify(engine.save())); engine.log('Game saved.'); };
+$('load').onclick = () => { const s = localStorage.getItem(saveKey); if (s) newGame(JSON.parse(s)); };
 $('restart').onclick = () => newGame();
 
 await newGame();

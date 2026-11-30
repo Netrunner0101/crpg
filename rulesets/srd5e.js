@@ -49,7 +49,7 @@ const derived = {
   ac: "(fixed_ac > 0 ? fixed_ac : self.equipped('armor') ? self.equipped('armor').armorBase + min(dex_mod, self.equipped('armor').maxDex ?? 99) : 10 + dex_mod) + (self.equipped('shield').armorBonus ?? 0)",
   // weapons: finesse and ranged weapons may use DEX
   atk_mod: "self.equipped('weapon').finesse || self.equipped('weapon').ranged ? max(str_mod, dex_mod) : str_mod",
-  atk_bonus: 'prof + atk_mod',
+  atk_bonus: "prof + atk_mod + (self.equipped('weapon').bonus ?? 0)",
   crit_range: '20',
   spell_mod: "self.hasTag('caster_int') ? int_mod : self.hasTag('caster_wis') ? wis_mod : self.hasTag('caster_cha') ? cha_mod : 0",
   spell_attack: 'prof + spell_mod',
@@ -83,9 +83,10 @@ const SNEAK_ATTACK = {
   ],
 };
 
+const WEAPON_BONUS = "(self.equipped('weapon').bonus ?? 0)";
 const weaponHit = (extra = []) => ({
-  success: [{ type: 'damage', amount: `max(1, roll(${WEAPON_DIE}) + self.atk_mod)`, damageType: WEAPON_TYPE }, SNEAK_ATTACK, ...extra],
-  critical: [{ type: 'damage', amount: `max(1, roll(${WEAPON_DIE}) + roll(${WEAPON_DIE}) + self.atk_mod)`, damageType: WEAPON_TYPE }, SNEAK_ATTACK, ...extra],
+  success: [{ type: 'damage', amount: `max(1, roll(${WEAPON_DIE}) + self.atk_mod + ${WEAPON_BONUS})`, damageType: WEAPON_TYPE }, SNEAK_ATTACK, ...extra],
+  critical: [{ type: 'damage', amount: `max(1, roll(${WEAPON_DIE}) + roll(${WEAPON_DIE}) + self.atk_mod + ${WEAPON_BONUS})`, damageType: WEAPON_TYPE }, SNEAK_ATTACK, ...extra],
 });
 
 /** Death saves for characters at 0 HP. */
@@ -106,10 +107,158 @@ const DEATH_SAVES = [{
   ],
 }];
 
+
+// ---------------------------------------------------------------- creation kit
+// Turns simple descriptions (used by src/create/Creator.js and the visual
+// Creator) into 5e data. Monster numbers come from a simple formula, not an
+// official table, so tune them freely.
+
+const w = (name, damage, damageType, extra = {}) => ({ name, slot: 'weapon', damage, damageType, ...extra });
+const ARMORY = {
+  // SRD 5.1 simple & martial weapons (ranges in 5-ft squares, long range ignored)
+  club: w('Club', '1d4', 'bludgeoning'),
+  dagger: w('Dagger', '1d4', 'piercing', { finesse: true }),
+  handaxe: w('Handaxe', '1d6', 'slashing'),
+  mace: w('Mace', '1d6', 'bludgeoning'),
+  quarterstaff: w('Quarterstaff', '1d6', 'bludgeoning'),
+  shortsword: w('Shortsword', '1d6', 'piercing', { finesse: true }),
+  scimitar: w('Scimitar', '1d6', 'slashing', { finesse: true }),
+  longsword: w('Longsword', '1d8', 'slashing'),
+  battleaxe: w('Battleaxe', '1d8', 'slashing'),
+  warhammer: w('Warhammer', '1d8', 'bludgeoning'),
+  rapier: w('Rapier', '1d8', 'piercing', { finesse: true }),
+  greataxe: w('Greataxe', '1d12', 'slashing', { twoHanded: true }),
+  greatsword: w('Greatsword', '2d6', 'slashing', { twoHanded: true }),
+  shortbow: w('Shortbow', '1d6', 'piercing', { ranged: true, range: 16 }),
+  longbow: w('Longbow', '1d8', 'piercing', { ranged: true, range: 24 }),
+  light_crossbow: w('Light Crossbow', '1d8', 'piercing', { ranged: true, range: 16 }),
+  claws: w('Claws', '1d6', 'slashing', { finesse: true, natural: true }),
+  bite: w('Bite', '1d6', 'piercing', { finesse: true, natural: true }),
+  // SRD 5.1 armor
+  leather: { name: 'Leather Armor', slot: 'armor', armorBase: 11 },
+  studded_leather: { name: 'Studded Leather', slot: 'armor', armorBase: 12 },
+  hide: { name: 'Hide Armor', slot: 'armor', armorBase: 12, maxDex: 2 },
+  chain_shirt: { name: 'Chain Shirt', slot: 'armor', armorBase: 13, maxDex: 2 },
+  scale_mail: { name: 'Scale Mail', slot: 'armor', armorBase: 14, maxDex: 2 },
+  breastplate: { name: 'Breastplate', slot: 'armor', armorBase: 14, maxDex: 2 },
+  chain_mail: { name: 'Chain Mail', slot: 'armor', armorBase: 16, maxDex: 0 },
+  plate: { name: 'Plate Armor', slot: 'armor', armorBase: 18, maxDex: 0 },
+  shield: { name: 'Shield', slot: 'shield', armorBonus: 2 },
+};
+
+const CLASSES = {
+  fighter: {
+    label: 'Fighter', attributes: { hd: 10, str: 16, dex: 12, con: 15, int: 9, wis: 11, cha: 13 },
+    tags: ['fighter', 'brawler', 'save_str', 'save_con', 'prof_athletics', 'prof_perception', 'prof_persuasion'],
+    actions: ['second_wind', 'action_surge'], equipment: { weapon: 'longsword', armor: 'chain_mail', shield: 'shield' },
+  },
+  rogue: {
+    label: 'Rogue', attributes: { hd: 8, str: 10, dex: 16, con: 13, int: 12, wis: 10, cha: 14 },
+    tags: ['rogue', 'sneak_attack', 'save_dex', 'save_int', 'expert_stealth', 'expert_persuasion', 'prof_acrobatics', 'prof_deception'],
+    actions: ['cunning_dash', 'cunning_disengage'], equipment: { weapon: 'rapier', armor: 'leather' },
+  },
+  cleric: {
+    label: 'Cleric', attributes: { hd: 8, str: 13, dex: 10, con: 14, int: 10, wis: 16, cha: 12 },
+    tags: ['cleric', 'caster_wis', 'full_caster', 'save_wis', 'save_cha', 'prof_medicine', 'prof_insight'],
+    actions: ['sacred_flame', 'cure_wounds', 'healing_word', 'bless'], equipment: { weapon: 'mace', armor: 'scale_mail', shield: 'shield' },
+  },
+  wizard: {
+    label: 'Wizard', attributes: { hd: 6, str: 8, dex: 14, con: 13, int: 16, wis: 12, cha: 10 },
+    tags: ['wizard', 'caster_int', 'full_caster', 'save_int', 'save_wis', 'prof_arcana', 'prof_investigation'],
+    actions: ['fire_bolt', 'magic_missile', 'burning_hands'], equipment: { weapon: 'quarterstaff' },
+  },
+  commoner: { label: 'Commoner (no class)', attributes: { hd: 8 }, tags: ['humanoid'] },
+};
+
+const TIERS = {
+  minion: { label: 'Minion (weak)', hp: 5, ac: 12, xp: 25, ability: 10 },
+  normal: { label: 'Normal', hp: 9, ac: 13, xp: 50, ability: 12 },
+  elite: { label: 'Elite (tough)', hp: 16, ac: 14, xp: 100, ability: 14 },
+  boss: { label: 'Boss', hp: 16, ac: 13, xp: 200, ability: 12 },
+};
+
+const create = {
+  classes: Object.fromEntries(Object.entries(CLASSES).map(([k, v]) => [k, v.label])),
+  tiers: Object.fromEntries(Object.entries(TIERS).map(([k, v]) => [k, v.label])),
+  weaponKinds: { light: 'Light (1d6, finesse)', medium: 'Medium (1d8)', heavy: 'Heavy (1d12, two-handed)', ranged: 'Ranged (1d6, 16 sq)' },
+  armorWeights: { light: 'Light (11 + DEX)', medium: 'Medium (14 + DEX max 2)', heavy: 'Heavy (16)', shield: 'Shield (+2)' },
+  damageTypes: ['slashing', 'piercing', 'bludgeoning', 'fire', 'cold', 'lightning', 'acid', 'poison', 'necrotic', 'radiant', 'force', 'psychic', 'thunder'],
+  defaultWeapon: 'shortsword',
+  currency: 'gold',
+
+  /** Items every created game starts with (so class kits find their gear). */
+  armory: () => structuredClone(ARMORY),
+
+  /** { class, level, abilities: {str..} } → template */
+  character(spec) {
+    const kit = structuredClone(CLASSES[spec.class] ?? CLASSES.fighter);
+    delete kit.label;
+    return { ...kit, level: Number(spec.level ?? 1), attributes: { ...kit.attributes, ...(spec.abilities ?? {}) } };
+  },
+
+  /** { tier, level, weapon, armor } → monster template */
+  enemy(spec) {
+    const t = TIERS[spec.tier] ?? TIERS.normal;
+    const level = Math.max(1, Number(spec.level ?? 1));
+    const ability = Math.min(20, t.ability + 2 * Math.floor(level / 3));
+    return {
+      level,
+      attributes: {
+        str: ability, dex: ability, con: 12, int: 8, wis: 10, cha: 8,
+        fixed_hp: Math.round(t.hp * (1 + 0.5 * (level - 1))),
+        fixed_ac: t.ac + Math.floor((level - 1) / 3),
+        prof_bonus: 2 + Math.floor((level - 1) / 4),
+      },
+      tags: spec.tier === 'boss' ? ['boss'] : [],
+      equipment: { weapon: spec.weapon || 'shortsword', ...(spec.armor ? { armor: spec.armor } : {}) },
+      rewards: [{ type: 'giveXP', amount: t.xp * level }],
+    };
+  },
+
+  /** { kind, damage?, damageType?, range?, bonus? } → weapon item */
+  weapon(spec) {
+    const k = { light: ['1d6', 'piercing', { finesse: true }], medium: ['1d8', 'slashing', {}], heavy: ['1d12', 'slashing', { twoHanded: true }], ranged: ['1d6', 'piercing', { ranged: true, range: 16 }] }[spec.kind ?? 'medium'];
+    const out = { slot: 'weapon', damage: spec.damage || k[0], damageType: spec.damageType || k[1], ...k[2] };
+    if (spec.range) out.range = Number(spec.range);
+    if (Number(spec.bonus)) out.bonus = Number(spec.bonus);
+    return out;
+  },
+
+  /** { weight, bonus? } → armor item */
+  armor(spec) {
+    const out = { light: { slot: 'armor', armorBase: 11 }, medium: { slot: 'armor', armorBase: 14, maxDex: 2 }, heavy: { slot: 'armor', armorBase: 16, maxDex: 0 }, shield: { slot: 'shield', armorBonus: 2 } }[spec.weight ?? 'light'];
+    if (Number(spec.bonus)) {
+      if (out.slot === 'shield') out.armorBonus += Number(spec.bonus);
+      else out.armorBase += Number(spec.bonus);
+    }
+    return out;
+  },
+
+  /** { heal } → healing potion */
+  potion(spec) {
+    const amount = spec.heal || '2d4 + 2';
+    return { consumable: true, useIf: 'target.hp < target.hp_max', use: [{ type: 'heal', amount }], ai: { when: 'self.hp <= self.hp_max / 3' } };
+  },
+
+  /** { damage, dc } → trap effects (DEX save for half) */
+  trap(spec) {
+    const dmg = spec.damage || '2d6';
+    return [{
+      type: 'check', check: 'save', who: 'self', params: { stat: 'dex', dc: Number(spec.dc ?? 12) },
+      on: { failure: [{ type: 'damage', amount: dmg, damageType: 'piercing', on: 'self' }],
+            success: [{ type: 'damage', amount: `floor((${dmg}) / 2)`, damageType: 'piercing', on: 'self' }] },
+    }];
+  },
+
+  /** A check id for "persuade" options in generated dialogue. */
+  persuadeCheck: { roll: '1d20 + self.persuasion + bonus', target: 'dc', defaults: { bonus: 0, dc: 12 } },
+};
+
 export default {
   id: 'srd5e',
   name: '5e SRD',
   description: 'Fifth-edition rules from the SRD 5.1 (CC-BY-4.0).',
+  create,
 
   attributes: {
     str: { default: 10 }, dex: { default: 10 }, con: { default: 10 },
@@ -427,7 +576,7 @@ export default {
     // ---- after the fight: downed (not dead) characters wake with 1 HP
     engine.scripts.define('srd5e.afterCombat', (eng, ctx) => {
       const m = ctx.self;
-      if (m.resources.hp <= 0 && !m.hasTag('dead')) {
+      if (ctx.winner === 'party' && m.resources.hp <= 0 && !m.hasTag('dead')) {
         m.resources.hp = 1;
         resetDeathSaves(m);
         eng.log(`${m.name} comes to, battered but alive.`, 'heal');

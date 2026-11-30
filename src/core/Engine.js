@@ -155,6 +155,7 @@ export class Engine {
       clocks: this.clockView(),
       difficulty: this.difficulty,
       has: (itemId, qty = 1) => engine.party.some((p) => p.hasItem(itemId, qty)),
+      inParty: (entity) => !!entity && engine.state.party.includes(entity.id),
       chance: (pct) => engine.rng.next() * 100 < pct,
       ...extra,
     };
@@ -516,7 +517,7 @@ export class Engine {
     if (st.complete) q.done = true;
     if (st.failed) q.failed = true;
     this.log(`Quest updated: ${def.name}: ${this.interpolate(st.text)}`, 'quest');
-    this.runEffects(st.do, {});
+    this.runEffects(st.do, { self: this.leader }); // rewards go to the party leader
     this.events.emit('quest:stage', { quest: def, stage, state: q });
   }
 
@@ -535,7 +536,7 @@ export class Engine {
    * Begin an encounter. `enemies` may be template ids, {template, x, y}
    * objects or existing entities. The party fights on their side.
    */
-  startCombat({ enemies = [], allies = [], onVictory, onDefeat, ctx = {} } = {}) {
+  startCombat({ enemies = [], allies = [], nearby = 0, onVictory, onDefeat, ctx = {} } = {}) {
     const spawn = (spec, faction) => {
       if (spec instanceof Entity) return spec;
       if (spec === 'target' && ctx.target) return ctx.target;
@@ -549,6 +550,14 @@ export class Engine {
       return e;
     };
     const foes = enemies.map((s) => spawn(s, 'enemy'));
+    // pull in other hostile creatures standing close by (a goblin's friends join in)
+    if (nearby > 0 && this.world.map) {
+      const centers = [...foes, this.leader].filter((e) => e?.position);
+      for (const e of this.world.entitiesOnMap()) {
+        if (foes.includes(e) || e.isDefeated || e.faction !== 'enemy') continue;
+        if (centers.some((c) => this.world.distance(c.position, e.position) <= nearby)) foes.push(e);
+      }
+    }
     const friends = [...this.party, ...allies.map((s) => spawn(s, this.ruleset.playerFaction ?? 'party'))];
     this.combat = new Combat(this, { sides: { party: friends, enemy: foes }, onVictory, onDefeat, ctx });
     this.combat.start();

@@ -10,3 +10,5 @@ export { Combat, resolveAction, builtinAI } from './combat/Combat.js';
 export { DialogueRunner } from './narrative/Dialogue.js';
 export { validateModule } from './core/Validate.js';
 export { sheet, vitality } from './ui/Sheet.js';
+export { Creator, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, slug, emptyProject } from './create/Creator.js';
+export { exampleProject } from './create/example.js';

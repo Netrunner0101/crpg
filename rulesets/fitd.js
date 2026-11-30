@@ -96,10 +96,107 @@ const strike = ({ name, action, range = 1, ranged = false, requires, extraEffect
 const HARM_NAMES = ['no', 'lesser', 'moderate', 'severe', 'fatal'];
 const HARM_BOXES = { 1: 2, 2: 2, 3: 1 };
 
+
+// ---------------------------------------------------------------- creation kit
+// Turns simple descriptions (src/create/Creator.js, the visual Creator) into FitD data.
+
+const ARMORY = {
+  knife: { name: 'Knife', slot: 'weapon' },
+  blade: { name: 'Blade', slot: 'weapon' },
+  heavy_blade: { name: 'Heavy Blade', slot: 'weapon', modifiers: { potency: 1 } },
+  fine_blade: { name: 'Fine Blade', slot: 'weapon', modifiers: { potency: 1 } },
+  pistol: { name: 'Pistol', slot: 'weapon', ranged: true },
+  bow: { name: 'Bow', slot: 'weapon', ranged: true },
+  spirit_focus: { name: 'Spirit Focus', slot: 'trinket' },
+  armor: { name: 'Armor', slot: 'armor', armorBoxes: 1 },
+  heavy_armor: { name: 'Heavy Armor', slot: 'armor', armorBoxes: 2 },
+};
+
+const PLAYBOOKS = {
+  cutter: { label: 'Cutter (fighter)', attributes: { skirmish: 2, wreck: 1, command: 1, sway: 1, prowl: 1, survey: 1 }, tags: ['cutter', 'brawler'],
+    actions: ['wreck', 'command'], equipment: { weapon: 'heavy_blade', armor: 'armor' }, meta: { favored: ['skirmish', 'wreck', 'command', 'prowl'] } },
+  hound: { label: 'Hound (marksman)', attributes: { hunt: 2, survey: 2, skirmish: 1, prowl: 1, consort: 1 }, tags: ['hound'],
+    actions: ['hunt'], equipment: { weapon: 'pistol' }, meta: { favored: ['hunt', 'survey', 'prowl'] } },
+  lurk: { label: 'Lurk (stealth)', attributes: { finesse: 2, prowl: 2, tinker: 1, survey: 1, skirmish: 1 }, tags: ['lurk'],
+    actions: [], equipment: { weapon: 'fine_blade' }, meta: { favored: ['prowl', 'finesse', 'skirmish'] } },
+  slide: { label: 'Slide (talker)', attributes: { sway: 2, consort: 2, finesse: 1, prowl: 1, command: 1 }, tags: ['slide'],
+    actions: ['command'], equipment: { weapon: 'blade' }, meta: { favored: ['sway', 'consort', 'command'] } },
+  whisper: { label: 'Whisper (arcane)', attributes: { attune: 2, study: 1, survey: 1, consort: 1, finesse: 1, sway: 1 }, tags: ['whisper'],
+    actions: ['spirit_bolt'], equipment: { weapon: 'blade', trinket: 'spirit_focus' }, meta: { favored: ['attune', 'study', 'sway'] } },
+  civilian: { label: 'Civilian (no playbook)', attributes: { consort: 1, sway: 1 }, tags: [] },
+};
+
+const TIERS = {
+  minion: { label: 'Minion (out at any harm)', out_at: 1, threat: 1, tags: ['mook'] },
+  normal: { label: 'Normal (out at moderate harm)', out_at: 2, threat: 2, tags: ['mook'] },
+  elite: { label: 'Elite (out at severe harm)', out_at: 3, threat: 2, tier: 1, tags: [] },
+  boss: { label: 'Boss (progress clock)', out_at: 4, threat: 2, tags: ['boss'], clock: 6 },
+};
+
+const create = {
+  classes: Object.fromEntries(Object.entries(PLAYBOOKS).map(([k, v]) => [k, v.label])),
+  tiers: Object.fromEntries(Object.entries(TIERS).map(([k, v]) => [k, v.label])),
+  weaponKinds: { light: 'Light', medium: 'Standard', heavy: 'Heavy (+1 effect)', ranged: 'Ranged (for Hunt)' },
+  armorWeights: { light: 'Armor (1 box)', medium: 'Armor (1 box)', heavy: 'Heavy armor (2 boxes)', shield: 'Armor (1 box)' },
+  damageTypes: [],
+  defaultWeapon: 'blade',
+  currency: 'coin',
+
+  armory: () => structuredClone(ARMORY),
+
+  character(spec) {
+    const kit = structuredClone(PLAYBOOKS[spec.class] ?? PLAYBOOKS.cutter);
+    delete kit.label;
+    return { ...kit, level: Number(spec.level ?? 1), attributes: { ...kit.attributes, ...(spec.abilities ?? {}) } };
+  },
+
+  enemy(spec) {
+    const t = TIERS[spec.tier] ?? TIERS.normal;
+    const level = Math.max(1, Number(spec.level ?? 1));
+    const out = {
+      level,
+      attributes: { out_at: t.out_at, threat: Math.min(3, t.threat + (level >= 4 ? 1 : 0)), tier: (t.tier ?? 0) + Math.floor((level - 1) / 3) },
+      tags: [...t.tags],
+      equipment: spec.weapon ? { weapon: spec.weapon } : {},
+      rewards: spec.tier === 'boss' ? [{ type: 'giveXP', amount: 2 }] : [],
+    };
+    if (t.clock) out.meta = { clock: t.clock + 2 * (level - 1) };
+    return out;
+  },
+
+  weapon(spec) {
+    const out = { slot: 'weapon' };
+    if (spec.kind === 'ranged') out.ranged = true;
+    const potency = (spec.kind === 'heavy' ? 1 : 0) + Number(spec.bonus || 0);
+    if (potency) out.modifiers = { potency };
+    return out;
+  },
+
+  armor(spec) {
+    return { slot: 'armor', armorBoxes: (spec.weight === 'heavy' ? 2 : 1) + Number(spec.bonus || 0) };
+  },
+
+  potion(spec) {
+    return { consumable: true, useIf: 'target.harm_level > 0', use: [{ type: 'heal', amount: String(spec.heal || 1) }], ai: { when: 'self.harm_level >= 2' } };
+  },
+
+  /** Trap: harm level (1 lesser, 2 moderate, 3 severe); resisted automatically. */
+  trap(spec) {
+    return [{ type: 'damage', amount: String(Number(spec.damage) || 2), on: 'self', attribute: 'insight' }];
+  },
+
+  persuadeCheck: {
+    defaults: { bonus: 0 }, let: { pool: 'self.sway + bonus' },
+    roll: "pool > 0 ? roll(pool + 'd6kh1') : roll('2d6kl1')",
+    bands: [{ min: 6, outcome: 'full', success: true }, { min: 4, outcome: 'partial', success: true }, { outcome: 'bad' }],
+  },
+};
+
 export default {
   id: 'fitd',
   name: 'Forged in the Dark',
   description: 'Action rolls, position & effect, stress, harm and clocks: Blades in the Dark SRD (CC-BY-3.0).',
+  create,
 
   attributes,
   derived,
@@ -341,6 +438,7 @@ export default {
     // ---- after the fight, allies help each other up (severe harm eases to moderate)
     engine.scripts.define('fitd.afterCombat', (eng, ctx) => {
       const m = ctx.self;
+      if (ctx.winner !== 'party') return; // a lost fight stays lost
       m.tags.delete('taken_out');
       if (m.attributes.harm3 > 0 && m.attributes.harm4 === 0) {
         m.attributes.harm3 = 0;

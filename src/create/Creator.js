@@ -424,6 +424,7 @@ export class Creator {
       };
       if (c.weapon) t.equipment.weapon = c.weapon;
       if (c.armor) t.equipment.armor = c.armor;
+      if (hasLook(c.look)) t.look = cleanLook(c.look);
       const topics = this.topicsFor(c);
       if (c.role !== 'player' && (c.greeting || topics.length || c.role === 'companion')) {
         t.dialogue = c.id;
@@ -450,6 +451,7 @@ export class Creator {
       };
       if (e.weapon) t.equipment.weapon = e.weapon;
       if (e.armor) t.equipment.armor = e.armor;
+      if (hasLook(e.look)) t.look = cleanLook(e.look);
       mod.templates[e.id] = t;
     }
 
@@ -955,4 +957,12 @@ export class Creator {
   toJSON() {
     return structuredClone(this.project);
   }
+}
+
+/** A look with at least one field chosen (blank fields mean "automatic"). */
+function hasLook(look) { return !!look && Object.values(look).some((v) => v !== '' && v !== undefined && v !== null); }
+function cleanLook(look) {
+  const out = {};
+  for (const [k, v] of Object.entries(look)) if (v !== '' && v !== undefined && v !== null) out[k] = v === 'yes' ? true : v === 'no' ? false : v;
+  return out;
 }

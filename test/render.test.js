@@ -71,3 +71,49 @@ test('a scene is built from a running game', async () => {
   assert.ok(s.entities.some((e) => e.kind === 'npc'));
   assert.equal(sceneFromEngine(engine, { fog: false }).eyes, null);
 });
+
+test('looks: designer fields win, the rest is filled in', async () => {
+  const { resolveLook, guessBody, weaponShape } = await import('../src/render/look.js');
+  const l = resolveLook({ name: 'Ash', color: '#ffffff', look: { hair: '#7a2e1e', hairStyle: 'spiky', cape: true } });
+  assert.equal(l.hair, '#7a2e1e');
+  assert.equal(l.hairStyle, 'spiky');
+  assert.equal(l.cape, true);
+  assert.equal(l.body, 'humanoid');
+  assert.equal(l.custom, true);
+  assert.notEqual(l.outfit, '#ffffff'); // a plain white map color gets a real outfit color
+  // no look at all: guessed from the name, the old color becomes fur
+  const wolf = resolveLook({ name: 'Wolf', color: '#aab7b8', kind: 'enemy' });
+  assert.equal(wolf.body, 'beast');
+  assert.equal(wolf.skin, '#aab7b8');
+  assert.equal(resolveLook({ name: 'Goblin' }).ears, 'pointy');
+  assert.equal(guessBody('Giant Rat'), 'critter');
+  assert.equal(guessBody('Ogre'), 'large');
+  assert.equal(guessBody('Mira', ['hound']), 'humanoid'); // class tags are not creature types
+  assert.equal(guessBody('Thing', ['undead']), 'skeleton');
+  assert.equal(resolveLook({ name: 'X', look: { body: 'nonsense' } }).body, 'humanoid');
+  assert.equal(weaponShape({ id: 'shortbow', ranged: true }), 'bow');
+  assert.equal(weaponShape({ id: 'mace' }), 'hammer');
+  assert.equal(weaponShape({ id: 'wolf_bite', name: 'Bite' }), 'claws');
+  assert.equal(weaponShape(null), 'none');
+});
+
+test('scenes carry looks and held weapons', async () => {
+  const engine = new Engine({ ruleset: rulesets.srd5e, seed: 1 });
+  await loadAdventure(engine, async (f) => JSON.parse(await readFile(new URL(`../examples/adventure/${f}`, import.meta.url))));
+  engine.newGame();
+  const leader = sceneFromEngine(engine).entities.find((e) => e.leader);
+  assert.equal(leader.look.hairStyle, 'spiky');
+  assert.equal(leader.weapon, 'sword');
+  assert.equal(leader.shield, true);
+  // looks survive a save
+  const saved = JSON.parse(JSON.stringify(engine.leader.toJSON()));
+  assert.equal(saved.look.hairStyle, 'spiky');
+});
+
+test('the Creator passes a chosen look into the game', async () => {
+  const { Creator } = await import('../src/index.js');
+  const c = new Creator(rulesets.srd5e);
+  const e = c.enemy({ name: 'Ogre', look: { skin: '#8a7a5a', headgear: 'horns', hair: '' } });
+  const mod = c.build();
+  assert.deepEqual(mod.templates[e.id].look, { skin: '#8a7a5a', headgear: 'horns' });
+});

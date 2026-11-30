@@ -12,6 +12,8 @@
  * Creatures glide between tiles; walls in front of the party fade out; with
  * `scene.eyes` set, unseen tiles are dark (fog of war) and remembered once seen.
  */
+import { resolveLook } from './look.js';
+import { drawFigure, shadowSize } from './figure.js';
 import { TILE_W, TILE_H, WALL_H, toScreen, pickTile, mapBounds, tileStyle, shade, noise, depthKey, occludes, visibleTiles } from './iso.js';
 
 const RING = { party: '#5cc46a', start: '#e0a040', ally: '#5ca0e0', enemy: '#e05a4a', npc: '#e0c040' };
@@ -30,7 +32,9 @@ export class IsoRenderer {
     this.zoom = 1;
     this.follow = true;
     this.fitted = null;           // map id the camera was fitted to (scenes without focus)
-    this.disp = new Map();        // entity key → displayed (tweened) position
+    this.disp = new Map();        // entity key → displayed (tweened) position and facing
+    this.looks = new Map();       // entity key → resolved look (cache)
+    this.tops = new Map();        // entity key → height of the figure (for labels)
     this.explored = new Map();    // map id → Set("x,y") tiles seen before
     this.visible = null;
     this.hover = null;
@@ -100,7 +104,7 @@ export class IsoRenderer {
     for (const e of scene.entities) {
       keys.add(e.key);
       const d = this.disp.get(e.key);
-      if (!d || mapChanged || Math.abs(d.x - e.x) + Math.abs(d.y - e.y) > 3) this.disp.set(e.key, { x: e.x, y: e.y });
+      if (!d || mapChanged || Math.abs(d.x - e.x) + Math.abs(d.y - e.y) > 3) this.disp.set(e.key, { x: e.x, y: e.y, facing: d?.facing });
     }
     for (const k of [...this.disp.keys()]) if (!keys.has(k)) this.disp.delete(k);
     // fog of war
@@ -181,6 +185,9 @@ export class IsoRenderer {
       const d = this.disp.get(e.key);
       if (!d) continue;
       if (Math.abs(d.x - e.x) > 0.01 || Math.abs(d.y - e.y) > 0.01) {
+        // turn to face the way we walk (screen x grows with x - y)
+        const sx = (e.x - d.x) - (e.y - d.y);
+        if (Math.abs(sx) > 0.05) d.facing = Math.sign(sx);
         d.x += (e.x - d.x) * k; d.y += (e.y - d.y) * k;
         moving = true;
       } else { d.x = e.x; d.y = e.y; }
@@ -457,7 +464,7 @@ export class IsoRenderer {
 
   label(e, at) {
     const c = this.tileCenter(at.x, at.y);
-    this.text(e.name, c.x, c.y - (e.kind === 'object' ? 34 : 58), RING[e.kind] ?? '#e8dcc8');
+    this.text(e.name, c.x, c.y + (e.kind === 'object' ? -34 : (this.tops.get(e.key) ?? -50) - 14), RING[e.kind] ?? '#e8dcc8');
   }
 
   cube(cx, cy, w, d, h, color) {
@@ -476,8 +483,9 @@ export class IsoRenderer {
     const c = this.tileCenter(at.x, at.y);
     const color = e.color ?? '#cccccc';
     // shadow
+    const [shw, shh] = e.kind === 'object' ? [15, 7] : shadowSize(this.lookOf(e));
     ctx.fillStyle = 'rgba(0,0,0,0.38)';
-    ctx.beginPath(); ctx.ellipse(c.x, c.y, 15, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(c.x, c.y, shw, shh, 0, 0, Math.PI * 2); ctx.fill();
     // selection rings
     const ring = e.active ? '#e0a040' : e.target ? '#e05a4a' : RING[e.kind];
     if (ring && e.kind !== 'object') {
@@ -490,27 +498,34 @@ export class IsoRenderer {
     }
     if (e.kind === 'object') { this.prop(e, c, color); return; }
 
-    // a little figure: legs, body, head, and the map symbol on the chest
+    // a little figure drawn from its look (skin, hair, outfit, weapon...)
+    const look = this.lookOf(e);
     const bob = this.disp.has(e.key) && (Math.abs(at.x - e.x) + Math.abs(at.y - e.y) > 0.05) ? Math.sin(this.time * 18) * 1.5 : 0;
-    ctx.fillStyle = shade(color, 0.38);
-    ctx.fillRect(c.x - 6, c.y - 12 + bob, 5, 12 - bob);
-    ctx.fillRect(c.x + 1, c.y - 12 - bob, 5, 12 + bob);
-    ctx.fillStyle = shade(color, 0.85);
-    roundRect(ctx, c.x - 9, c.y - 32, 18, 22, 6); ctx.fill();
-    ctx.fillStyle = shade(color, 1.1);
-    roundRect(ctx, c.x - 9, c.y - 32, 9, 22, 6); ctx.fill();
-    ctx.fillStyle = shade(color, 1.25);
-    ctx.beginPath(); ctx.arc(c.x, c.y - 39, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.stroke();
-    ctx.fillStyle = '#0b0908';
-    ctx.font = 'bold 11px ui-monospace, monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(e.glyph ?? '?', c.x, c.y - 21);
+    const top = drawFigure(ctx, look, c.x, c.y, { facing: this.facingOf(e, at), bob, time: this.time, weapon: e.weapon ?? 'none', shield: !!e.shield });
+    this.tops.set(e.key, top - c.y);
     if (e.hp !== null && e.hp !== undefined) {
-      ctx.fillStyle = '#000'; ctx.fillRect(c.x - 14, c.y - 54, 28, 4);
+      const by = top - 8;
+      ctx.fillStyle = '#000'; ctx.fillRect(c.x - 14, by, 28, 4);
       ctx.fillStyle = e.hp > 0.5 ? '#5cc46a' : e.hp > 0.25 ? '#e0a040' : '#e05a4a';
-      ctx.fillRect(c.x - 14, c.y - 54, 28 * e.hp, 4);
+      ctx.fillRect(c.x - 14, by, 28 * e.hp, 4);
     }
+  }
+
+  /** The resolved look of a scene entity (cached: resolving is cheap but runs every frame). */
+  lookOf(e) {
+    const sig = `${e.name}|${e.template}|${e.color}|${e.kind}|${JSON.stringify(e.look ?? null)}`;
+    let hit = this.looks.get(e.key);
+    if (!hit || hit.sig !== sig) { hit = { sig, look: resolveLook(e) }; this.looks.set(e.key, hit); }
+    return hit.look;
+  }
+
+  /** Which way a figure looks: the way it last walked, else toward the party (enemies) or the camera's right. */
+  facingOf(e, at) {
+    const d = this.disp.get(e.key);
+    if (d?.facing) return d.facing;
+    const f = this.scene?.focus;
+    if (f && e.kind === 'enemy') { const sx = (f.x - at.x) - (f.y - at.y); if (sx) return Math.sign(sx); }
+    return 1;
   }
 
   prop(e, c, color) {
@@ -565,14 +580,3 @@ export class IsoRenderer {
     this.canvas.style.cursor = '';
   }
 }
-
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-

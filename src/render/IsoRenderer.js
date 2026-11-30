@@ -188,6 +188,9 @@ export class IsoRenderer {
         // turn to face the way we walk (screen x grows with x - y)
         const sx = (e.x - d.x) - (e.y - d.y);
         if (Math.abs(sx) > 0.05) d.facing = Math.sign(sx);
+        // walking up the screen shows the figure's back
+        const sy = (e.x - d.x) + (e.y - d.y);
+        if (Math.abs(sy) > 0.05) d.back = sy < 0;
         d.x += (e.x - d.x) * k; d.y += (e.y - d.y) * k;
         moving = true;
       } else { d.x = e.x; d.y = e.y; }
@@ -501,7 +504,7 @@ export class IsoRenderer {
     // a little figure drawn from its look (skin, hair, outfit, weapon...)
     const look = this.lookOf(e);
     const bob = this.disp.has(e.key) && (Math.abs(at.x - e.x) + Math.abs(at.y - e.y) > 0.05) ? Math.sin(this.time * 18) * 1.5 : 0;
-    const top = drawFigure(ctx, look, c.x, c.y, { facing: this.facingOf(e, at), bob, time: this.time, weapon: e.weapon ?? 'none', shield: !!e.shield });
+    const top = drawFigure(ctx, look, c.x, c.y, { facing: this.facingOf(e, at), back: !!this.disp.get(e.key)?.back, bob, time: this.time, weapon: e.weapon ?? 'none', shield: !!e.shield });
     this.tops.set(e.key, top - c.y);
     if (e.hp !== null && e.hp !== undefined) {
       const by = top - 8;

@@ -5,6 +5,8 @@ import { Creator, migrateProject, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROL
 import { AsciiRenderer, IsoRenderer, sceneFromMapSpec } from '../../src/render/index.js';
 import { storyUI } from './story.js';
 import { rulesUI } from './rules.js';
+import { lookStudio } from './looks.js';
+import { weaponShape } from '../../src/render/look.js';
 import { rulesets, rulesetFor, normalizeRules, RULE_PRESETS } from '../../rulesets/index.js';
 
 const RULESETS = { heroic: rulesets.heroic, pool: rulesets.pool };
@@ -408,6 +410,10 @@ function render() {
     grid.append(h('div', { class: `field${f.wide ? ' wide' : ''}` }, h('label', {}, f.label), input));
   }
   ed.append(grid);
+  if (sel.list === 'characters' || sel.list === 'enemies') {
+    ed.append(h('h3', {}, '🎨 Look'), h('p', { class: 'help' }, 'Build how it looks: pick a preset, then change the body, sizes, colors, clothes and extras. Highlighted choices without a mark are automatic (guessed from the name).'),
+      lookStudio({ h, options, spec, kind: sel.list === 'enemies' ? 'enemy' : 'npc', onChange: () => save(), gear: () => gearOf(spec) }));
+  }
   const uses = creator.usages(spec.id);
   if (uses.length) {
     ed.append(h('h3', {}, 'Used by'), h('div', { class: 'rows usedby' }, uses.map((u) => h('div', { class: 'row' },
@@ -417,6 +423,15 @@ function render() {
   }
   ed.append(h('details', {}, h('summary', {}, 'Preview: what the engine will get'), h('div', { class: 'preview' }, previewOf(sel.list, spec))));
   ed.append(h('p', {}, h('button', { class: 'danger', onclick: () => removeEntry(sel.list, spec.id) }, `Delete ${def.one}`)));
+}
+
+/** What a character or enemy holds, for the look preview: the weapon's shape and a shield. */
+function gearOf(spec) {
+  try {
+    const mod = creator.build();
+    const eq = mod.templates[spec.id]?.equipment ?? {};
+    return { weapon: weaponShape(mod.items[eq.weapon] ? { id: eq.weapon, ...mod.items[eq.weapon] } : null), shield: !!eq.shield };
+  } catch { return { weapon: 'none', shield: false }; }
 }
 
 function previewOf(list, spec) {

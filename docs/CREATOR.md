@@ -23,6 +23,7 @@ Open <http://localhost:8080/tools/creator/> (or your Railway domain + `/tools/cr
    - **Player character**: starts in your party (the game starts where you place them).
    - **Companion**: can be recruited (free, or for a price; a Persuade option is added automatically).
    - **NPC**: talks. Give them a *greeting* and *topics*. Each topic can start or complete a quest, give an item (once), let the party rest, join the party, or start a fight.
+   - **🎨 Look** (on every character and enemy): the **Character Studio**. See [below](#the-character--enemy-studio).
 3. **Enemies**: pick a **tier** (minion / normal / elite / boss) and **level**. The rules system works out HP, defense, attack bonus and XP (Heroic d20), or wound threshold, threat and clocks (Dice Pool d6). Set *notices you within N tiles* to make them attack on sight.
 4. **Weapons / Armor / Items**: describe them simply (light/medium/heavy/ranged, magic bonus). Each rules system also has a standard armory of weapons and armor.
 5. **Objects**: chests (loot), doors (optionally locked by a key item), signs, rest spots (bed, campfire, shrine), levers (open a wall), traps (hidden), decorations.
@@ -38,6 +39,23 @@ The status bar always says what is still missing ("Place your player character o
 - **▶ Play** publishes the game and opens it. With Supabase, the status bar shows a **share link** anyone can open.
 - **Export game** downloads the playable module (`*.json`). Play it with `node examples/cli.js --module my-game.json`, or load it in your own front-end with `engine.loadModule(module); engine.newGame()`.
 - Each form has a **Preview** showing exactly what the engine receives.
+
+## The Character & Enemy Studio
+
+![The Character Studio: a dragonkin attacking, with presets, body sliders and colors](character-studio.png)
+
+Every character and enemy has a **🎨 Look** panel. It is a small 2.5D model builder: no drawing skills, no image files.
+
+- **Preview**: a large isometric view, animated. **⟲ ⟳** (or drag) turns the figure (front right, front left, back left, back right); the mouse wheel zooms; **Idle / Walk / Attack / Hit** play the animations. The small box shows the size on the map. The held weapon and shield come from the character's gear.
+- **Start from** one of 26 presets: people (hero, knight, mage, rogue, ranger, healer, noble, dwarf), wasteland (raider, scavenger, soldier, stalker), monsters (goblin, orc brute, skeleton, ghoul, demon, dragonkin) and creatures (wolf, bear, hellhound, giant rat, giant bat, giant bug, giant wasp, slime). **🎲 Randomize** keeps the body type; **🎲 Surprise me** picks anything; **↺ Automatic** goes back to the look guessed from the name.
+- **Body**: person, small person, big brute, skeleton, beast, critter, bug or blob; slim / normal / broad; sliders for **height, width, head size, arms & legs**; skin (or fur, scales, slime) and eye colors.
+- **Head**: hair style and color, headgear (hood, helmet, crown, horned helm, wizard hat, bandana, gas mask, goggles, beanie, face wrap), ears, beard.
+- **Clothes & gear**: clothes and trim colors, cape, dirty and patched, shoulder pads, armored vest, bandolier, backpack.
+- **Extras**: wings, tail, spikes, horns, tusks, glowing eyes, with a color for wings and tail.
+
+Choices with a dashed border are automatic; click one to make it yours. The look is saved as `look` on the character or enemy and drawn the same way in the game. In the game, a figure walking up the screen shows its back.
+
+![All the presets, from the front and the back, with attack and hit frames](looks.png)
 
 ## The Rules Studio
 
@@ -119,7 +137,8 @@ Ids are made from names (`'Father Aldo'` → `father_aldo`). `c.rename(id, newNa
 
 | Adder | Fields |
 |---|---|
-| `player / companion / npc` | `name, class, level, glyph, color, weapon, armor, gold, items:[{item,qty}], greeting, topics, cost` (companion), `tags` |
+| `player / companion / npc` | `name, class, level, glyph, color, weapon, armor, gold, items:[{item,qty}], greeting, topics, cost` (companion), `tags`, `look` |
+| `look` | `body, build, height, width, head, limbs, skin, eyes, hair, hairStyle, beard, ears, headgear, outfit, trim, cape, grime, gear:[...], extras:[wings, tail, spikes, horns, tusks, glow], accent` (all optional; see `src/render/look.js`, presets in `LOOK_PRESETS`) |
 | topic | `ask, answer, action: none \| startQuest \| setQuestStage \| completeQuest \| giveItem \| setFlag \| rest \| join \| fight, quest, stage, needStage, item, qty, flag, needFlag ('name' or '!name'), if` |
 | `enemy` | `name, tier: minion \| normal \| elite \| boss, level, weapon, armor, aggro, gold ('1d6'), xp, loot, onDefeat:{quest, stage}, tags, glyph, color` |
 | `weapon` | `name, kind: light \| medium \| heavy \| ranged, damage, damageType, range, bonus, value` |

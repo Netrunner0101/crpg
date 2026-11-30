@@ -140,3 +140,40 @@ test('post-apocalyptic looks: gear, guns and wasteland creatures', async () => {
   assert.equal(weaponShape({ name: 'Lead Pipe' }), 'pipe');
   assert.equal(weaponShape({ name: 'Machete' }), 'dagger');
 });
+
+test('Character Studio: sliders are clamped, extras filtered, presets and random looks resolve', async () => {
+  const { resolveLook, randomLook, LOOK_PRESETS, BODIES, EXTRAS } = await import('../src/render/look.js');
+  const l = resolveLook({ name: 'X', look: { height: 9, width: 0.1, head: 'big', limbs: 1.2, extras: ['wings', 'laser'] } });
+  assert.equal(l.height, 1.3);
+  assert.equal(l.width, 0.75);
+  assert.equal(l.head, 1);
+  assert.equal(l.limbs, 1.2);
+  assert.deepEqual(l.extras, ['wings']);
+  assert.equal(resolveLook({ name: 'X', look: { build: 'broad' } }).width, 1.22); // build sets the default width
+  for (const [id, p] of Object.entries(LOOK_PRESETS)) {
+    const r = resolveLook({ name: p.label, look: p.look });
+    assert.equal(r.body, p.look.body, id);
+  }
+  let seed = 1;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 50; i++) {
+    const body = BODIES[i % BODIES.length];
+    const r = resolveLook({ name: 'R', look: randomLook(rand, { body }) });
+    assert.equal(r.body, body);
+    assert.ok(r.extras.every((x) => EXTRAS.includes(x)));
+  }
+});
+
+test('every preset draws from every side, in every animation', async () => {
+  const { resolveLook, LOOK_PRESETS } = await import('../src/render/look.js');
+  const { drawFigure } = await import('../src/render/figure.js');
+  // a stand-in 2D context: every method is a no-op, every property can be set
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
+  for (const p of Object.values(LOOK_PRESETS)) {
+    const L = resolveLook({ name: p.label, look: p.look });
+    for (const back of [false, true]) for (const facing of [1, -1]) for (const anim of [undefined, 'idle', 'walk', 'attack', 'hit']) {
+      const top = drawFigure(ctx, L, 100, 100, { facing, back, anim, time: 0.37, weapon: 'sword', shield: true });
+      assert.ok(Number.isFinite(top) && top < 100, `${p.label}: figure top ${top}`);
+    }
+  }
+});

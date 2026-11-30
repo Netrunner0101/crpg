@@ -25,8 +25,11 @@ Open <http://localhost:8080/tools/creator/> (or your Railway domain + `/tools/cr
 3. **Enemies**: pick a **tier** (minion / normal / elite / boss) and **level**. The rules system works out HP, AC, attack bonus and XP (5e), or harm threshold, threat and clocks (Blades). Set *notices you within N tiles* to make them attack on sight.
 4. **Weapons / Armor / Items**: describe them simply (light/medium/heavy/ranged, magic bonus). Each rules system also has a full standard armory (SRD weapons and armor for 5e).
 5. **Objects**: chests (loot), doors (optionally locked by a key item), signs, rest spots (bed, campfire, shrine), levers (open a wall), traps (hidden), decorations.
-6. **Quests**: a list of stages; the last stage pays the reward. NPC topics and defeated enemies move quests along.
-7. **World**: paint tiles by click-and-drag, choose a thing from *Place* and click to put it on the map, add **exits** to other maps, and drag **encounter zones** for random fights.
+6. **Quests**: stages with **objectives** linked to things in your game (talk to *Mayor Edda*, defeat ×3 *Bandit*, carry the *Iron Key*, use the *Strongbox*, reach the *Old Well* area, a story flag). When the objectives are done the quest moves on by itself. **Branches** send it different ways ("if the flag *spared the chief* is set, go to *Mercy*"), and a quest can have several endings that complete or fail it, each with its own reward. Choose **how it starts**: a quest giver (the conversation topic is made for you), at the start of the game, on entering a map, after another quest, or when a flag is set. The **Quest flow** graph shows the whole quest; click a box to jump to that stage.
+7. **Story** (top of the sidebar): the opening text, chapters and endings (each happens when a quest starts / is completed / fails, a map is entered or a flag is set), and the story flags. Conversation topics can **set a flag** and can be shown only when a flag is (or isn't) set, which is how the player's choices steer the story.
+8. **World**: a new map asks for a **size** (tiny 12×10 up to huge 64×48, or custom up to 128×96) and a starting ground (room, outdoors, cave, open, empty); maps can be resized later from a corner or the center. Paint terrain with the brush, rectangle, **room** (floor with walls around) or fill tools (Ctrl+Z undoes). The **Place** palette lists your characters, enemies and objects; quick buttons create a new NPC, companion, minion, boss, chest, door, campfire, trap, barrel… and put it in your hand. Add **exits** to other maps, drag **encounter zones** for random fights and **story areas** for quests. Switch between the **top-down** and the **isometric** view; both can be painted (in isometric, right-drag pans and the wheel zooms). The *Inspect* tool shows what stands on a tile and which quests use it.
+
+Every character, enemy, item and object shows **Used by**: the maps, quests and conversations it is linked to. The status bar lists what must be fixed before playing and, separately, **hints** such as "Quest X never starts" or "Ghoul is not on any map yet".
 
 The status bar always says what is still missing ("Place your player character on a map…"). When it says **✔ Ready to play**, press **▶ Play**.
 
@@ -83,14 +86,16 @@ Ids are made from names (`'Father Aldo'` → `father_aldo`). `c.rename(id, newNa
 | Adder | Fields |
 |---|---|
 | `player / companion / npc` | `name, class, level, glyph, color, weapon, armor, gold, items:[{item,qty}], greeting, topics, cost` (companion), `tags` |
-| topic | `ask, answer, action: none \| startQuest \| setQuestStage \| completeQuest \| giveItem \| rest \| join \| fight, quest, stage, needStage, item, qty, if` |
+| topic | `ask, answer, action: none \| startQuest \| setQuestStage \| completeQuest \| giveItem \| setFlag \| rest \| join \| fight, quest, stage, needStage, item, qty, flag, needFlag ('name' or '!name'), if` |
 | `enemy` | `name, tier: minion \| normal \| elite \| boss, level, weapon, armor, aggro, gold ('1d6'), xp, loot, onDefeat:{quest, stage}, tags, glyph, color` |
 | `weapon` | `name, kind: light \| medium \| heavy \| ranged, damage, damageType, range, bonus, value` |
 | `armor` | `name, weight: light \| medium \| heavy \| shield, bonus, value` |
 | `potion / item` | `name, heal` (potion), `kind: key \| treasure \| misc`, `value` |
 | `object` | `name, kind: chest \| door \| sign \| shrine \| lever \| trap \| decoration, text, gold, loot, key, rest, opensX, opensY, damage` |
-| `quest` | `name, stages: [text...], reward: {xp, gold, item}` |
-| `map` | `name, rows: [...], placements:[{ref,x,y}], exits:[{x,y,to,tx,ty}], encounters:[{x,y,w,h,chance,enemies,text}], intro` |
+| `quest` | `name, description, start: {how: topic \| gameStart \| enterMap \| afterQuest \| flag, npc, ask, answer, map, quest, flag}, stages: [text \| {id, text, objectives, branches: [{cond: {kind, value}, to}], next, end: complete \| fail, reward}], reward: {xp, gold, item}` |
+| `map` | `name, rows: [...]` or `size: 'medium' \| {w,h}, ground: 'room' \| 'outdoors' \| 'cave' \| 'open' \| 'empty'`; `placements:[{ref,x,y}], exits:[{x,y,to,tx,ty}], encounters:[{x,y,w,h,chance,enemies,text}], areas:[{id,name,x,y,w,h}], intro` |
+| `prop` | `c.prop('chest' \| 'door' \| 'campfire' \| 'bed' \| 'lever' \| 'trap' \| 'barrel' \| 'statue' …, extra)` |
+| story | `c.project.story = { intro: {title, text}, chapters: [{id, title, text, when}], endings: [{id, title, text, when}], flags }` with `when: {event: questStarted \| questDone \| questFailed \| enterMap \| flag, quest, map, flag}` |
 
 Map tile characters: `#` wall, `.` floor, `,` grass, `:` road, `~` water (slow), `W` deep water, `T` tree, `+` doorway, `=` bridge, `X` cave wall, `_` cave floor, space = nothing.
 

@@ -3,6 +3,7 @@
 // Everything here is a thin UI over src/create/Creator.js.
 import { Creator, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, OBJECTIVE_TYPES, MAP_SIZES, MAP_LIMITS, MAP_FILLS, PROP_PRESETS, exampleProject, emptyProject, createStore, newId, slug } from '../../src/index.js';
 import { AsciiRenderer, IsoRenderer, sceneFromMapSpec } from '../../src/render/index.js';
+import { storyUI } from './story.js';
 import { rulesets } from '../../rulesets/index.js';
 
 const RULESETS = { srd5e: rulesets.srd5e, fitd: rulesets.fitd };
@@ -93,6 +94,15 @@ const itemOptions = () => [
 const questOptions = () => [['', '(choose a quest)'], ...P().quests.map((q) => [q.id, q.name])];
 const mapOptions = () => P().maps.map((m) => [m.id, m.name]);
 
+const go = (list, id) => { sel = { list, id }; render(); };
+const story = storyUI({
+  h, options, P, kit, save, itemOptions, go,
+  creator: () => creator,
+  render: () => render(),
+  remove: (list, id) => removeEntry(list, id),
+  renameSelected: (name) => { sel.id = creator.rename(sel.id, name); save(); render(); },
+});
+
 // ======================================================================= what each list looks like
 const LISTS = {
   characters: {
@@ -118,8 +128,9 @@ const LISTS = {
   objects: { title: 'Objects', one: 'object', help: 'Chests, doors, signs, rest spots, levers and traps. Place them on a map in World.',
     add: () => creator.object({ name: 'New Chest', kind: 'chest' }), sub: (s) => OBJECT_KINDS[s.kind]?.label ?? s.kind,
     glyph: (s) => s.glyph || OBJECT_KINDS[s.kind]?.glyph || 'o' },
-  quests: { title: 'Quests', one: 'quest', help: 'A quest is a list of stages. NPC topics and enemies move it along; the last stage pays the reward.',
-    add: () => creator.quest({ name: 'New Quest', stages: ['Do the thing.', 'Done!'] }), sub: (s) => `${s.stages.length} stages`, glyph: () => '?' },
+  quests: { title: 'Quests', one: 'quest', help: 'Stages with objectives (talk, defeat, collect, use, reach a place), branches on the player\'s choices, and endings with rewards.',
+    add: () => creator.quest({ name: 'New Quest', start: { how: 'topic' }, stages: [{ id: 's1', text: 'Do the thing.', objectives: [] }, { id: 's2', text: 'Done!', end: 'complete' }] }),
+    sub: (s) => `${s.stages.length} stages`, glyph: () => '?' },
   maps: { title: 'World', one: 'map', help: 'Paint tiles, place characters/enemies/objects, add exits between maps and random encounter zones.',
     form: true, add: () => creator.map({ name: 'New Map', size: 'small' }), sub: (s) => `${(s.rows[0] ?? '').length}×${s.rows.length}`, glyph: () => '#' },
 };
@@ -281,6 +292,11 @@ function topicsEditor(spec, onChange) {
         (t.action === 'setQuestStage' || t.action === 'completeQuest') && h('div', { class: 'field' }, h('label', {}, 'Only when the quest is at stage # (blank = any)'), h('input', { type: 'number', min: 1, value: t.needStage ?? '', oninput: (e) => { t.needStage = e.target.value; onChange(); } })),
         t.action === 'giveItem' && h('div', { class: 'field' }, h('label', {}, 'Item'), h('select', { onchange: (e) => { t.item = e.target.value; onChange(); } }, options([['', '(choose)'], ...itemOptions()], t.item))),
         t.action === 'giveItem' && h('div', { class: 'field' }, h('label', {}, 'How many'), h('input', { type: 'number', min: 1, value: t.qty ?? 1, oninput: (e) => { t.qty = e.target.value; onChange(); } })),
+        t.action === 'setFlag' && h('div', { class: 'field' }, h('label', {}, 'Story flag to set (quests can branch on it)'), story.flagInput(t.flag, (v) => { t.flag = v; onChange(); })),
+        h('div', { class: 'field' }, h('label', {}, 'Show this topic'), h('div', { class: 'inline' },
+          h('select', { onchange: (e) => { const f = (t.needFlag ?? '').replace(/^!/, ''); t.needFlag = e.target.value === 'always' ? undefined : e.target.value === 'not' ? `!${f}` : f; onChange(); draw(); } },
+            options([['always', 'always'], ['set', 'only if flag is set'], ['not', 'only if flag is NOT set']], t.needFlag === undefined ? 'always' : t.needFlag.startsWith('!') ? 'not' : 'set')),
+          t.needFlag !== undefined ? story.flagInput((t.needFlag ?? '').replace(/^!/, ''), (v) => { t.needFlag = (t.needFlag ?? '').startsWith('!') ? `!${v}` : v; onChange(); }) : null)),
         h('div', { class: 'full' }, h('button', { class: 'danger', onclick: () => { spec.topics.splice(i, 1); onChange(); draw(); } }, 'Remove topic')));
     }),
     h('div', {}, h('button', { onclick: () => { spec.topics.push({ ask: 'Tell me about yourself.', answer: '', action: 'none' }); onChange(); draw(); } }, '+ Add topic')));
@@ -291,7 +307,8 @@ function topicsEditor(spec, onChange) {
 // ======================================================================= sidebar
 function renderNav() {
   const nav = $('nav');
-  nav.replaceChildren();
+  nav.replaceChildren(h('button', { class: `entry storyentry${sel.list === 'story' ? ' sel' : ''}`, onclick: () => go('story', null) },
+    h('span', { class: 'g' }, '📖'), ' Story ', h('small', {}, 'opening, chapters, endings, flags')));
   for (const [list, def] of Object.entries(LISTS)) {
     nav.append(h('h3', {}, `${def.title} (${P()[list].length})`,
       h('button', { title: `Add ${def.one}`, onclick: () => {
@@ -316,6 +333,7 @@ function render() {
   // a different thing was opened: show the top of its form
   const key = `${sel.list}:${sel.id}:${!!sel.creating}`;
   if (key !== lastSel) { lastSel = key; if (ed.getBoundingClientRect().top < 0) scrollTo({ top: 0 }); }
+  if (sel.list === 'story') { mapUI.m = null; ed.append(story.storyEditor()); return; }
   const def = LISTS[sel.list];
   const spec = P()[sel.list].find((s) => s.id === sel.id);
   if (sel.list !== 'maps' || !spec) { mapUI.m = null; }
@@ -327,6 +345,7 @@ function render() {
   }
   ed.append(h('h2', {}, spec.name || spec.id), h('p', { class: 'help' }, def.help, h('br'), h('small', {}, `id: ${spec.id}`)));
   if (sel.list === 'maps') { ed.append(mapEditor(spec)); return; }
+  if (sel.list === 'quests') { ed.append(story.questEditor(spec)); return; }
 
   const grid = h('div', { class: 'grid' });
   const onChange = (f) => {
@@ -343,6 +362,13 @@ function render() {
     grid.append(h('div', { class: `field${f.wide ? ' wide' : ''}` }, h('label', {}, f.label), input));
   }
   ed.append(grid);
+  const uses = creator.usages(spec.id);
+  if (uses.length) {
+    ed.append(h('h3', {}, 'Used by'), h('div', { class: 'rows usedby' }, uses.map((u) => h('div', { class: 'row' },
+      h('span', { class: 'grow' }, h('b', {}, u.where), ` · ${u.what}`), h('button', { onclick: () => go(u.list, u.id) }, 'Open')))));
+  } else if (['characters', 'enemies', 'objects'].includes(sel.list)) {
+    ed.append(h('p', { class: 'help' }, `Not placed on any map yet: open a map in World and pick "${spec.name}" under Place.`));
+  }
   ed.append(h('details', {}, h('summary', {}, 'Preview: what the engine will get'), h('div', { class: 'preview' }, previewOf(sel.list, spec))));
   ed.append(h('p', {}, h('button', { class: 'danger', onclick: () => removeEntry(sel.list, spec.id) }, `Delete ${def.one}`)));
 }
@@ -737,7 +763,9 @@ function validate() {
   st.className = problems.length ? 'bad' : 'ok';
   st.replaceChildren(problems.length
     ? h('div', {}, `⚠ ${problems.length} thing${problems.length > 1 ? 's' : ''} to fix before playing:`, h('ul', {}, problems.slice(0, 8).map((p) => h('li', {}, p))))
-    : h('div', {}, `✔ Ready to play: ${P().characters.length} characters, ${P().enemies.length} enemies, ${P().maps.length} maps (${creator.ruleset.name}).`));
+    : h('div', {}, `✔ Ready to play: ${P().characters.length} characters, ${P().enemies.length} enemies, ${P().quests.length} quests, ${P().maps.length} maps (${creator.ruleset.name}).`));
+  const hints = problems.length ? [] : creator.warnings();
+  if (hints.length) st.append(h('details', { class: 'warn' }, h('summary', {}, `💡 ${hints.length} hint${hints.length > 1 ? 's' : ''} (the game runs, but check these)`), h('ul', {}, hints.slice(0, 12).map((p) => h('li', {}, p)))));
   if (cloud && P().gameId) {
     const url = new URL(`../../examples/web/?game=${encodeURIComponent(P().gameId)}`, location.href).href;
     st.append(h('div', {}, 'Share link (updated each time you press ▶ Play): ', h('a', { href: url, target: '_blank' }, url)));

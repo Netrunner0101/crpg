@@ -629,7 +629,7 @@ export class Creator {
     (c.topics ?? []).forEach((topic, i) => {
       const id = `t${i + 1}`;
       const { effects, cond } = this.topicAction(c, topic, i);
-      const needFlag = topic.needFlag ? (topic.needFlag.startsWith('!') ? `!flags.${flagId(topic.needFlag.slice(1))}` : `flags.${flagId(topic.needFlag)}`) : null;
+      const needFlag = topic.needFlag && topic.needFlag.replace(/^!/, '') ? (topic.needFlag.startsWith('!') ? `!flags.${flagId(topic.needFlag.slice(1))}` : `flags.${flagId(topic.needFlag)}`) : null;
       const condition = [topic.if, cond, needFlag].filter(Boolean).map((x) => `(${x})`).join(' && ') || undefined;
       if (topic.action === 'fight') {
         nodes[id] = { text: topic.answer || 'Then we fight!', options: [{ text: '(Fight!)', do: effects, end: true }] };
@@ -939,7 +939,7 @@ export class Creator {
   allFlags() {
     const p = this.project;
     const set = new Set((p.story?.flags ?? []).map((f) => flagId(f.id ?? f.name ?? f)));
-    for (const c of p.characters) for (const t of c.topics ?? []) { if (t.action === 'setFlag' && t.flag) set.add(flagId(t.flag)); if (t.needFlag) set.add(flagId(t.needFlag.replace(/^!/, ''))); }
+    for (const c of p.characters) for (const t of c.topics ?? []) { if (t.action === 'setFlag' && t.flag) set.add(flagId(t.flag)); if (t.needFlag?.replace(/^!/, '')) set.add(flagId(t.needFlag.replace(/^!/, ''))); }
     for (const q of p.quests) {
       if (q.start?.flag) set.add(flagId(q.start.flag));
       for (const st of q.stages ?? []) {

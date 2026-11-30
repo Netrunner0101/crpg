@@ -40,6 +40,8 @@ async function newGame(save) {
     $('log').append(div);
     $('log').scrollTop = 1e9;
   });
+  storyQueue = [];
+  engine.events.on('story:beat', ({ beat }) => { if (beat.title || beat.text) storyQueue.push(beat); });
   if (save) engine.load(save);
   else engine.newGame();
   renderer?.resetMemory?.();
@@ -103,10 +105,12 @@ function drawParty() {
     return `<div><b>${esc(p.name)}</b> · L${p.level} · ${bars} · ${stats}
       ${conds ? `<span class="hint"> [${esc(conds)}]</span>` : ''}</div>
       <div class="bar"><i style="width:${100 * vitality(engine, p)}%"></i></div>`;
-  }).join('') + `<div class="hint">${Object.entries(engine.state.quests).map(([id, q]) => {
+  }).join('') + `<div class="hint journal">${Object.entries(engine.state.quests).map(([id, q]) => {
     const def = engine.quests.get(id);
-    return `${q.done ? '✔' : '•'} ${esc(def.name)}: ${esc(def.stages[q.stage].text)}`;
-  }).join('<br>')}</div><div class="hint">${Object.values(engine.state.clocks ?? {}).filter((c) => !c.done)
+    const mark = q.done ? '✔' : q.failed ? '✖' : '•';
+    const obs = engine.story.objectives(id).map((o) => `<div class="obj${o.done ? ' done' : ''}">${o.done ? '☑' : '☐'} ${esc(o.text)}${o.need > 1 ? ` (${o.count}/${o.need})` : ''}${o.optional ? ' <i>(optional)</i>' : ''}</div>`).join('');
+    return `<div class="quest${q.done || q.failed ? ' over' : ''}">${mark} <b>${esc(def.name)}</b>: ${esc(engine.interpolate(def.stages[q.stage].text))}${obs}</div>`;
+  }).join('')}</div><div class="hint">${Object.values(engine.state.clocks ?? {}).filter((c) => !c.done)
     .map((c) => `◔ ${esc(c.label)} ${'■'.repeat(c.filled)}${'□'.repeat(c.segments - c.filled)}`).join('<br>')}</div>
     <div class="hint">${esc(engine.ruleset.name)} · ${esc(engine.difficulty.label)} ·
       ${custom ? `custom game: ${esc(custom.name ?? custom.id)} · <a href="../../tools/creator/" style="color:inherit">back to the Creator</a>` : `<a href="?ruleset=srd5e&difficulty=${difficulty}" style="color:inherit">5e</a> /
@@ -160,6 +164,25 @@ function drawContext() {
   box.innerHTML = `<span class="hint">Exploring. ${custom ? esc(custom.description ?? '') : 'Find Elder Maren in the village square.'}</span>`;
 }
 
+// ------------------------------------------------------------ story cards
+// Story beats (the opening, chapters, endings) appear as a card over the map.
+let storyQueue = [];
+function drawStory() {
+  const box = $('storycard');
+  const beat = storyQueue[0];
+  if (!beat) { box.hidden = true; return; }
+  box.hidden = false;
+  box.className = beat.ending ? 'ending' : '';
+  box.innerHTML = `<div class="inner">${beat.title ? `<h2>${esc(engine.interpolate(beat.title))}</h2>` : ''}
+    ${beat.text ? `<p>${esc(engine.interpolate(beat.text))}</p>` : ''}<div class="btns"></div></div>`;
+  const btns = box.querySelector('.btns');
+  const close = () => { storyQueue.shift(); render(); };
+  if (beat.ending) {
+    btns.append(button('Keep exploring', close), button('Play again', () => { storyQueue = []; newGame(); }));
+  } else btns.append(button('Continue', close));
+  btns.querySelector('button')?.focus();
+}
+
 function render() {
   if (engine.combat) {
     engine.combat.runAI(); // monsters act until it's the player's turn
@@ -168,6 +191,7 @@ function render() {
   drawMap();
   drawParty();
   drawContext();
+  drawStory();
 }
 
 function act(fn) {
@@ -192,6 +216,7 @@ function gridDir(key) {
 addEventListener('keydown', (ev) => {
   if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
   if (ev.key === 'v' || ev.key === 'V') { setView(viewMode === 'iso' ? 'ascii' : 'iso'); return; }
+  if (storyQueue.length) { if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape') { ev.preventDefault(); storyQueue.shift(); render(); } return; }
   const dir = gridDir(ev.key);
   if (!dir) return;
   ev.preventDefault();

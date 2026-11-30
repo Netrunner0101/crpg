@@ -64,6 +64,58 @@ export const TOPIC_ACTIONS = {
 
 export const ROLES = { player: 'Player character', companion: 'Companion (can join)', npc: 'NPC' };
 
+/**
+ * Quest objectives: what the player must do to finish a stage. Each one
+ * links the quest to a thing in the game (`ref`) or a place (`map` + `area`).
+ */
+export const OBJECTIVE_TYPES = {
+  talk: { label: 'Talk to someone', verb: 'talk to', ref: 'characters' },
+  defeat: { label: 'Defeat enemies', verb: 'defeat', ref: 'enemies', qty: true },
+  collect: { label: 'Carry an item', verb: 'collect', ref: 'items', qty: true },
+  use: { label: 'Use an object', verb: 'use', ref: 'objects' },
+  reach: { label: 'Reach a place', verb: 'reach', place: true },
+  flag: { label: 'A story flag is set', verb: 'story flag', flag: true },
+};
+
+/** Map size presets for new maps (tiles). */
+export const MAP_SIZES = {
+  tiny: { label: 'Tiny room (12×10)', w: 12, h: 10 },
+  small: { label: 'Small (20×14)', w: 20, h: 14 },
+  medium: { label: 'Medium (32×24)', w: 32, h: 24 },
+  large: { label: 'Large (48×36)', w: 48, h: 36 },
+  huge: { label: 'Huge (64×48)', w: 64, h: 48 },
+};
+export const MAP_LIMITS = { minW: 5, minH: 5, maxW: 128, maxH: 96 };
+
+/** Ground to start a new map with. `border` is the edge tile ('' = none). */
+export const MAP_FILLS = {
+  room: { label: 'Room: floor with walls', fill: '.', border: '#' },
+  outdoors: { label: 'Outdoors: grass with trees around', fill: ',', border: 'T' },
+  cave: { label: 'Cave: cave floor with rock', fill: '_', border: 'X' },
+  open: { label: 'Open floor (no walls)', fill: '.', border: '' },
+  empty: { label: 'Empty (nothing; paint it yourself)', fill: ' ', border: '' },
+};
+
+/** Ready-made objects to drop on a map in one click. */
+export const PROP_PRESETS = {
+  chest: { name: 'Chest', kind: 'chest', gold: 10 },
+  door: { name: 'Door', kind: 'door' },
+  locked_door: { name: 'Locked Door', kind: 'door', key: '' },
+  sign: { name: 'Sign', kind: 'sign', text: 'Welcome, traveller.' },
+  campfire: { name: 'Campfire', kind: 'shrine', rest: 'short', text: 'You rest by the fire.' },
+  bed: { name: 'Bed', kind: 'shrine', rest: 'long', glyph: '&', color: '#85c1e9', text: 'You sleep soundly.' },
+  lever: { name: 'Lever', kind: 'lever' },
+  trap: { name: 'Spike Trap', kind: 'trap', damage: '1d6' },
+  barrel: { name: 'Barrel', kind: 'decoration', glyph: 'o', color: '#a0703a', text: 'A barrel of something.' },
+  statue: { name: 'Statue', kind: 'decoration', glyph: 'o', color: '#aab7b8', text: 'An old weathered statue.' },
+};
+
+/** Rows for a new w×h map filled with `fill`, edged with `border`. */
+export function blankRows(w, h, { fill = '.', border = '#' } = {}) {
+  return Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) =>
+    (border && (x === 0 || y === 0 || x === w - 1 || y === h - 1) ? border : fill)).join(''));
+}
+
 /** "Old Chest #2" → "old_chest_2" */
 export function slug(text, fallback = 'thing') {
   let s = String(text ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
@@ -78,6 +130,7 @@ export function emptyProject(rulesetId = 'srd5e', name = 'My Adventure') {
 
 const LISTS = ['characters', 'enemies', 'weapons', 'armor', 'items', 'objects', 'quests', 'maps'];
 const list = (v) => (Array.isArray(v) ? v : v ? String(v).split(',').map((x) => x.trim()).filter(Boolean) : []);
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const num = (v, d = 0) => (v === '' || v === undefined || v === null || Number.isNaN(Number(v)) ? d : Number(v));
 
 export class Creator {
@@ -149,6 +202,47 @@ export class Creator {
     return id;
   }
 
+  /**
+   * Where is this thing used? Returns [{ where, what, list, id }] so editors
+   * can show "Used by: Goblin Cave, stage 2 (defeat ×3)" and link back.
+   */
+  usages(id) {
+    const p = this.project;
+    const out = [];
+    const add = (list, owner, what) => out.push({ list, id: owner.id, where: owner.name || owner.id, what });
+    for (const m of p.maps) {
+      const n = (m.placements ?? []).filter((pl) => pl.ref === id).length;
+      if (n) add('maps', m, n > 1 ? `placed ×${n}` : 'placed');
+      if ((m.exits ?? []).some((ex) => ex.to === id)) add('maps', m, 'exit leads here');
+      if ((m.encounters ?? []).some((enc) => (enc.enemies ?? []).includes(id))) add('maps', m, 'random encounter');
+    }
+    for (const c of [...p.characters, ...p.enemies]) {
+      if (c.weapon === id || c.armor === id) add(p.characters.includes(c) ? 'characters' : 'enemies', c, 'equipped');
+      if ([...(c.items ?? []), ...(c.loot ?? [])].some((it) => (it.item ?? it.id) === id)) add(p.characters.includes(c) ? 'characters' : 'enemies', c, 'carries / drops it');
+      for (const t of c.topics ?? []) {
+        if (t.quest === id) add('characters', c, `topic "${t.ask}": ${TOPIC_ACTIONS[t.action] ?? t.action}`);
+        if (t.item === id) add('characters', c, `topic "${t.ask}": gives it`);
+      }
+      if (c.onDefeat?.quest === id) add('enemies', c, `defeating it moves the quest to stage ${c.onDefeat.stage || 1}`);
+    }
+    for (const o of p.objects) {
+      if (o.key === id) add('objects', o, 'needs it as a key');
+      if ((o.loot ?? []).some((l) => l.item === id)) add('objects', o, 'contains it');
+    }
+    for (const q of p.quests) {
+      if (q.reward?.item === id) add('quests', q, 'reward');
+      if (q.giver === id) add('quests', q, 'gives this quest');
+      (q.stages ?? []).forEach((st, i) => {
+        if (typeof st !== 'object') return;
+        for (const ob of st.objectives ?? []) {
+          if (ob.ref === id || ob.map === id) add('quests', q, `stage ${i + 1}: ${OBJECTIVE_TYPES[ob.type]?.verb ?? ob.type}${num(ob.qty, 1) > 1 ? ` ×${ob.qty}` : ''}`);
+        }
+        if (st.reward?.item === id) add('quests', q, `stage ${i + 1}: reward`);
+      });
+    }
+    return out;
+  }
+
   /** { name, class, level, glyph, color, weapon, armor, gold, items, greeting, topics } */
   player(spec) { return this.add('characters', { role: 'player', level: 1, glyph: '@', color: '#ffffff', ...spec }); }
   /** like player, plus { cost } gold to recruit (0 = joins for free) */
@@ -169,8 +263,68 @@ export class Creator {
   object(spec) { return this.add('objects', { kind: 'chest', ...spec }); }
   /** { name, stages: ['Find the bandits', 'Return to the mayor'], reward: { xp, gold, item } } */
   quest(spec) { return this.add('quests', { stages: [], reward: {}, ...spec }); }
-  /** { name, rows: [...], placements: [{ref, x, y}], exits: [{x, y, to, tx, ty}], encounters: [{x,y,w,h,chance,enemies}], intro } */
-  map(spec) { return this.add('maps', { rows: [], placements: [], exits: [], encounters: [], ...spec }); }
+  /**
+   * { name, rows: [...], placements: [{ref, x, y}], exits: [{x, y, to, tx, ty}], encounters: [{x,y,w,h,chance,enemies}],
+   *   areas: [{id, name, x, y, w, h}], intro }
+   * Instead of rows you may give { size: 'medium' | {w, h}, ground: 'room' | 'outdoors' | 'cave' | 'open' | 'empty' }.
+   */
+  map(spec) {
+    let rows = spec.rows;
+    if (!rows?.length) {
+      const size = typeof spec.size === 'object' ? spec.size : MAP_SIZES[spec.size ?? 'small'] ?? MAP_SIZES.small;
+      rows = blankRows(clamp(num(size.w, 20), MAP_LIMITS.minW, MAP_LIMITS.maxW), clamp(num(size.h, 14), MAP_LIMITS.minH, MAP_LIMITS.maxH),
+        MAP_FILLS[spec.ground ?? 'room'] ?? MAP_FILLS.room);
+    }
+    const { size, ground, ...rest } = spec;
+    return this.add('maps', { placements: [], exits: [], encounters: [], areas: [], ...rest, rows });
+  }
+
+  /** Drop a ready-made object (see PROP_PRESETS) into the project; returns its spec. */
+  prop(preset, extra = {}) {
+    const p = PROP_PRESETS[preset];
+    if (!p) throw new Error(`Unknown prop "${preset}"`);
+    return this.object({ ...structuredClone(p), ...extra });
+  }
+
+  /**
+   * Change a map's size. `anchor` says which part stays put: 'top-left' (grow
+   * right/down) or 'center' (grow on all sides). New tiles use `fill`.
+   * Placements, exits, encounter zones and areas move with the map and
+   * anything that falls outside is dropped.
+   */
+  resizeMap(mapId, w, h, { anchor = 'top-left', fill = '.' } = {}) {
+    const m = this.project.maps.find((x) => x.id === mapId);
+    if (!m) throw new Error(`Unknown map "${mapId}"`);
+    w = clamp(num(w, 20), MAP_LIMITS.minW, MAP_LIMITS.maxW);
+    h = clamp(num(h, 14), MAP_LIMITS.minH, MAP_LIMITS.maxH);
+    const old = this.normalizeRows(m);
+    const ow = old[0]?.length ?? 0; const oh = old.length;
+    const dx = anchor === 'center' ? Math.floor((w - ow) / 2) : 0;
+    const dy = anchor === 'center' ? Math.floor((h - oh) / 2) : 0;
+    m.rows = Array.from({ length: h }, (_, y) => Array.from({ length: w }, (_, x) => {
+      const ch = old[y - dy]?.[x - dx];
+      return ch === undefined ? fill : ch;
+    }).join(''));
+    const inside = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
+    const shift = (o) => { o.x = num(o.x) + dx; o.y = num(o.y) + dy; return o; };
+    m.placements = (m.placements ?? []).map(shift).filter((p) => inside(p.x, p.y));
+    m.exits = (m.exits ?? []).map(shift).filter((p) => inside(p.x, p.y));
+    for (const key of ['encounters', 'areas']) {
+      m[key] = (m[key] ?? []).map(shift).map((r) => {
+        const x2 = Math.min(w, r.x + num(r.w, 1)); const y2 = Math.min(h, r.y + num(r.h, 1));
+        r.x = Math.max(0, r.x); r.y = Math.max(0, r.y); r.w = x2 - r.x; r.h = y2 - r.y;
+        return r;
+      }).filter((r) => r.w > 0 && r.h > 0);
+    }
+    // exits on other maps that arrive here move too
+    for (const other of this.project.maps) {
+      for (const ex of other.exits ?? []) {
+        if (ex.to !== m.id) continue;
+        ex.tx = clamp(num(ex.tx) + dx, 0, w - 1); ex.ty = clamp(num(ex.ty) + dy, 0, h - 1);
+      }
+    }
+    return m;
+  }
 
   // ------------------------------------------------------------ build
 

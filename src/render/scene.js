@@ -58,3 +58,41 @@ export function sceneFromEngine(engine, { targets = [], path = null, fog = true 
     path,
   };
 }
+
+/**
+ * Build a scene from a Creator map spec, for the map painter. Needs the
+ * Creator (to look up what each placement is) and the tile palette.
+ */
+export function sceneFromMapSpec(creator, m, { palette, objectKinds = {}, highlight = null } = {}) {
+  const rows = creator.normalizeRows(m);
+  const height = rows.length;
+  const width = rows[0]?.length ?? 0;
+  const tiles = {};
+  for (const [ch, t] of Object.entries(palette)) tiles[ch] = t;
+  const entities = [];
+  for (const pl of m.placements ?? []) {
+    const hit = creator.find(pl.ref);
+    if (!hit) continue;
+    const { list, spec } = hit;
+    let kind = 'npc'; let glyph = spec.glyph || spec.name?.[0] || '?'; let color = spec.color;
+    if (list === 'characters') kind = spec.role === 'player' ? 'start' : spec.role === 'companion' ? 'ally' : 'npc';
+    else if (list === 'enemies') { kind = 'enemy'; glyph = spec.glyph || spec.name?.[0]?.toLowerCase() || 'e'; color ||= '#e74c3c'; }
+    else if (list === 'objects') { kind = 'object'; glyph = spec.glyph || objectKinds[spec.kind]?.glyph || 'o'; color ||= objectKinds[spec.kind]?.color; }
+    entities.push({ key: `${pl.ref}@${pl.x},${pl.y}`, ref: pl.ref, x: pl.x, y: pl.y, glyph, color: color || '#f5cba7', name: spec.name, kind,
+      target: highlight === pl.ref });
+  }
+  const overlays = [
+    ...(m.exits ?? []).map((ex) => ({ kind: 'exit', x: ex.x, y: ex.y, w: 1, h: 1 })),
+    ...(m.encounters ?? []).map((enc) => ({ kind: 'zone', x: enc.x, y: enc.y, w: enc.w, h: enc.h, label: `ambush ${enc.chance ?? 10}%` })),
+    ...(m.areas ?? []).map((a) => ({ kind: 'area', x: a.x, y: a.y, w: a.w, h: a.h, label: a.name || a.id })),
+  ];
+  return {
+    mapId: `creator:${m.id}`, name: m.name, width, height,
+    tileAt: (x, y) => {
+      const ch = rows[y]?.[x];
+      if (ch === undefined) return null;
+      return tiles[ch] ?? tiles['.'];
+    },
+    entities, overlays, focus: null, eyes: null, path: null,
+  };
+}

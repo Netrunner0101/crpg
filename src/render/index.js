@@ -2,5 +2,5 @@
 // Kept out of src/index.js so the engine core stays free of DOM code.
 export { AsciiRenderer } from './AsciiRenderer.js';
 export { IsoRenderer } from './IsoRenderer.js';
-export { sceneFromEngine, entityKind } from './scene.js';
+export { sceneFromEngine, sceneFromMapSpec, entityKind } from './scene.js';
 export * from './iso.js';

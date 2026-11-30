@@ -999,14 +999,110 @@
       "ai": {
         "priority": 4
       }
+    },
+    "combo_strike": {
+      "name": "Combo Strike (support A)",
+      "target": "enemy",
+      "range": "self.equipped('weapon').range ?? 1",
+      "cost": {
+        "action": 1
+      },
+      "requires": "comboReady(self)",
+      "check": {
+        "id": "attack",
+        "bonus": "self.atk_bonus + 2",
+        "dc": "target.defense",
+        "adv": 1,
+        "ranged": "self.equipped('weapon').ranged ?? false"
+      },
+      "on": {
+        "success": [
+          {
+            "type": "damage",
+            "amount": "max(1, roll((self.equipped('weapon').damage ?? '1d4')) + roll((self.equipped('weapon').damage ?? '1d4')) + self.atk_mod)",
+            "damageType": "self.equipped('weapon').damageType ?? 'blunt'"
+          }
+        ],
+        "critical": [
+          {
+            "type": "damage",
+            "amount": "max(1, roll((self.equipped('weapon').damage ?? '1d4')) * 4 + self.atk_mod)",
+            "damageType": "self.equipped('weapon').damageType ?? 'blunt'"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "applyCondition",
+          "condition": "combo_used",
+          "on": "self"
+        },
+        {
+          "type": "log",
+          "text": "{self.name} and their partner pull off a combo they definitely rehearsed!"
+        }
+      ],
+      "ai": {
+        "priority": 5
+      }
     }
   },
   "conditions": {
+    "combo_used": {
+      "name": "combo spent",
+      "endsWithCombat": true
+    },
     "cut_used": {
       "name": "recharging",
       "duration": 3,
       "tickOn": "turnStart",
       "endsWithCombat": true
+    }
+  },
+  "checks": {
+    "persuasion": {
+      "defaults": {
+        "bonus": 0,
+        "dc": 12,
+        "adv": 0,
+        "dis": 0
+      },
+      "let": {
+        "edge": "adv",
+        "setback": "dis"
+      },
+      "roll": "(edge > 0 && setback == 0 ? 2d20kh1 : setback > 0 && edge == 0 ? 2d20kl1 : 1d20) + self.persuasion + bonus + spentPP()",
+      "target": "dc"
+    },
+    "deceit": {
+      "defaults": {
+        "bonus": 0,
+        "dc": 12,
+        "adv": 0,
+        "dis": 0
+      },
+      "let": {
+        "edge": "adv",
+        "setback": "dis"
+      },
+      "roll": "(edge > 0 && setback == 0 ? 2d20kh1 : setback > 0 && edge == 0 ? 2d20kl1 : 1d20) + self.deceit + bonus + spentPP()",
+      "target": "dc"
+    },
+    "tech": {
+      "defaults": {
+        "bonus": 0,
+        "dc": 12
+      },
+      "roll": "1d20 + self.tech + bonus",
+      "target": "dc"
+    },
+    "street_smarts": {
+      "defaults": {
+        "bonus": 0,
+        "dc": 12
+      },
+      "roll": "1d20 + self.street_smarts + bonus",
+      "target": "dc"
     }
   },
   "templates": {

@@ -30,6 +30,9 @@
       "tags": [
         "companion"
       ],
+      "actions": [
+        "combo_strike"
+      ],
       "meta": {
         "synergyTags": [
           "military",
@@ -77,6 +80,9 @@
       "tags": [
         "companion"
       ],
+      "actions": [
+        "combo_strike"
+      ],
       "meta": {
         "synergyTags": [
           "showbiz",
@@ -116,6 +122,9 @@
       "dialogue": "candy",
       "tags": [
         "companion"
+      ],
+      "actions": [
+        "combo_strike"
       ],
       "meta": {
         "synergyTags": [
@@ -162,6 +171,9 @@
       "tags": [
         "companion"
       ],
+      "actions": [
+        "combo_strike"
+      ],
       "meta": {
         "synergyTags": [
           "military",
@@ -206,6 +218,9 @@
       "tags": [
         "companion"
       ],
+      "actions": [
+        "combo_strike"
+      ],
       "meta": {
         "synergyTags": [
           "fame",
@@ -246,6 +261,9 @@
       "dialogue": "gerald",
       "tags": [
         "companion"
+      ],
+      "actions": [
+        "combo_strike"
       ],
       "meta": {
         "synergyTags": [

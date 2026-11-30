@@ -16,6 +16,9 @@ import { systems } from './systems/index.js';
 /** Content modules, in load order. */
 export const CONTENT = ['core.json', 'companions.json', 'bunker.json'];
 
+/** Data files for the systems (not engine modules). */
+export const DATA = ['death_lines.json'];
+
 export const DEFAULT_DIFFICULTY = 'hard';
 
 /** Read a content file: fs in Node, fetch in the browser. */
@@ -36,6 +39,7 @@ export async function loadGame(engine, read = defaultRead) {
     data[file] = mod;
     engine.loadModule(mod);
   }
+  for (const file of DATA) data[file] = await read(file);
   for (const sys of systems) engine.use(sys.plugin(data));
   return engine;
 }

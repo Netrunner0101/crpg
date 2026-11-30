@@ -37,6 +37,15 @@ export function clear(engine, ...refs) {
 }
 
 const YES = ['Want to come with me?', 'Welcome aboard', "Let's go."];
+
+/** Pick the strongest living foursome: the hero, a medic if there is one, then the toughest. */
+export function lineup(engine) {
+  const { party } = engine.eotw;
+  const alive = engine.party.slice(1).filter((m) => !m.hasTag('dead'));
+  const score = (m) => m.resourceMax('hp') + m.level * 5 + (m.hasTag('medic') ? 100 : 0) + (m.meta?.supportPartner && alive.some((o) => o.id === m.meta.supportPartner) ? 10 : 0);
+  const best = [...alive].sort((a, b) => score(b) - score(a)).slice(0, party.maxActive - 1);
+  for (const m of best) party.activate(m);
+}
 const PASS = (...alts) => alts; // a list of alternatives for one pick
 
 /** Podium: recruit Roxy and Gerald, the three favors, the debate, expose Vancey. */
@@ -157,8 +166,49 @@ export function playFortBytes(engine) {
   chat(engine, 'drill_sergeant', ['Line them up.']);
   autoBattle(engine);
   bunk();
+  lineup(engine);
+  bunk();
   chat(engine, 'adjutant_pratt', ["I'll see the General.", 'Bye.']);
   chat(engine, 'general_hack', ['What is Operation Reboot?', 'Your coup ends here', 'Bring it.']);
   autoBattle(engine);
+  return engine;
+}
+
+/** The Abandoned Lab: the three logs and Dr. Null's mainframe. */
+export function playLab(engine) {
+  if (engine.world.map.id !== 'lab') engine.world.enter('lab', 4, 21);
+  clear(engine, 'failed_experiment');
+  use(engine, 'lab_recorder', ['Stop the tape.']);
+  clear(engine, 'lab_drone');
+  use(engine, 'lab_cot');
+  use(engine, 'lab_terminal_a', ['Log off.']);
+  use(engine, 'lab_coat_rack');
+  use(engine, 'cryo_manifest', ['Somebody came looking.']);
+  use(engine, 'null_mainframe', ['Cross-reference everything.', "They're alive."]);
+  return engine;
+}
+
+/** The Hidden Facility: the airlock, the security hall, Dr. Null, and the reactor. */
+export function playFacility(engine, choice = 'destroy') {
+  if (engine.world.map.id !== 'facility') engine.world.enter('facility', 18, 26);
+  walkTo(engine, 17, 25);
+  engine.world.moveParty(0, -1); // the airlock
+  walkTo(engine, 17, 23);
+  clear(engine, 'facility_drone', 'malfunctioning_turret');
+  use(engine, 'hydroponics');
+  chat(engine, 'dr_petri', ['Why did you all do it?', 'Bye.']);
+  walkTo(engine, 17, 6);
+  autoBattle(engine);
+  clear(engine, 'facility_drone');
+  const cot = engine.world.entitiesOnMap().find((e) => e.template === 'prop_cot' && e.position.y < 18);
+  lineup(engine);
+  use(engine, cot.id);
+  if (choice === 'join') {
+    chat(engine, 'ada_null', ['You started the war.', 'And the people who died?', 'Join you.', 'Where do I sign?']);
+    return engine;
+  }
+  chat(engine, 'ada_null', ['You started the war.', 'And the people who died?', choice === 'expose' ? 'Expose you.' : 'Destroy this place.', 'Fight.']);
+  if (choice === 'expose') use(engine, 'broadcast_console', ['Everything.']);
+  else use(engine, 'reactor_console', ['Destroy the facility.']);
   return engine;
 }

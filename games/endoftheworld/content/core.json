@@ -172,6 +172,16 @@
       "opaque": true,
       "glyph": "L",
       "color": "#c0392b"
+    },
+    "hydro_grass": {
+      "passable": true,
+      "glyph": "\"",
+      "color": "#2ecc71"
+    },
+    "ice": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#d6eaf8"
     }
   },
   "items": {

@@ -1,1 +1,185 @@
-# crpg
+# crpg: an open, rules-agnostic CRPG engine
+
+A small JavaScript engine for **computer RPGs that play like tabletop games**. The engine core knows nothing about strength, armor class or hit points. **You define the game system as data**, and the engine runs it: dice, checks, character sheets, turn-based tactical combat, maps, dialogue, quests and saving.
+
+![Browser demo: wolves ambush the party in the tall grass](docs/screenshot.png)
+
+- **Bring your own rules.** Ships with full **5e SRD** rules (advantage, death saves, concentration, opportunity attacks, spell slots, SRD conditions) and **Forged in the Dark** (Blades in the Dark SRD: action rolls, position & effect, stress, harm, clocks), plus small d20/2d6 examples. All run on the same core. See [docs/RULESETS.md](docs/RULESETS.md).
+- **Modern features:** progress clocks, short/long rests, difficulty settings (story → hard), reactions, rules "packs" that patch content per ruleset.
+- **Easy creation.** A visual **Creator** (`tools/creator/`) to make characters, companions, NPCs, enemies, weapons, armor, items, objects, quests and maps with forms and a map painter, then ▶ Play or export. The same thing is available as a simple API: `new Creator(ruleset).enemy({ name: 'Ogre', tier: 'elite', level: 3 })`. See [docs/CREATOR.md](docs/CREATOR.md).
+- **Content is JSON.** Items, monsters, classes, maps, dialogue and quests contain no code, so they can be validated, saved and modded. See the sample adventure in [`examples/adventure/ashfall.json`](examples/adventure/ashfall.json).
+- **One language for "something happens":** *effects*. Triggers, dialogue choices, attack results, potions, poison ticks and rewards all run lists like `[{type:'damage', amount:'2d6+self.str_mod'}]`.
+- **A safe formula language** for rules: `"1d20 + self.atk_bonus >= target.ac"`, `"4d6kh3"`, `"self.hasTag('undead') ? 2 : 1"`.
+- **Headless core.** A terminal UI and a browser UI are included as thin views, and the test suite plays the whole sample adventure with no UI.
+- **No dependencies or build step.** It uses plain ES modules and runs in Node ≥ 18 and modern browsers.
+
+This design grew out of an analysis of [GemRPG](https://github.com/reedpa/GemRPG). See [docs/GEMRPG_ANALYSIS.md](docs/GEMRPG_ANALYSIS.md) for what was kept and what was redesigned.
+
+## Try it
+
+```bash
+npm test
+```
+
+```bash
+node examples/cli.js --ruleset srd5e
+```
+
+```bash
+node examples/cli.js --ruleset fitd --difficulty story
+```
+
+Web app: landing page, Creator and player (the same server Railway runs):
+
+```bash
+npm start
+```
+
+Then open <http://localhost:8080>: the **Creator** is at <http://localhost:8080/tools/creator/> to make your own game, or play the sample at <http://localhost:8080/examples/web/?ruleset=srd5e> (or `?ruleset=fitd&difficulty=easy`).
+
+## 30-second tour
+
+```js
+import { Engine } from './src/index.js';
+import d20 from './rulesets/d20.js';
+
+const engine = new Engine({ ruleset: d20, seed: 42 });
+engine.loadModule({
+  items:     { axe: { name: 'Axe', slot: 'weapon', damage: '1d12' } },
+  templates: {
+    barbarian: { name: 'Korga', attributes: { str: 17, con: 16, hd: 12 }, equipment: { weapon: 'axe' } },
+    ogre:      { name: 'Ogre', faction: 'enemy', attributes: { str: 19, hd: 10 }, level: 4,
+                 rewards: [{ type: 'giveXP', amount: 450 }] },
+  },
+});
+
+const korga = engine.createEntity('barbarian');
+engine.addToParty(korga);
+engine.events.on('log', ({ text }) => console.log(text));
+
+const fight = engine.startCombat({ enemies: ['ogre'] });
+fight.runAI();                       // monsters act until it's your turn
+fight.perform(korga, 'attack', fight.sides.enemy[0]);
+fight.endTurn();
+```
+
+## Hosting
+
+Ready for **Railway**: `npm start`, a `/health` check and `railway.json` are included. There are no dependencies and no build step. Optional **Supabase** storage keeps Creator projects, published games (share links) and saves in Postgres with Row Level Security; set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. See [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Make your own game system
+
+A ruleset is a plain object. Here is a complete, working percentile system:
+
+```js
+export default {
+  id: 'd100',
+  attributes: { skill: { default: 40 }, body: { default: 10 } },
+  resources:  { hp: { max: 'body' } },
+  checks: {
+    percentile: { roll: 'd%', target: 'self.skill + bonus', compare: '<=', defaults: { bonus: 0 },
+                  critical: 'natural <= floor(self.skill / 5)', fumble: 'natural >= 96' },
+  },
+  combat:  { initiative: 'self.skill', turn: { action: 1 } },
+  actions: { punch: { name: 'Punch', target: 'enemy', cost: { action: 1 }, check: { id: 'percentile' },
+                      on: { success: [{ type: 'damage', amount: '1d3' }], critical: [{ type: 'damage', amount: '6' }] } } },
+  defaultActions: ['punch'],
+};
+```
+
+What a ruleset can define:
+
+| Concept | Ruleset key | Examples |
+|---|---|---|
+| Character sheet | `attributes`, `derived` | `str: {default: 10}`, `str_mod: 'floor((str-10)/2)'` |
+| Pools | `resources` | HP, MP, stress, sanity, hope… with `max` formulas |
+| Dice mechanics | `checks` | roll ≥ DC, roll-under, PbtA bands, advantage `2d20kh1`, dice pools |
+| Turn economy | `combat.turn` | `{action:1, bonus:1, move:'self.speed'}` or `{ap: 'self.ap'}` |
+| Initiative | `combat.initiative`, `initiativeMode` | per-creature or side-by-side |
+| Damage pipeline | `damageFormula`, events | armor soak, resistances, criticals |
+| Progression | `progression` | XP tables or formulas, level-up effects |
+| Map geometry | `distance` | chebyshev, manhattan, euclidean, 5e "5-10-5" diagonals |
+
+Included game systems (details in [docs/RULESETS.md](docs/RULESETS.md)):
+
+- [`rulesets/srd5e.js`](rulesets/srd5e.js): **5e SRD 5.1**: skills, saves, advantage/disadvantage, crits, death saves, concentration, opportunity attacks, SRD conditions, damage types, spell slots, rests, Fighter/Rogue features, SRD spells.
+- [`rulesets/fitd.js`](rulesets/fitd.js): **Forged in the Dark** (Blades in the Dark SRD): d6 action pools, position & effect, push yourself, assist, stress & trauma, harm levels, armor & resistance, clocks, downtime.
+- [`rulesets/d20.js`](rulesets/d20.js) and [`rulesets/2d6.js`](rulesets/2d6.js): small examples to learn from.
+
+## Architecture
+
+```
+            ┌──────────── your game ────────────┐
+            │ ruleset.js   module.json   plugins │
+            └──────┬────────────┬───────────┬────┘
+                   ▼            ▼           ▼
+┌──────────────────────────── Engine ─────────────────────────────┐
+│ Registries: effects · actions · items · conditions · templates  │
+│             maps · tiles · dialogues · quests · checks · ai     │
+│ Expression language (dice, formulas)     EventBus     Random    │
+│ ┌──────────┐ ┌──────────┐ ┌───────────┐ ┌──────────┐ ┌────────┐ │
+│ │ Entities │ │  World   │ │  Combat   │ │ Dialogue │ │ Quests │ │
+│ │ stats,   │ │ grid, A*,│ │ initiative│ │ branches,│ │ stages │ │
+│ │ gear,    │ │ LOS,     │ │ pools,    │ │ checks,  │ │        │ │
+│ │ conds    │ │ triggers │ │ AI        │ │ routing  │ │        │ │
+│ └──────────┘ └──────────┘ └───────────┘ └──────────┘ └────────┘ │
+│ save() / load(): all mutable state as JSON                      │
+└─────────────────────────────┬───────────────────────────────────┘
+                              ▼  (read state, call methods, listen to events)
+               examples/cli.js      examples/web/      your renderer
+```
+
+| Path | What it is |
+|---|---|
+| `src/core/Engine.js` | hub: registries, checks, effects runner, conditions, XP, quests, save/load |
+| `src/core/Expression.js` | tokenizer, Pratt parser and evaluator for dice and formulas |
+| `src/core/Validate.js` | finds broken references and bad expressions in content |
+| `src/world/Entity.js` | stat resolution (attributes → derived → modifiers), inventory, equipment |
+| `src/world/Effects.js` | built-in effect types |
+| `src/world/World.js` | grid maps, movement, triggers, A* pathfinding, line of sight |
+| `src/combat/Combat.js` | turn order, action economy, targeting, action resolution, AI |
+| `src/narrative/Dialogue.js` | branching dialogue runner |
+| `rulesets/` | game systems: `srd5e`, `fitd`, `d20`, `2d6` |
+| `src/ui/Sheet.js` | ruleset-driven character summary for any front-end |
+| `src/create/` | the Creator API: simple descriptions → game module; example project |
+| `tools/creator/` | the visual Creator (browser) |
+| `src/storage/` | storage for projects, games and saves: browser or Supabase |
+| `server.js`, `railway.json` | production web server and Railway settings |
+| `supabase/migrations/` | database tables and Row Level Security policies |
+| `examples/` | sample adventure (ruleset-neutral story + one rules pack per system), terminal UI, browser UI |
+| `test/` | unit tests plus a bot that plays the whole adventure |
+
+## Extending without forking
+
+```js
+// A new effect type every content file can use
+engine.effects.define('knockback', (engine, fx, ctx) => { /* move ctx.target away from ctx.self */ });
+
+// A house rule: undead take double radiant damage
+engine.events.on('damage:before', (p) => {
+  if (p.damageType === 'radiant' && p.target.hasTag('undead')) p.amount *= 2;
+});
+
+// Custom logic referenced from JSON as {type:'script', script:'openVault'}
+engine.scripts.define('openVault', (engine, ctx) => engine.world.setTile(9, 4, 'floor'));
+
+// A new AI personality
+engine.ai.define('coward', (engine, combat, me) => { /* flee when hurt */ });
+
+// Package it all up
+engine.use({ id: 'my-house-rules', install(engine) { /* ... */ }, items: { /* ... */ } });
+```
+
+The full list of fields, effects and events is in **[docs/REFERENCE.md](docs/REFERENCE.md)**.
+
+## Roadmap ideas
+
+- Sprite and tile-sheet renderer (the `sprite` field is already carried on entities and tiles)
+- Shops and merchants, crafting, a rest/time-of-day system (all doable today as effects and plugins)
+- Fog of war using `world.lineOfSight`
+- Reactions and opportunity attacks via `move:before` and `action:before` hooks
+- A visual content editor that writes module JSON, with `validateModule` as its linter
+
+## License
+
+Code: MIT. The 5e ruleset includes material from the SRD 5.1 by Wizards of the Coast LLC (CC-BY-4.0); the Forged in the Dark ruleset is based on Blades in the Dark by One Seven Design / John Harper (CC-BY-3.0). Full attribution: [docs/RULESETS.md](docs/RULESETS.md#attribution).

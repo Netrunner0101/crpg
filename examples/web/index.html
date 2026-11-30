@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRPG Engine Demo</title>
+  <style>
+    :root { --bg: #14110f; --panel: #1f1a17; --ink: #e8dcc8; --dim: #8a7f70; --accent: #e0a040; --bad: #e05a4a; --good: #5cc46a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; }
+    main { display: grid; grid-template-columns: auto 360px; gap: 12px; padding: 12px; max-width: 1200px; margin: auto; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    h1 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
+    canvas { background: #000; border: 1px solid #3a322c; max-width: 100%; image-rendering: pixelated; cursor: crosshair; }
+    .panel { background: var(--panel); border: 1px solid #3a322c; padding: 10px; margin-bottom: 10px; border-radius: 4px; }
+    .bar { height: 6px; background: #3a322c; margin: 2px 0 6px; }
+    .bar > i { display: block; height: 100%; background: var(--good); }
+    #log { height: 240px; overflow-y: auto; font-size: 12px; }
+    #log div { padding: 1px 0; }
+    .k-damage { color: var(--bad); } .k-heal { color: var(--good); } .k-roll { color: var(--dim); }
+    .k-quest { color: #f1c40f; } .k-loot { color: #f5b041; } .k-xp, .k-level { color: #c39bd3; } .k-combat { color: #ec7063; }
+    button { display: block; width: 100%; text-align: left; margin: 4px 0; padding: 6px 8px; background: #2b2420; color: var(--ink);
+             border: 1px solid #4a3f37; border-radius: 3px; font: inherit; cursor: pointer; }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: .45; cursor: default; }
+    button.sel { border-color: var(--accent); background: #3a2f22; }
+    .speaker { color: var(--accent); font-weight: bold; }
+    .hint { color: var(--dim); font-size: 12px; }
+    .row { display: flex; gap: 6px; } .row button { flex: 1; text-align: center; }
+  </style>
+</head>
+<body>
+<main>
+  <section>
+    <h1 id="title">CRPG Engine</h1>
+    <canvas id="map" width="720" height="300"></canvas>
+    <p class="hint">Move: WASD / arrows (Q E Z C for diagonals). Walk into people to talk. In combat, pick an action and then click a target, or click a floor tile to move.</p>
+  </section>
+  <aside>
+    <div class="panel" id="party"></div>
+    <div class="panel" id="context"></div>
+    <div class="panel"><div class="row"><button id="save">Save</button><button id="load">Load</button><button id="restart">Restart</button></div></div>
+    <div class="panel" id="log"></div>
+  </aside>
+</main>
+<script src="../../config.js"></script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

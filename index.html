@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRPG Engine</title>
+  <style>
+    :root { --bg: #14110f; --panel: #1f1a17; --line: #3a322c; --ink: #e8dcc8; --dim: #8a7f70; --accent: #e0a040; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, Segoe UI, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 48px 16px; }
+    h1 { color: var(--accent); margin: 0 0 6px; font-size: 32px; }
+    p.lead { color: var(--dim); margin: 0 0 32px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    a.card { display: block; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; }
+    a.card:hover { border-color: var(--accent); }
+    a.card strong { display: block; font-size: 18px; margin-bottom: 4px; }
+    a.card span { color: var(--dim); font-size: 14px; }
+    footer { margin-top: 40px; color: var(--dim); font-size: 13px; }
+    footer a { color: var(--dim); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>⚒ CRPG Engine</h1>
+  <p class="lead">Make tabletop-style computer RPGs: 5e SRD or Forged in the Dark rules, a visual Creator, and a browser player.</p>
+  <div class="cards">
+    <a class="card" href="tools/creator/"><strong>Creator</strong><span>Make characters, enemies, items, quests and maps, then play.</span></a>
+    <a class="card" href="examples/web/?ruleset=srd5e"><strong>Play: 5e SRD</strong><span>The sample adventure with fifth-edition rules.</span></a>
+    <a class="card" href="examples/web/?ruleset=fitd"><strong>Play: Forged in the Dark</strong><span>The same adventure with Blades-style rules.</span></a>
+  </div>
+  <footer>
+    Includes material from the SRD 5.1 by Wizards of the Coast LLC (CC-BY-4.0) and is based on Blades in the Dark by One Seven Design (CC-BY-3.0).
+    <a href="docs/RULESETS.md">Attribution</a>
+  </footer>
+</main>
+</body>
+</html>

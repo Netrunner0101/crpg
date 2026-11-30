@@ -29,13 +29,13 @@ node examples/cli.js --ruleset srd5e
 node examples/cli.js --ruleset fitd --difficulty story
 ```
 
-Browser demo (ES modules need an HTTP server):
+Web app: landing page, Creator and player (the same server Railway runs):
 
 ```bash
-npx http-server -c-1 . -p 8080
+npm start
 ```
 
-Then open the **Creator** at <http://localhost:8080/tools/creator/> to make your own game, or play the sample at <http://localhost:8080/examples/web/?ruleset=srd5e> (or `?ruleset=fitd&difficulty=easy`).
+Then open <http://localhost:8080>: the **Creator** is at <http://localhost:8080/tools/creator/> to make your own game, or play the sample at <http://localhost:8080/examples/web/?ruleset=srd5e> (or `?ruleset=fitd&difficulty=easy`).
 
 ## 30-second tour
 
@@ -62,6 +62,10 @@ fight.runAI();                       // monsters act until it's your turn
 fight.perform(korga, 'attack', fight.sides.enemy[0]);
 fight.endTurn();
 ```
+
+## Hosting
+
+Ready for **Railway**: `npm start`, a `/health` check and `railway.json` are included. There are no dependencies and no build step. Optional **Supabase** storage keeps Creator projects, published games (share links) and saves in Postgres with Row Level Security; set `SUPABASE_URL` and `SUPABASE_ANON_KEY`. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Make your own game system
 
@@ -139,6 +143,9 @@ Included game systems (details in [docs/RULESETS.md](docs/RULESETS.md)):
 | `src/ui/Sheet.js` | ruleset-driven character summary for any front-end |
 | `src/create/` | the Creator API: simple descriptions → game module; example project |
 | `tools/creator/` | the visual Creator (browser) |
+| `src/storage/` | storage for projects, games and saves: browser or Supabase |
+| `server.js`, `railway.json` | production web server and Railway settings |
+| `supabase/migrations/` | database tables and Row Level Security policies |
 | `examples/` | sample adventure (ruleset-neutral story + one rules pack per system), terminal UI, browser UI |
 | `test/` | unit tests plus a bot that plays the whole adventure |
 

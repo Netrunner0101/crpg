@@ -12,3 +12,4 @@ export { validateModule } from './core/Validate.js';
 export { sheet, vitality } from './ui/Sheet.js';
 export { Creator, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, slug, emptyProject } from './create/Creator.js';
 export { exampleProject } from './create/example.js';
+export { createStore, MemoryStore, LocalStore, SupabaseStore, newId, KINDS } from './storage/Store.js';

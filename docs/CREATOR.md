@@ -12,10 +12,10 @@ There are two ways to make content, and both produce the same thing: a JSON **ga
 ## The visual Creator
 
 ```bash
-npx http-server -c-1 . -p 8080
+npm start
 ```
 
-Open <http://localhost:8080/tools/creator/>. It starts with an example game, *The Bandit Camp*, to explore and change.
+Open <http://localhost:8080/tools/creator/> (or your Railway domain + `/tools/creator/`). It starts with an example game, *The Bandit Camp*, to explore and change.
 
 1. **Choose the rules system** (top bar): 5e SRD or Forged in the Dark. You can switch later; classes, tiers and gear are re-interpreted by the new rules.
 2. **Characters**: set the *role*:
@@ -30,7 +30,8 @@ Open <http://localhost:8080/tools/creator/>. It starts with an example game, *Th
 
 The status bar always says what is still missing ("Place your player character on a map…"). When it says **✔ Ready to play**, press **▶ Play**.
 
-- **Save project** downloads the editable project (`*.project.json`); **Open project…** loads it again. Work is also autosaved in the browser.
+- Work is **autosaved**: in the browser, or in Supabase when the server is configured for it (the badge in the top bar says which). **Open project…** lists your saved projects. **Save project** downloads a `*.project.json` file as a backup.
+- **▶ Play** publishes the game and opens it. With Supabase, the status bar shows a **share link** anyone can open.
 - **Export game** downloads the playable module (`*.json`). Play it with `node examples/cli.js --module my-game.json`, or load it in your own front-end with `engine.loadModule(module); engine.newGame()`.
 - Each form has a **Preview** showing exactly what the engine receives.
 

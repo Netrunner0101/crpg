@@ -1,11 +1,14 @@
 // Visual Creator: make characters, enemies, items, objects, quests and maps
 // with forms and a map painter, then play or export the game.
 // Everything here is a thin UI over src/create/Creator.js.
-import { Creator, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, exampleProject, emptyProject } from '../../src/index.js';
+import { Creator, TILE_PALETTE, OBJECT_KINDS, TOPIC_ACTIONS, ROLES, exampleProject, emptyProject, createStore, newId } from '../../src/index.js';
 import { rulesets } from '../../rulesets/index.js';
 
 const RULESETS = { srd5e: rulesets.srd5e, fitd: rulesets.fitd };
-const STORE = 'crpg-creator-project';
+const STORE = 'crpg-creator-project';      // offline copy of the open project
+const CURRENT = 'crpg-creator-current';     // id of the open project
+const store = createStore(globalThis.CRPG_CONFIG); // Supabase when configured, else this browser
+const cloud = store.kind === 'supabase';
 const $ = (id) => document.getElementById(id);
 
 let creator;                 // Creator wrapping the current project
@@ -28,9 +31,32 @@ function h(tag, attrs = {}, ...children) {
 }
 const options = (entries, current) => entries.map(([v, label]) => h('option', { value: v, selected: String(v) === String(current ?? '') }, label));
 
+let syncTimer = null;
+let lastSyncError = null;
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(P())); } catch { /* storage unavailable: keep working in memory */ }
+  try {
+    localStorage.setItem(STORE, JSON.stringify(P()));
+    localStorage.setItem(CURRENT, P().uid);
+  } catch { /* storage unavailable: keep working in memory */ }
+  // the project store (Supabase or browser) gets a debounced copy
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try {
+      await store.put('projects', P().uid, P(), { name: P().name, ruleset: P().ruleset });
+      lastSyncError = null;
+    } catch (err) {
+      lastSyncError = err.message;
+      console.warn('Could not save the project to storage', err);
+    }
+    badge();
+  }, 800);
   scheduleValidate();
+}
+
+function badge() {
+  const b = $('storageBadge');
+  b.textContent = lastSyncError ? '⚠ cloud save failed' : cloud ? '☁ saved to the cloud' : '💾 saved in this browser';
+  b.title = lastSyncError ?? (cloud ? 'Projects, games and saves are stored in Supabase.' : 'Everything is stored in this browser. Set SUPABASE_URL and SUPABASE_ANON_KEY on the server to use the cloud.');
 }
 
 function download(name, data) {
@@ -41,6 +67,7 @@ function download(name, data) {
 
 function load(project) {
   const rs = RULESETS[project.ruleset] ?? RULESETS.srd5e;
+  project.uid ??= newId();
   creator = new Creator(rs, project);
   $('projectName').value = P().name;
   $('ruleset').value = rs.id;
@@ -511,6 +538,10 @@ function validate() {
   st.replaceChildren(problems.length
     ? h('div', {}, `⚠ ${problems.length} thing${problems.length > 1 ? 's' : ''} to fix before playing:`, h('ul', {}, problems.slice(0, 8).map((p) => h('li', {}, p))))
     : h('div', {}, `✔ Ready to play: ${P().characters.length} characters, ${P().enemies.length} enemies, ${P().maps.length} maps (${creator.ruleset.name}).`));
+  if (cloud && P().gameId) {
+    const url = new URL(`../../examples/web/?game=${encodeURIComponent(P().gameId)}`, location.href).href;
+    st.append(h('div', {}, 'Share link (updated each time you press ▶ Play): ', h('a', { href: url, target: '_blank' }, url)));
+  }
   return problems;
 }
 
@@ -542,7 +573,19 @@ $('btnExport').addEventListener('click', () => {
   if (problems.length && !confirm(`There are ${problems.length} problems. Export anyway?`)) return;
   download(`${creator.build().id}.json`, creator.build());
 });
-$('btnImport').addEventListener('click', () => $('fileInput').click());
+$('btnImport').addEventListener('click', async () => {
+  let rows = [];
+  try { rows = (await store.list('projects')).filter((r) => r.id !== P().uid); } catch (err) { alert(`Could not list projects: ${err.message}`); }
+  if (!rows.length) { $('fileInput').click(); return; }
+  const where = cloud ? 'in the cloud' : 'in this browser';
+  const pick = prompt(`Open a project saved ${where}:\n\n${rows.map((r, i) => `  ${i + 1}. ${r.name ?? r.id} (${r.ruleset ?? '?'})`).join('\n')}\n\nType its number, or F to open a file.`, '1');
+  if (pick === null) return;
+  if (pick.trim().toLowerCase() === 'f') { $('fileInput').click(); return; }
+  const row = rows[Number(pick) - 1];
+  if (!row) return;
+  const data = await store.get('projects', row.id).catch(() => null);
+  if (data?.characters) load(data); else alert('That project could not be loaded.');
+});
 $('fileInput').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -553,14 +596,31 @@ $('fileInput').addEventListener('change', async (e) => {
   } catch (err) { alert(`Could not open: ${err.message}`); }
   e.target.value = '';
 });
-$('btnPlay').addEventListener('click', () => {
+$('btnPlay').addEventListener('click', async () => {
   const problems = validate();
   if (problems.length) { alert(`Fix these first:\n\n• ${problems.join('\n• ')}`); return; }
-  try { localStorage.setItem('crpg-custom-module', JSON.stringify(creator.build())); } catch { alert('Your browser blocked local storage, so Play cannot pass the game over. Use Export game instead.'); return; }
-  window.open('../../examples/web/?custom=1', '_blank');
+  // open the tab now (popup blockers allow it during the click), point it at the game once published
+  const tab = window.open('about:blank', '_blank');
+  try {
+    P().gameId ??= newId();
+    const mod = creator.build();
+    await store.put('games', P().gameId, mod, { name: mod.name, ruleset: mod.ruleset });
+    save();
+    const url = new URL(`../../examples/web/?game=${encodeURIComponent(P().gameId)}`, location.href).href;
+    if (tab) tab.location.href = url; else location.href = url;
+  } catch (err) {
+    tab?.close();
+    alert(`Could not publish the game: ${err.message}`);
+  }
 });
 
 // ======================================================================= start
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(STORE) ?? 'null'); } catch { saved = null; }
+if (cloud) {
+  // prefer the cloud copy of the project that was open last
+  const current = (() => { try { return localStorage.getItem(CURRENT); } catch { return null; } })();
+  if (current) saved = (await store.get('projects', current).catch(() => null)) ?? saved;
+}
 load(saved?.characters ? saved : exampleProject(RULESETS.srd5e));
+badge();

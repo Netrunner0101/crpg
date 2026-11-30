@@ -1,5 +1,5 @@
 // Browser front-end. Like the CLI, this is only a view over the engine.
-import { Engine, validateModule, sheet, vitality } from '../../src/index.js';
+import { Engine, validateModule, sheet, vitality, createStore } from '../../src/index.js';
 import { rulesets } from '../../rulesets/index.js';
 import { loadAdventure } from '../adventure/index.js';
 
@@ -10,13 +10,17 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const params = new URLSearchParams(location.search);
-// ?custom=1 plays the game you made in the Creator (tools/creator)
+const store = createStore(globalThis.CRPG_CONFIG); // Supabase when configured, else this browser
+// ?game=<id> plays a game published from the Creator (tools/creator); ?custom=1 is the older hand-off
 let custom = null;
-if (params.get('custom')) {
+if (params.get('game')) {
+  custom = await store.get('games', params.get('game')).catch((err) => { console.error(err); return null; });
+  if (!custom) document.body.prepend(Object.assign(document.createElement('p'), { textContent: 'That game could not be found. Showing the sample adventure instead.', style: 'color:#e05a4a;padding:8px 12px;margin:0' }));
+} else if (params.get('custom')) {
   try { custom = JSON.parse(localStorage.getItem('crpg-custom-module') ?? 'null'); } catch { custom = null; }
 }
 const rulesetId = custom?.ruleset && rulesets[custom.ruleset] ? custom.ruleset : rulesets[params.get('ruleset')] ? params.get('ruleset') : 'srd5e';
-const saveKey = `crpg-save-${custom ? `custom-${custom.id}` : rulesetId}`;
+const saveKey = `${custom ? `game-${params.get('game') ?? custom.id}` : `sample-${rulesetId}`}-slot1`;
 const difficulty = params.get('difficulty') ?? 'normal';
 const files = {};
 const read = async (f) => (files[f] ??= await (await fetch(`../adventure/${f}`)).json());
@@ -195,8 +199,16 @@ canvas.addEventListener('click', (ev) => {
   else if (!target) act(() => c.moveTo(actor, x, y));
 });
 
-$('save').onclick = () => { localStorage.setItem(saveKey, JSON.stringify(engine.save())); engine.log('Game saved.'); };
-$('load').onclick = () => { const s = localStorage.getItem(saveKey); if (s) newGame(JSON.parse(s)); };
+$('save').onclick = async () => {
+  try {
+    await store.put('saves', saveKey, engine.save(), { name: custom?.name ?? 'Sample adventure', ruleset: rulesetId });
+    engine.log(store.kind === 'supabase' ? 'Game saved to the cloud.' : 'Game saved.');
+  } catch (err) { engine.log(`⚠ Could not save: ${err.message}`, 'damage'); }
+};
+$('load').onclick = async () => {
+  const s = await store.get('saves', saveKey).catch(() => null);
+  if (s) newGame(s); else engine.log('No saved game yet.');
+};
 $('restart').onclick = () => newGame();
 
 await newGame();

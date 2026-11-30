@@ -1,0 +1,793 @@
+{
+  "id": "eotw.facility",
+  "name": "EndOfTheWorld: The Hidden Facility",
+  "ruleset": "eotw",
+  "description": "The finale: the scientists' hidden facility under the ice, the twist, Dr. Ada Null and the final choice.",
+  "items": {},
+  "templates": {
+    "facility_drone": {
+      "extends": "security_drone",
+      "name": "Facility Drone",
+      "aggro": 4
+    },
+    "dr_petri": {
+      "name": "Dr. Petri",
+      "glyph": "P",
+      "color": "#2ecc71",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#e0b48a",
+        "outfit": "#ecf0f1",
+        "trim": "#27ae60",
+        "hair": "#7a2e1e",
+        "hairStyle": "short",
+        "beard": true,
+        "headgear": "goggles"
+      },
+      "dialogue": "dr_petri",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "dr_quark": {
+      "name": "Dr. Quark",
+      "glyph": "Q",
+      "color": "#3498db",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#8d5a3b",
+        "outfit": "#ecf0f1",
+        "trim": "#3498db",
+        "hair": "#1b1b1b",
+        "hairStyle": "long",
+        "headgear": "goggles"
+      },
+      "dialogue": "dr_quark",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "ada_null": {
+      "extends": "last_scientist",
+      "name": "Dr. Ada Null, the Last Scientist",
+      "faction": "neutral",
+      "ai": "basic",
+      "dialogue": "ada_null"
+    },
+    "hydroponics": {
+      "extends": "prop_fridge",
+      "name": "Hydroponic Garden",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.garden_raided",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "garden_raided"
+            },
+            {
+              "type": "giveItem",
+              "item": "canned_beans",
+              "qty": 3
+            },
+            {
+              "type": "giveItem",
+              "item": "mega_drink",
+              "qty": 2
+            },
+            {
+              "type": "log",
+              "text": "Fresh tomatoes. Real ones. You eat one and remember 2025. Also: a crate of beans \"for morale\" and two MEGA drinks."
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Tomatoes. You have had enough tomatoes to feel guilty."
+            }
+          ]
+        }
+      ]
+    },
+    "facility_model": {
+      "extends": "prop_terminal",
+      "name": "Planning Model",
+      "interact": [
+        {
+          "type": "log",
+          "text": "A tabletop model of the world, with little flags: PODIUM, REELSVILLE, CLICKBURG, FORT BYTES. Each flag says \"CONTAINED\". One small flag, freshly added, says \"BUNKER 101: ???\". That one is you."
+        }
+      ]
+    },
+    "broadcast_console": {
+      "extends": "prop_terminal",
+      "name": "Broadcast Console",
+      "dialogue": "broadcast_console",
+      "interact": null
+    },
+    "reactor_console": {
+      "extends": "prop_terminal",
+      "name": "Reactor Console",
+      "dialogue": "reactor_console",
+      "interact": null
+    }
+  },
+  "dialogues": {
+    "dr_petri": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Dr. Petri",
+          "text": "Oh. Oh no. A person from up there? I abstained, you know. I was in the bathroom during the vote. Eleven to nothing. I've felt bad for 24 years. I grow tomatoes about it.",
+          "options": [
+            {
+              "text": "Why did you all do it?",
+              "goto": "why"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "why": {
+          "text": "We were tired. Every warning ignored, every study mocked. Ada said: \"Let them have the world they voted for, and let us have some peace.\" It was supposed to be bloodless. It was not. It was supposed to be temporary. It is not. Please don't tell her I talked to you.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "petri_talked"
+            }
+          ],
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "dr_quark": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Dr. Quark",
+          "text": "Fascinating. A survivor from up top who found us. That should be statistically impossible. Are you... curious? Up there? Is curiosity coming back? That would be a problem.",
+          "options": [
+            {
+              "text": "Plenty of people are curious.",
+              "goto": "lie"
+            },
+            {
+              "text": "Not really. I just followed the clues.",
+              "goto": "truth"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "lie": {
+          "text": "Then we have failed. Or succeeded. It depends on the hypothesis. Ada will want to see you. She always wants to see the data.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "truth": {
+          "text": "Following clues IS curiosity. Ada will be thrilled. She's never thrilled.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "ada_null": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.final_choice",
+              "goto": "after"
+            },
+            {
+              "if": "flags.null_defeated",
+              "goto": "defeated"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Dr. Ada Null",
+          "text": "You found us. Through my senate motion, my newsreel, my sponsor contract and my requisition form, I assume. I left them because I wanted to see if anyone could still connect four dots. You can. Congratulations. You are the first person in 24 years to do science.",
+          "options": [
+            {
+              "text": "You started the war.",
+              "goto": "war"
+            }
+          ]
+        },
+        "war": {
+          "text": "We ended the argument. Fifty years of \"do your own research\". So we let them. We removed ourselves, removed the warnings, gave them the screens and the stages, and let them run everything they claimed to understand. They kept the tech and the food. They just don't know how any of it works. Neither do they care. It's the world they wanted. I'm only the editor.",
+          "options": [
+            {
+              "text": "And the people who died?",
+              "goto": "dead"
+            }
+          ]
+        },
+        "dead": {
+          "text": "\"Acceptable error bars.\" She says it like a weather report. \"Now: what will you do? You have three options. I modeled them. Choose one and I'll tell you how it ends.\"",
+          "options": [
+            {
+              "text": "Destroy this place. And you.",
+              "goto": "destroy"
+            },
+            {
+              "text": "Join you. Somebody up there should be in charge of the idiots.",
+              "goto": "join"
+            },
+            {
+              "text": "Expose you. Everyone up top will know.",
+              "goto": "expose"
+            }
+          ]
+        },
+        "destroy": {
+          "text": "\"Predictable. Model A.\" She takes off her glasses, which is somehow the scariest thing you've seen. The drones wake up.",
+          "options": [
+            {
+              "text": "Fight.",
+              "end": true,
+              "do": [
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "target",
+                    "facility_drone"
+                  ],
+                  "onVictory": [
+                    {
+                      "type": "setFlag",
+                      "flag": "null_defeated"
+                    },
+                    {
+                      "type": "log",
+                      "text": "Dr. Null falls. \"Peer review...\" she whispers, \"...is brutal.\" The reactor console blinks: SELF-DESTRUCT AVAILABLE.",
+                      "kind": "story"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expose": {
+          "text": "\"Model C. The broadcast console is behind me. You'll have to go through me. I'm not as frail as I look. I lift. Weights. Metaphorically, also.\"",
+          "options": [
+            {
+              "text": "Fight.",
+              "end": true,
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "wants_expose"
+                },
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "target",
+                    "facility_drone"
+                  ],
+                  "onVictory": [
+                    {
+                      "type": "setFlag",
+                      "flag": "null_defeated"
+                    },
+                    {
+                      "type": "log",
+                      "text": "Dr. Null falls against the console. \"Broadcast it, then,\" she says. \"See if they listen. They never did.\"",
+                      "kind": "story"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "join": {
+          "text": "\"Model B. My favorite. Somebody has to run the experiment up there, and you have... range.\" She hands you a lab coat with your name already on it. She knew. Of course she knew.",
+          "options": [
+            {
+              "text": "Where do I sign?",
+              "end": true,
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "final_choice",
+                  "value": "'join'"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "lab_coat"
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": 2
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": 2
+                },
+                {
+                  "type": "rep",
+                  "faction": "influencers",
+                  "amount": 2
+                },
+                {
+                  "type": "rep",
+                  "faction": "techsoldiers",
+                  "amount": 2
+                }
+              ]
+            }
+          ]
+        },
+        "defeated": {
+          "speaker": "Dr. Ada Null",
+          "text": "(She is barely conscious, muttering corrections to her own obituary.)",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "after": {
+          "speaker": "Dr. Ada Null",
+          "text": "{flags.final_choice == \"join\" ? \"Welcome to the faculty. Tenure is forever. Literally; we never leave.\" : \"...\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "reactor_console": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.final_choice",
+              "goto": "done"
+            },
+            {
+              "if": "flags.null_defeated",
+              "goto": "boom"
+            },
+            {
+              "goto": "locked"
+            }
+          ]
+        },
+        "locked": {
+          "speaker": "Reactor Console",
+          "text": "SELF-DESTRUCT: REQUIRES DIRECTOR AUTHORIZATION. (Dr. Null is standing right there.)",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "boom": {
+          "speaker": "Reactor Console",
+          "text": "SELF-DESTRUCT AVAILABLE. ARE YOU SURE? THIS CANNOT BE PEER REVIEWED.",
+          "options": [
+            {
+              "text": "Destroy the facility.",
+              "end": true,
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "final_choice",
+                  "value": "'destroy'"
+                },
+                {
+                  "type": "giveXP",
+                  "amount": 300
+                },
+                {
+                  "type": "log",
+                  "text": "You hit the button. You run. Behind you, the last library on Earth becomes the world's most expensive firework. The scientists are gone. Really gone, this time.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "text": "OFFLINE.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "broadcast_console": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.final_choice",
+              "goto": "done"
+            },
+            {
+              "if": "flags.null_defeated",
+              "goto": "ready"
+            },
+            {
+              "goto": "locked"
+            }
+          ]
+        },
+        "locked": {
+          "speaker": "Broadcast Console",
+          "text": "BROADCAST: DIRECTOR ONLY.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "ready": {
+          "speaker": "Broadcast Console",
+          "text": "BROADCAST TO: PODIUM, REELSVILLE, CLICKBURG, FORT BYTES. MESSAGE?",
+          "options": [
+            {
+              "text": "Everything. The logs, the clues, the coordinates.",
+              "end": true,
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "final_choice",
+                  "value": "'expose'"
+                },
+                {
+                  "type": "giveXP",
+                  "amount": 300
+                },
+                {
+                  "type": "pp",
+                  "amount": 2
+                },
+                {
+                  "type": "log",
+                  "text": "You broadcast it all. Every screen in every hub shows the truth for exactly eleven minutes, until someone up top changes the channel. Some of them don't change it. Some of them start asking questions.",
+                  "kind": "story"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "text": "BROADCAST COMPLETE. RATINGS: UNKNOWN.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "quests": {
+    "finale": {
+      "name": "The Hidden Facility",
+      "stages": {
+        "infiltrate": {
+          "text": "Use Dr. Null's keycard on the airlock and get to the control room.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "reached_control",
+              "text": "Reach the control room"
+            }
+          ]
+        },
+        "confront": {
+          "text": "Confront Dr. Ada Null. Destroy them, join them, or expose them.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "final_choice",
+              "text": "Make the final choice"
+            }
+          ]
+        },
+        "done": {
+          "text": "It is over. The world is what it is, and now you know why.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 500
+            }
+          ]
+        }
+      }
+    }
+  },
+  "maps": {
+    "facility": {
+      "name": "The Hidden Facility",
+      "light": "storm",
+      "layout": [
+        "####################################",
+        "#..................................#",
+        "#................N.................#",
+        "#.........B..............R.........#",
+        "#..................................#",
+        "#............d........d............#",
+        "#..................................#",
+        "#################+##################",
+        "#ggggggggggg#..........#...........#",
+        "#ggggggggggg#..........#.........z.#",
+        "#gggPggggggg#..........#...Q.......#",
+        "#ggggggggggg#..........#...........#",
+        "#ggggggggggg+..........+...........#",
+        "#ggggggggggg#....o.....#...........#",
+        "#ggggggggggg#..........#.......U...#",
+        "#ggggggghggg#..........#...........#",
+        "#ggggggggggg#..........#...........#",
+        "#ggggggggggg#..........#...........#",
+        "#################+##################",
+        "#..................................#",
+        "#................T.................#",
+        "#.......d..................d.......#",
+        "#..................................#",
+        "#..s................z..........s...#",
+        "#################L##################",
+        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~&~~@~~~~~~~~~~~~~~~~~",
+        "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"
+      ],
+      "legend": {
+        "#": "steel_wall",
+        ".": "cold_floor",
+        "~": "ice",
+        "+": "bunker_door",
+        "g": "hydro_grass",
+        "@": {
+          "tile": "ice",
+          "start": true
+        },
+        "L": {
+          "tile": "locked_door",
+          "trigger": {
+            "on": "bump",
+            "do": [
+              {
+                "type": "if",
+                "cond": "has('null_keycard')",
+                "then": [
+                  {
+                    "type": "setTile",
+                    "tile": "bunker_door"
+                  },
+                  {
+                    "type": "log",
+                    "text": "The keycard beeps. \"WELCOME BACK, DR. NULL.\" The airlock hisses open on warm air that smells like coffee and contempt.",
+                    "kind": "story"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "log",
+                    "text": "An airlock. A keycard slot. A sign: \"NO SOLICITORS. NO SENATORS. NO INFLUENCERS. NO.\""
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "&": {
+          "tile": "ice",
+          "spawn": {
+            "template": "prop_travel_post",
+            "id": "facility_bus_stop"
+          }
+        },
+        "d": {
+          "tile": "cold_floor",
+          "spawn": "facility_drone"
+        },
+        "T": {
+          "tile": "cold_floor",
+          "spawn": "malfunctioning_turret"
+        },
+        "s": {
+          "tile": "cold_floor",
+          "spawn": "prop_sandbags"
+        },
+        "z": {
+          "tile": "cold_floor",
+          "spawn": "prop_cot"
+        },
+        "P": {
+          "tile": "hydro_grass",
+          "spawn": {
+            "template": "dr_petri",
+            "id": "dr_petri"
+          }
+        },
+        "h": {
+          "tile": "hydro_grass",
+          "spawn": {
+            "template": "hydroponics",
+            "id": "hydroponics"
+          }
+        },
+        "Q": {
+          "tile": "cold_floor",
+          "spawn": {
+            "template": "dr_quark",
+            "id": "dr_quark"
+          }
+        },
+        "U": {
+          "tile": "cold_floor",
+          "spawn": "prop_fridge"
+        },
+        "o": {
+          "tile": "cold_floor",
+          "spawn": {
+            "template": "facility_model",
+            "id": "facility_model"
+          }
+        },
+        "N": {
+          "tile": "cold_floor",
+          "spawn": {
+            "template": "ada_null",
+            "id": "ada_null"
+          }
+        },
+        "B": {
+          "tile": "cold_floor",
+          "spawn": {
+            "template": "broadcast_console",
+            "id": "broadcast_console"
+          }
+        },
+        "R": {
+          "tile": "cold_floor",
+          "spawn": {
+            "template": "reactor_console",
+            "id": "reactor_console"
+          }
+        }
+      },
+      "areas": {
+        "security_hall": {
+          "name": "Security Hall",
+          "x": 1,
+          "y": 19,
+          "w": 34,
+          "h": 5
+        },
+        "greenhouse": {
+          "name": "The Greenhouse",
+          "x": 1,
+          "y": 8,
+          "w": 11,
+          "h": 10
+        },
+        "quarters": {
+          "name": "Quarters",
+          "x": 24,
+          "y": 8,
+          "w": 11,
+          "h": 10
+        },
+        "control_room": {
+          "name": "Control Room",
+          "x": 1,
+          "y": 1,
+          "w": 34,
+          "h": 6
+        }
+      },
+      "triggers": [
+        {
+          "id": "warm",
+          "on": "enter",
+          "area": {
+            "x": 1,
+            "y": 8,
+            "w": 34,
+            "h": 10
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "Inside: a greenhouse, a library, a coffee machine that works. The scientists did not suffer the apocalypse. They catered it.",
+              "kind": "story"
+            }
+          ]
+        },
+        {
+          "id": "control",
+          "on": "enter",
+          "area": {
+            "x": 1,
+            "y": 1,
+            "w": 34,
+            "h": 6
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "reached_control"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "story": {
+    "beats": [
+      {
+        "id": "facility_arrive",
+        "when": {
+          "event": "enterMap",
+          "map": "facility"
+        },
+        "title": "FINALE: THE HIDDEN FACILITY",
+        "text": "Under the ice, lights on, heating on, a greenhouse visible through the airlock glass. The scientists didn't die. They moved somewhere nicer.",
+        "do": [
+          {
+            "type": "quest",
+            "quest": "finale",
+            "stage": "infiltrate"
+          }
+        ]
+      }
+    ]
+  }
+}

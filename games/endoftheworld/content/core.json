@@ -1,0 +1,2805 @@
+{
+  "id": "eotw.core",
+  "name": "EndOfTheWorld: shared content",
+  "ruleset": "eotw",
+  "description": "Tiles, gear, items, enemies, class kits and props shared by every location.",
+  "tiles": {
+    "dust": {
+      "passable": true,
+      "glyph": ",",
+      "color": "#8a7a5a"
+    },
+    "rubble": {
+      "passable": true,
+      "moveCost": 2,
+      "glyph": ";",
+      "color": "#6b6158"
+    },
+    "concrete": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#6e6e6a"
+    },
+    "bunker_wall": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "#",
+      "color": "#3d4245"
+    },
+    "bunker_door": {
+      "passable": true,
+      "opaque": true,
+      "glyph": "+",
+      "color": "#7f8c8d"
+    },
+    "blast_door": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "=",
+      "color": "#c0392b"
+    },
+    "blast_door_open": {
+      "passable": true,
+      "glyph": "_",
+      "color": "#5d6d7e"
+    },
+    "asphalt": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#3b3b40"
+    },
+    "sidewalk": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#9a9a94"
+    },
+    "red_carpet": {
+      "passable": true,
+      "glyph": ":",
+      "color": "#8e1b2b"
+    },
+    "stage": {
+      "passable": true,
+      "glyph": "=",
+      "color": "#6b4a2b"
+    },
+    "brick_wall": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "#",
+      "color": "#7a3b2e"
+    },
+    "marble_wall": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "#",
+      "color": "#cfc8bb"
+    },
+    "glass_wall": {
+      "passable": false,
+      "glyph": "|",
+      "color": "#85c1e9"
+    },
+    "fence": {
+      "passable": false,
+      "glyph": "%",
+      "color": "#7f8c8d"
+    },
+    "dead_grass": {
+      "passable": true,
+      "glyph": "\"",
+      "color": "#7d7a3a"
+    },
+    "toxic_water": {
+      "passable": true,
+      "moveCost": 3,
+      "glyph": "~",
+      "color": "#4f8a2a",
+      "onEnter": [
+        {
+          "type": "damage",
+          "amount": "1",
+          "damageType": "radiation",
+          "on": "self"
+        }
+      ]
+    },
+    "neon_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#3a2a5a"
+    },
+    "mall_tile": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#b0a8a0"
+    },
+    "sewer_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#3e4a36"
+    },
+    "cave_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#5d5348"
+    },
+    "rock": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "#",
+      "color": "#3b3631"
+    },
+    "lab_tile": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#c8d6d8"
+    },
+    "cold_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#a9c7d8"
+    },
+    "steel_wall": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "#",
+      "color": "#5a6a78"
+    },
+    "exit": {
+      "passable": true,
+      "glyph": ">",
+      "color": "#f1c40f"
+    },
+    "door": {
+      "passable": true,
+      "opaque": true,
+      "glyph": "+",
+      "color": "#a0703a"
+    },
+    "marble_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#d8d2c4"
+    },
+    "wood_floor": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#8b6a45"
+    },
+    "locked_door": {
+      "passable": false,
+      "opaque": true,
+      "glyph": "L",
+      "color": "#c0392b"
+    },
+    "hydro_grass": {
+      "passable": true,
+      "glyph": "\"",
+      "color": "#2ecc71"
+    },
+    "ice": {
+      "passable": true,
+      "glyph": ".",
+      "color": "#d6eaf8"
+    }
+  },
+  "items": {
+    "pipe": {
+      "name": "Lead Pipe",
+      "slot": "weapon",
+      "damage": "1d6",
+      "damageType": "blunt",
+      "value": 8
+    },
+    "knife": {
+      "name": "Kitchen Knife",
+      "slot": "weapon",
+      "damage": "1d4",
+      "damageType": "blunt",
+      "light": true,
+      "value": 4
+    },
+    "baton": {
+      "name": "Tactical Baton",
+      "slot": "weapon",
+      "damage": "1d6",
+      "damageType": "blunt",
+      "light": true,
+      "value": 25
+    },
+    "machete": {
+      "name": "Machete",
+      "slot": "weapon",
+      "damage": "1d8",
+      "damageType": "blunt",
+      "value": 30
+    },
+    "sledge": {
+      "name": "Sledgehammer",
+      "slot": "weapon",
+      "damage": "1d12",
+      "damageType": "blunt",
+      "twoHanded": true,
+      "value": 60
+    },
+    "selfie_stick": {
+      "name": "Selfie Stick",
+      "slot": "weapon",
+      "damage": "1d6",
+      "damageType": "blunt",
+      "value": 5
+    },
+    "pistol": {
+      "name": "Pistol",
+      "slot": "weapon",
+      "damage": "1d8",
+      "damageType": "ballistic",
+      "ranged": true,
+      "range": 12,
+      "value": 60
+    },
+    "rifle": {
+      "name": "Rifle",
+      "slot": "weapon",
+      "damage": "1d10",
+      "damageType": "ballistic",
+      "ranged": true,
+      "range": 20,
+      "twoHanded": true,
+      "value": 120
+    },
+    "shotgun": {
+      "name": "Shotgun",
+      "slot": "weapon",
+      "damage": "2d6",
+      "damageType": "ballistic",
+      "ranged": true,
+      "range": 6,
+      "twoHanded": true,
+      "value": 140
+    },
+    "laser": {
+      "name": "Laser Pointer (military)",
+      "slot": "weapon",
+      "damage": "1d8",
+      "damageType": "energy",
+      "ranged": true,
+      "range": 16,
+      "value": 150
+    },
+    "flamer": {
+      "name": "Flamethrower",
+      "slot": "weapon",
+      "damage": "2d4",
+      "damageType": "fire",
+      "ranged": true,
+      "range": 4,
+      "twoHanded": true,
+      "value": 160
+    },
+    "rags": {
+      "name": "Rags",
+      "slot": "armor",
+      "guard": 1,
+      "value": 1
+    },
+    "leather_jacket": {
+      "name": "Leather Jacket",
+      "slot": "armor",
+      "guard": 1,
+      "value": 20
+    },
+    "kevlar": {
+      "name": "Kevlar Vest",
+      "slot": "armor",
+      "guard": 3,
+      "maxAgility": 2,
+      "value": 70
+    },
+    "scrap_plate": {
+      "name": "Scrap Plate",
+      "slot": "armor",
+      "guard": 4,
+      "maxAgility": 2,
+      "value": 60
+    },
+    "riot_armor": {
+      "name": "Riot Armor",
+      "slot": "armor",
+      "guard": 6,
+      "maxAgility": 0,
+      "value": 150
+    },
+    "power_suit": {
+      "name": "Power Suit (unpowered)",
+      "slot": "armor",
+      "guard": 8,
+      "maxAgility": 0,
+      "value": 400
+    },
+    "riot_shield": {
+      "name": "Riot Shield",
+      "slot": "shield",
+      "guard": 2,
+      "value": 40
+    },
+    "coin": {
+      "name": "Coin",
+      "stackable": true,
+      "value": 1,
+      "description": "Pre-war bottle caps were taken. These are arcade tokens."
+    },
+    "pipe_pistol": {
+      "name": "Pipe Pistol",
+      "slot": "weapon",
+      "damage": "1d6",
+      "damageType": "ballistic",
+      "value": 30,
+      "ranged": true,
+      "range": 10,
+      "description": "A pipe, a spring and optimism."
+    },
+    "scrap_rifle": {
+      "name": "Scrap Rifle",
+      "slot": "weapon",
+      "damage": "1d10",
+      "damageType": "ballistic",
+      "value": 90,
+      "ranged": true,
+      "range": 18,
+      "twoHanded": true,
+      "description": "Assembled from a lawn chair and a grudge."
+    },
+    "tactical_baton": {
+      "name": "Tactical Baton",
+      "slot": "weapon",
+      "damage": "1d6",
+      "damageType": "blunt",
+      "value": 25,
+      "light": true,
+      "description": "Says TACTICAL on it, so it is."
+    },
+    "prop_sword": {
+      "name": "Prop Sword",
+      "slot": "weapon",
+      "damage": "1d10",
+      "damageType": "blunt",
+      "value": 70,
+      "description": "Stamped PROP. The prop department got very literal after the war."
+    },
+    "flame_prop": {
+      "name": "Flame Prop",
+      "slot": "weapon",
+      "damage": "2d4",
+      "damageType": "fire",
+      "value": 110,
+      "ranged": true,
+      "range": 4,
+      "description": "A special-effects flamethrower. The effects are special."
+    },
+    "riot_gear": {
+      "name": "Riot Gear",
+      "slot": "armor",
+      "guard": 5,
+      "maxAgility": 1,
+      "value": 160,
+      "description": "Smells of tear gas and campaign rallies."
+    },
+    "costume_armor": {
+      "name": "Costume Armor",
+      "slot": "armor",
+      "guard": 2,
+      "value": 90,
+      "modifiers": {
+        "charm": 1,
+        "agility": -1
+      },
+      "grantsTags": [
+        "resist_embarrassment"
+      ],
+      "description": "Foam knight armor. +1 charm, -1 agility, and nobody can shame you in it."
+    },
+    "sequined_vest": {
+      "name": "Sequined Vest",
+      "slot": "armor",
+      "guard": 1,
+      "value": 45,
+      "modifiers": {
+        "charm": 2
+      },
+      "grantsTags": [
+        "weak_fire"
+      ],
+      "description": "Dazzling. Flammable."
+    },
+    "rat_teeth": {
+      "name": "Teeth",
+      "slot": "weapon",
+      "damage": "1d4",
+      "damageType": "blunt",
+      "value": 0,
+      "light": true,
+      "natural": true
+    },
+    "turret_gun": {
+      "name": "Turret Gun",
+      "slot": "weapon",
+      "damage": "1d6",
+      "damageType": "ballistic",
+      "value": 0,
+      "ranged": true,
+      "range": 8,
+      "natural": true
+    },
+    "autograph_pen": {
+      "name": "Autograph Pen",
+      "slot": "weapon",
+      "damage": "1d6",
+      "damageType": "blunt",
+      "value": 0,
+      "light": true
+    },
+    "brass_knuckles": {
+      "name": "Brass Knuckles",
+      "slot": "weapon",
+      "damage": "1d8",
+      "damageType": "blunt",
+      "value": 35
+    },
+    "troll_keyboard": {
+      "name": "Keyboard",
+      "slot": "weapon",
+      "damage": "1d6",
+      "damageType": "embarrassment",
+      "value": 0,
+      "ranged": true,
+      "range": 8,
+      "natural": true
+    },
+    "mutant_claws": {
+      "name": "Claws",
+      "slot": "weapon",
+      "damage": "1d10",
+      "damageType": "blunt",
+      "value": 0,
+      "natural": true
+    },
+    "drone_laser": {
+      "name": "Drone Laser",
+      "slot": "weapon",
+      "damage": "1d10",
+      "damageType": "energy",
+      "value": 0,
+      "ranged": true,
+      "range": 12,
+      "natural": true
+    },
+    "bodyguard_fists": {
+      "name": "Fists Like Hams",
+      "slot": "weapon",
+      "damage": "1d10",
+      "damageType": "blunt",
+      "value": 0,
+      "natural": true
+    },
+    "director_megaphone": {
+      "name": "Laser Megaphone",
+      "slot": "weapon",
+      "damage": "1d12",
+      "damageType": "energy",
+      "value": 0,
+      "ranged": true,
+      "range": 10,
+      "natural": true
+    },
+    "mob_claws": {
+      "name": "Fifty Hands",
+      "slot": "weapon",
+      "damage": "2d6",
+      "damageType": "blunt",
+      "value": 0,
+      "natural": true
+    },
+    "hack_rifle": {
+      "name": "General Issue Hyper-Rifle",
+      "slot": "weapon",
+      "damage": "2d6",
+      "damageType": "ballistic",
+      "value": 0,
+      "ranged": true,
+      "range": 16,
+      "natural": true
+    },
+    "peer_review": {
+      "name": "Peer Review",
+      "slot": "weapon",
+      "damage": "2d8",
+      "damageType": "energy",
+      "value": 0,
+      "ranged": true,
+      "range": 12,
+      "natural": true
+    },
+    "energy_drink": {
+      "name": "Energy Drink",
+      "stackable": true,
+      "consumable": true,
+      "value": 25,
+      "description": "Stimpack. 4000% of your daily caffeine.",
+      "useIf": "target.hp < target.hp_max",
+      "use": [
+        {
+          "type": "heal",
+          "amount": "2d4 + 2"
+        }
+      ],
+      "ai": {
+        "when": "self.hp <= self.hp_max / 3"
+      }
+    },
+    "mega_drink": {
+      "name": "MEGA Energy Drink",
+      "stackable": true,
+      "consumable": true,
+      "value": 60,
+      "description": "Banned in 2025. Unbanned by the end of the world.",
+      "useIf": "target.hp < target.hp_max",
+      "use": [
+        {
+          "type": "heal",
+          "amount": "4d4 + 4"
+        }
+      ],
+      "ai": {
+        "when": "self.hp <= self.hp_max / 3"
+      }
+    },
+    "canned_beans": {
+      "name": "Canned Beans (2026)",
+      "stackable": true,
+      "consumable": true,
+      "value": 8,
+      "description": "Best before: the apocalypse.",
+      "useIf": "target.hp < target.hp_max",
+      "use": [
+        {
+          "type": "heal",
+          "amount": "1d6"
+        }
+      ]
+    },
+    "mystery_meat": {
+      "name": "Mystery Meat",
+      "stackable": true,
+      "consumable": true,
+      "value": 5,
+      "description": "It is not rat. It is not NOT rat.",
+      "useIf": "target.hp < target.hp_max",
+      "use": [
+        {
+          "type": "heal",
+          "amount": "1d8"
+        },
+        {
+          "type": "damage",
+          "amount": "1",
+          "damageType": "radiation",
+          "on": "target"
+        }
+      ]
+    },
+    "protein_bar": {
+      "name": "Influencer Protein Bar",
+      "stackable": true,
+      "consumable": true,
+      "value": 12,
+      "description": "Sponsored.",
+      "useIf": "target.hp < target.hp_max",
+      "use": [
+        {
+          "type": "heal",
+          "amount": "1d6 + 1"
+        }
+      ]
+    },
+    "participation_trophy": {
+      "name": "Participation Trophy",
+      "stackable": true,
+      "value": 6,
+      "description": "Awarded to everyone who survived. So, not scientists."
+    },
+    "nft_printout": {
+      "name": "Printed NFT",
+      "stackable": true,
+      "value": 1,
+      "description": "A picture of a monkey, owned on paper."
+    },
+    "vhs_tape": {
+      "name": "VHS Tape: \"Sequel 14\"",
+      "stackable": true,
+      "value": 10,
+      "description": "Be kind, rewind. Nobody knows how."
+    },
+    "ring_light_bulb": {
+      "name": "Ring Light Bulb",
+      "stackable": true,
+      "value": 15,
+      "description": "Halo for hire."
+    },
+    "ballot_bundle": {
+      "name": "Bundle of Ballots",
+      "stackable": true,
+      "value": 4,
+      "description": "Pre-filled. Convenient."
+    },
+    "autographed_headshot": {
+      "name": "Autographed Headshot",
+      "stackable": true,
+      "value": 12,
+      "description": "Signed \"To my biggest fan\". Everyone is the biggest fan."
+    },
+    "smart_toaster": {
+      "name": "Smart Toaster",
+      "stackable": true,
+      "value": 30,
+      "description": "Needs a firmware update to make toast."
+    },
+    "fidget_spinner": {
+      "name": "Fidget Spinner",
+      "stackable": true,
+      "value": 3,
+      "description": "Antique."
+    },
+    "self_help_book": {
+      "name": "\"Thrive After Armageddon\"",
+      "stackable": true,
+      "value": 7,
+      "description": "Chapter 1: Be rich."
+    },
+    "diploma_ashes": {
+      "name": "Ashes of a Diploma",
+      "stackable": true,
+      "value": 0,
+      "description": "Someone burned a PhD for warmth."
+    },
+    "hair_plugs": {
+      "name": "Box of Hair Plugs",
+      "stackable": true,
+      "value": 18,
+      "description": "Senate-grade."
+    },
+    "teleprompter_roll": {
+      "name": "Teleprompter Roll",
+      "stackable": true,
+      "value": 9,
+      "description": "Reads: \"[PAUSE FOR APPLAUSE]\" forty times."
+    },
+    "fake_mustache": {
+      "name": "Fake Mustache",
+      "stackable": true,
+      "value": 4,
+      "description": "Disguise kit for the morally flexible."
+    },
+    "crypto_wallet": {
+      "name": "Hardware Crypto Wallet",
+      "stackable": true,
+      "value": 2,
+      "description": "Password: lost in the war."
+    },
+    "cardboard_cutout": {
+      "name": "Cardboard Cutout of Yourself",
+      "stackable": true,
+      "value": 11,
+      "description": "It has better posture than you."
+    },
+    "dog_tags": {
+      "name": "Someone Else's Dog Tags",
+      "stackable": true,
+      "value": 5,
+      "description": "A souvenir. Probably."
+    },
+    "stress_ball": {
+      "name": "Stress Ball (Shaped Like a Nuke)",
+      "stackable": true,
+      "value": 3,
+      "description": "Squeeze it. It is fine."
+    },
+    "oscar_knockoff": {
+      "name": "Golden Statuette (Chocolate)",
+      "stackable": true,
+      "value": 25,
+      "description": "Awarded for Best Survival in a Leading Role."
+    },
+    "ad_coupon": {
+      "name": "\"Skip Ad\" Coupon",
+      "stackable": true,
+      "value": 6,
+      "description": "Valid in Clickburg."
+    },
+    "used_microphone": {
+      "name": "Used Microphone",
+      "stackable": true,
+      "value": 14,
+      "description": "Dropped many times."
+    },
+    "periodic_table": {
+      "name": "Periodic Table Poster",
+      "stackable": true,
+      "value": 0,
+      "description": "The idiots use it as a dartboard."
+    },
+    "lucky_rabbit_foot": {
+      "name": "Lucky Rat Foot",
+      "stackable": true,
+      "value": 2,
+      "description": "Unlucky for the rat."
+    }
+  },
+  "actions": {
+    "turret_burst": {
+      "name": "Burst Fire",
+      "target": "enemy",
+      "range": 8,
+      "cost": {
+        "action": 1
+      },
+      "check": {
+        "id": "attack",
+        "bonus": "self.atk_bonus",
+        "dc": "target.defense",
+        "ranged": true
+      },
+      "on": {
+        "success": [
+          {
+            "type": "damage",
+            "amount": "1d4 + 1",
+            "damageType": "ballistic"
+          }
+        ],
+        "critical": [
+          {
+            "type": "damage",
+            "amount": "2d4 + 1",
+            "damageType": "ballistic"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "chance",
+          "chance": 25,
+          "do": [
+            {
+              "type": "log",
+              "text": "{self.name}: \"PLEASE REMAIN CALM. YOU ARE BEING SHOT.\""
+            }
+          ]
+        }
+      ],
+      "ai": {
+        "priority": 2
+      }
+    },
+    "bodyguard_tackle": {
+      "name": "Secret Service Tackle",
+      "target": "enemy",
+      "range": 1,
+      "cost": {
+        "action": 1
+      },
+      "check": {
+        "id": "attack",
+        "bonus": "self.atk_bonus",
+        "dc": "target.defense"
+      },
+      "on": {
+        "success": [
+          {
+            "type": "damage",
+            "amount": "1d10 + self.might",
+            "damageType": "blunt"
+          },
+          {
+            "type": "check",
+            "check": "save",
+            "params": {
+              "stat": "might",
+              "dc": 13
+            },
+            "on": {
+              "failure": [
+                {
+                  "type": "applyCondition",
+                  "condition": "knocked_down"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ai": {
+        "priority": 2,
+        "when": "round % 2 == 1"
+      }
+    },
+    "troll_comment": {
+      "name": "Mean Comment",
+      "target": "enemy",
+      "range": 10,
+      "cost": {
+        "action": 1
+      },
+      "check": {
+        "id": "save",
+        "roller": "target",
+        "stat": "will",
+        "dc": "12"
+      },
+      "on": {
+        "failure": [
+          {
+            "type": "damage",
+            "amount": "1d8 + 1",
+            "damageType": "embarrassment"
+          }
+        ],
+        "success": [
+          {
+            "type": "damage",
+            "amount": "1",
+            "damageType": "embarrassment"
+          }
+        ]
+      },
+      "ai": {
+        "priority": 2
+      }
+    },
+    "directors_cut": {
+      "name": "Director's Cut",
+      "target": "area",
+      "range": 8,
+      "area": {
+        "radius": 1
+      },
+      "cost": {
+        "action": 1
+      },
+      "requires": "!self.hasCondition('cut_used')",
+      "check": {
+        "id": "save",
+        "roller": "target",
+        "stat": "agility",
+        "dc": "13"
+      },
+      "on": {
+        "failure": [
+          {
+            "type": "damage",
+            "amount": "2d8",
+            "damageType": "energy"
+          }
+        ],
+        "success": [
+          {
+            "type": "damage",
+            "amount": "1d8",
+            "damageType": "energy"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "applyCondition",
+          "condition": "cut_used",
+          "on": "self"
+        },
+        {
+          "type": "log",
+          "text": "{self.name}: \"CUT! CUT! CUT!\""
+        }
+      ],
+      "ai": {
+        "priority": 3
+      }
+    },
+    "mob_swarm": {
+      "name": "Like and Subscribe",
+      "target": "area",
+      "range": 1,
+      "area": {
+        "radius": 1
+      },
+      "cost": {
+        "action": 1
+      },
+      "check": {
+        "id": "save",
+        "roller": "target",
+        "stat": "agility",
+        "dc": "13"
+      },
+      "on": {
+        "failure": [
+          {
+            "type": "damage",
+            "amount": "2d6 + 2",
+            "damageType": "blunt"
+          }
+        ]
+      },
+      "ai": {
+        "priority": 3,
+        "when": "foesAdjacent(self) >= 2"
+      }
+    },
+    "airstrike_app": {
+      "name": "Airstrike App",
+      "target": "area",
+      "range": 12,
+      "area": {
+        "radius": 1
+      },
+      "cost": {
+        "action": 1
+      },
+      "requires": "!self.hasCondition('cut_used')",
+      "check": {
+        "id": "save",
+        "roller": "target",
+        "stat": "agility",
+        "dc": "14"
+      },
+      "on": {
+        "failure": [
+          {
+            "type": "damage",
+            "amount": "3d6",
+            "damageType": "fire"
+          }
+        ],
+        "success": [
+          {
+            "type": "damage",
+            "amount": "floor(3d6 / 2)",
+            "damageType": "fire"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "applyCondition",
+          "condition": "cut_used",
+          "on": "self"
+        },
+        {
+          "type": "log",
+          "text": "{self.name} taps \"CONFIRM STRIKE\" on a cracked phone."
+        }
+      ],
+      "ai": {
+        "priority": 4
+      }
+    },
+    "grant_rejection": {
+      "name": "Grant Rejection Letter",
+      "target": "area",
+      "range": 10,
+      "area": {
+        "radius": 2
+      },
+      "cost": {
+        "action": 1
+      },
+      "requires": "!self.hasCondition('cut_used')",
+      "check": {
+        "id": "save",
+        "roller": "target",
+        "stat": "will",
+        "dc": "14"
+      },
+      "on": {
+        "failure": [
+          {
+            "type": "damage",
+            "amount": "2d8 + 2",
+            "damageType": "embarrassment"
+          }
+        ],
+        "success": [
+          {
+            "type": "damage",
+            "amount": "1d8",
+            "damageType": "embarrassment"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "applyCondition",
+          "condition": "cut_used",
+          "on": "self",
+          "duration": 2
+        },
+        {
+          "type": "log",
+          "text": "{self.name}: \"We regret to inform you that your existence was not funded.\""
+        }
+      ],
+      "ai": {
+        "priority": 4
+      }
+    },
+    "combo_strike": {
+      "name": "Combo Strike (support A)",
+      "target": "enemy",
+      "range": "self.equipped('weapon').range ?? 1",
+      "cost": {
+        "action": 1
+      },
+      "requires": "comboReady(self)",
+      "check": {
+        "id": "attack",
+        "bonus": "self.atk_bonus + 2",
+        "dc": "target.defense",
+        "adv": 1,
+        "ranged": "self.equipped('weapon').ranged ?? false"
+      },
+      "on": {
+        "success": [
+          {
+            "type": "damage",
+            "amount": "max(1, roll((self.equipped('weapon').damage ?? '1d4')) + roll((self.equipped('weapon').damage ?? '1d4')) + self.atk_mod)",
+            "damageType": "self.equipped('weapon').damageType ?? 'blunt'"
+          }
+        ],
+        "critical": [
+          {
+            "type": "damage",
+            "amount": "max(1, roll((self.equipped('weapon').damage ?? '1d4')) * 4 + self.atk_mod)",
+            "damageType": "self.equipped('weapon').damageType ?? 'blunt'"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "applyCondition",
+          "condition": "combo_used",
+          "on": "self"
+        },
+        {
+          "type": "log",
+          "text": "{self.name} and their partner pull off a combo they definitely rehearsed!"
+        }
+      ],
+      "ai": {
+        "priority": 5
+      }
+    }
+  },
+  "conditions": {
+    "combo_used": {
+      "name": "combo spent",
+      "endsWithCombat": true
+    },
+    "cut_used": {
+      "name": "recharging",
+      "duration": 3,
+      "tickOn": "turnStart",
+      "endsWithCombat": true
+    }
+  },
+  "checks": {
+    "persuasion": {
+      "defaults": {
+        "bonus": 0,
+        "dc": 12,
+        "adv": 0,
+        "dis": 0
+      },
+      "let": {
+        "edge": "adv",
+        "setback": "dis"
+      },
+      "roll": "(edge > 0 && setback == 0 ? 2d20kh1 : setback > 0 && edge == 0 ? 2d20kl1 : 1d20) + self.persuasion + bonus + spentPP()",
+      "target": "dc"
+    },
+    "deceit": {
+      "defaults": {
+        "bonus": 0,
+        "dc": 12,
+        "adv": 0,
+        "dis": 0
+      },
+      "let": {
+        "edge": "adv",
+        "setback": "dis"
+      },
+      "roll": "(edge > 0 && setback == 0 ? 2d20kh1 : setback > 0 && edge == 0 ? 2d20kl1 : 1d20) + self.deceit + bonus + spentPP()",
+      "target": "dc"
+    },
+    "tech": {
+      "defaults": {
+        "bonus": 0,
+        "dc": 12
+      },
+      "roll": "1d20 + self.tech + bonus",
+      "target": "dc"
+    },
+    "street_smarts": {
+      "defaults": {
+        "bonus": 0,
+        "dc": 12
+      },
+      "roll": "1d20 + self.street_smarts + bonus",
+      "target": "dc"
+    }
+  },
+  "templates": {
+    "human": {
+      "tags": [
+        "humanoid"
+      ]
+    },
+    "robot": {
+      "tags": [
+        "robot",
+        "construct",
+        "weak_energy",
+        "immune_embarrassment",
+        "resist_ballistic"
+      ]
+    },
+    "mutant": {
+      "tags": [
+        "mutant",
+        "resist_radiation",
+        "weak_fire"
+      ]
+    },
+    "class_techsoldier": {
+      "attributes": {
+        "life_die": 10,
+        "might": 3,
+        "agility": 1,
+        "vigor": 2,
+        "wits": -1,
+        "will": 0,
+        "charm": 1
+      },
+      "tags": [
+        "techsoldier",
+        "save_might",
+        "save_vigor",
+        "trained_gunnery",
+        "trained_brawling",
+        "trained_tech"
+      ],
+      "actions": [
+        "second_wind",
+        "overclock"
+      ],
+      "equipment": {
+        "weapon": "rifle",
+        "armor": "riot_armor"
+      }
+    },
+    "class_smoothblade": {
+      "attributes": {
+        "life_die": 8,
+        "might": 0,
+        "agility": 3,
+        "vigor": 1,
+        "wits": 1,
+        "will": 0,
+        "charm": 2
+      },
+      "tags": [
+        "smoothblade",
+        "ambusher",
+        "save_agility",
+        "save_wits",
+        "expert_stealth",
+        "expert_persuasion",
+        "trained_deceit",
+        "trained_street_smarts"
+      ],
+      "actions": [
+        "quick_sprint",
+        "quick_withdraw"
+      ],
+      "equipment": {
+        "weapon": "knife",
+        "armor": "leather_jacket"
+      }
+    },
+    "class_medic": {
+      "attributes": {
+        "life_die": 8,
+        "might": 1,
+        "agility": 0,
+        "vigor": 2,
+        "wits": 0,
+        "will": 3,
+        "charm": 1
+      },
+      "tags": [
+        "medic",
+        "caster",
+        "power_will",
+        "save_will",
+        "save_charm",
+        "trained_medicine",
+        "trained_tech"
+      ],
+      "actions": [
+        "bad_medicine",
+        "patch_up",
+        "pep_talk"
+      ],
+      "equipment": {
+        "weapon": "baton",
+        "armor": "scrap_plate",
+        "shield": "riot_shield"
+      }
+    },
+    "class_hypecaster": {
+      "attributes": {
+        "life_die": 6,
+        "might": -1,
+        "agility": 2,
+        "vigor": 1,
+        "wits": 0,
+        "will": 1,
+        "charm": 3
+      },
+      "tags": [
+        "hypecaster",
+        "caster",
+        "power_charm",
+        "save_charm",
+        "save_will",
+        "trained_persuasion",
+        "trained_deceit"
+      ],
+      "actions": [
+        "zap",
+        "roast",
+        "viral_wave",
+        "hype"
+      ],
+      "equipment": {
+        "weapon": "selfie_stick"
+      }
+    },
+    "hero": {
+      "extends": [
+        "class_techsoldier",
+        "human"
+      ],
+      "name": "Sleeper",
+      "glyph": "@",
+      "color": "#ffffff",
+      "look": {
+        "skin": "#e0b48a",
+        "hair": "#3b2a17",
+        "hairStyle": "short",
+        "outfit": "#2e5e8e",
+        "trim": "#f1c40f",
+        "build": "normal",
+        "gear": [
+          "vest"
+        ]
+      },
+      "items": [
+        {
+          "id": "coin",
+          "qty": 20
+        },
+        {
+          "id": "energy_drink",
+          "qty": 2
+        }
+      ]
+    },
+    "hero_techsoldier": {
+      "extends": [
+        "class_techsoldier",
+        "human"
+      ],
+      "name": "Sleeper",
+      "glyph": "@",
+      "color": "#ffffff",
+      "look": {
+        "skin": "#e0b48a",
+        "hair": "#3b2a17",
+        "hairStyle": "short",
+        "outfit": "#2e5e8e",
+        "trim": "#f1c40f",
+        "build": "normal",
+        "gear": [
+          "vest"
+        ]
+      },
+      "items": [
+        {
+          "id": "coin",
+          "qty": 20
+        },
+        {
+          "id": "energy_drink",
+          "qty": 2
+        }
+      ]
+    },
+    "hero_smoothblade": {
+      "extends": [
+        "class_smoothblade",
+        "human"
+      ],
+      "name": "Sleeper",
+      "glyph": "@",
+      "color": "#ffffff",
+      "look": {
+        "skin": "#e0b48a",
+        "hair": "#3b2a17",
+        "hairStyle": "short",
+        "outfit": "#2e5e8e",
+        "trim": "#f1c40f",
+        "build": "normal",
+        "gear": [
+          "vest"
+        ]
+      },
+      "items": [
+        {
+          "id": "coin",
+          "qty": 20
+        },
+        {
+          "id": "energy_drink",
+          "qty": 2
+        }
+      ]
+    },
+    "hero_medic": {
+      "extends": [
+        "class_medic",
+        "human"
+      ],
+      "name": "Sleeper",
+      "glyph": "@",
+      "color": "#ffffff",
+      "look": {
+        "skin": "#e0b48a",
+        "hair": "#3b2a17",
+        "hairStyle": "short",
+        "outfit": "#2e5e8e",
+        "trim": "#f1c40f",
+        "build": "normal",
+        "gear": [
+          "vest"
+        ]
+      },
+      "items": [
+        {
+          "id": "coin",
+          "qty": 20
+        },
+        {
+          "id": "energy_drink",
+          "qty": 2
+        }
+      ]
+    },
+    "hero_hypecaster": {
+      "extends": [
+        "class_hypecaster",
+        "human"
+      ],
+      "name": "Sleeper",
+      "glyph": "@",
+      "color": "#ffffff",
+      "look": {
+        "skin": "#e0b48a",
+        "hair": "#3b2a17",
+        "hairStyle": "short",
+        "outfit": "#2e5e8e",
+        "trim": "#f1c40f",
+        "build": "normal",
+        "gear": [
+          "vest"
+        ]
+      },
+      "items": [
+        {
+          "id": "coin",
+          "qty": 20
+        },
+        {
+          "id": "energy_drink",
+          "qty": 2
+        }
+      ]
+    },
+    "bunker_rat": {
+      "name": "Bunker Rat",
+      "glyph": "r",
+      "color": "#935116",
+      "faction": "enemy",
+      "level": 1,
+      "attributes": {
+        "might": -1,
+        "agility": 1,
+        "vigor": 0,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 2,
+        "fixed_hp": 5,
+        "fixed_defense": 11
+      },
+      "equipment": {
+        "weapon": "rat_teeth"
+      },
+      "tags": [
+        "beast",
+        "pack_hunter",
+        "weak_fire"
+      ],
+      "aggro": 3,
+      "look": {
+        "body": "critter",
+        "skin": "#7a5a3a",
+        "eyes": "#e05a4a"
+      },
+      "meta": {
+        "quips": [
+          "*squeak* (in a tone of deep betrayal)"
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 20
+        }
+      ]
+    },
+    "malfunctioning_turret": {
+      "name": "Malfunctioning Turret",
+      "glyph": "T",
+      "color": "#e67e22",
+      "faction": "enemy",
+      "level": 2,
+      "attributes": {
+        "might": 0,
+        "agility": 1,
+        "vigor": 0,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 2,
+        "fixed_hp": 12,
+        "fixed_defense": 13,
+        "base_speed": 0
+      },
+      "equipment": {
+        "weapon": "turret_gun"
+      },
+      "tags": [
+        "robot",
+        "construct",
+        "weak_energy",
+        "immune_embarrassment"
+      ],
+      "actions": [
+        "turret_burst"
+      ],
+      "aggro": 1,
+      "meta": {
+        "quips": [
+          "HAVE A NICE DA-",
+          "ERROR 404: SELF NOT FOUND",
+          "I WAS ONE DAY FROM RETIREMENT"
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 60
+        }
+      ]
+    },
+    "rabid_fanboy": {
+      "name": "Rabid Fanboy",
+      "glyph": "f",
+      "color": "#d35400",
+      "faction": "enemy",
+      "level": 1,
+      "attributes": {
+        "might": 1,
+        "agility": 1,
+        "vigor": 0,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 2,
+        "fixed_hp": 8,
+        "fixed_defense": 11
+      },
+      "equipment": {
+        "weapon": "autograph_pen"
+      },
+      "extends": "human",
+      "tags": [
+        "weak_embarrassment"
+      ],
+      "look": {
+        "outfit": "#d35400",
+        "headgear": "bandana",
+        "grime": true
+      },
+      "meta": {
+        "quips": [
+          "Sign... my... cast...",
+          "Worth it. Ten out of ten."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 30
+        }
+      ]
+    },
+    "political_thug": {
+      "name": "Political Thug",
+      "glyph": "t",
+      "color": "#5d6d7e",
+      "faction": "enemy",
+      "level": 3,
+      "attributes": {
+        "might": 2,
+        "agility": 1,
+        "vigor": 1,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 2,
+        "fixed_hp": 18,
+        "fixed_defense": 13
+      },
+      "equipment": {
+        "weapon": "brass_knuckles"
+      },
+      "extends": "human",
+      "tags": [
+        "resist_embarrassment"
+      ],
+      "look": {
+        "outfit": "#1b2631",
+        "trim": "#c0392b",
+        "build": "broad",
+        "headgear": "none"
+      },
+      "meta": {
+        "quips": [
+          "Tell my super PAC... I love it...",
+          "I was promised a pardon!"
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 90
+        },
+        {
+          "type": "giveItem",
+          "item": "coin",
+          "qty": "2d6"
+        }
+      ]
+    },
+    "stuntman_gone_wrong": {
+      "name": "Stuntman Gone Wrong",
+      "glyph": "s",
+      "color": "#f39c12",
+      "faction": "enemy",
+      "level": 3,
+      "attributes": {
+        "might": 1,
+        "agility": 3,
+        "vigor": 1,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 2,
+        "fixed_hp": 16,
+        "fixed_defense": 14
+      },
+      "equipment": {
+        "weapon": "prop_sword"
+      },
+      "extends": "human",
+      "tags": [
+        "resist_blunt",
+        "weak_ballistic"
+      ],
+      "look": {
+        "outfit": "#f39c12",
+        "trim": "#1b1b1b",
+        "headgear": "helmet"
+      },
+      "meta": {
+        "quips": [
+          "I can do... my own... stunts...",
+          "Tell the insurance... it was on purpose..."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 90
+        }
+      ]
+    },
+    "troll_swarm": {
+      "name": "Troll Swarm",
+      "glyph": "x",
+      "color": "#8e44ad",
+      "faction": "enemy",
+      "level": 3,
+      "attributes": {
+        "might": -1,
+        "agility": 2,
+        "vigor": 0,
+        "wits": -1,
+        "will": 0,
+        "charm": 2,
+        "training_bonus": 2,
+        "fixed_hp": 14,
+        "fixed_defense": 12
+      },
+      "equipment": {
+        "weapon": "troll_keyboard"
+      },
+      "tags": [
+        "swarm",
+        "immune_embarrassment",
+        "weak_blunt"
+      ],
+      "actions": [
+        "troll_comment"
+      ],
+      "look": {
+        "body": "blob",
+        "skin": "#8e44ad",
+        "eyes": "#2ecc71"
+      },
+      "meta": {
+        "quips": [
+          "ratio",
+          "didn't read lol",
+          "touch grass?? never"
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 90
+        }
+      ]
+    },
+    "fort_bytes_recruit": {
+      "name": "Fort Bytes Recruit",
+      "glyph": "k",
+      "color": "#556b2f",
+      "faction": "enemy",
+      "level": 4,
+      "attributes": {
+        "might": 1,
+        "agility": 2,
+        "vigor": 1,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 2,
+        "fixed_hp": 20,
+        "fixed_defense": 14
+      },
+      "equipment": {
+        "weapon": "pipe_pistol"
+      },
+      "extends": "human",
+      "look": {
+        "outfit": "#556b2f",
+        "headgear": "helmet",
+        "gear": [
+          "vest"
+        ]
+      },
+      "meta": {
+        "quips": [
+          "I only enlisted for the dental...",
+          "Sir, permission to die, sir."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 110
+        },
+        {
+          "type": "giveItem",
+          "item": "coin",
+          "qty": "1d6"
+        }
+      ]
+    },
+    "mutant_subscriber": {
+      "name": "Mutant Subscriber",
+      "glyph": "m",
+      "color": "#27ae60",
+      "faction": "enemy",
+      "level": 5,
+      "attributes": {
+        "might": 3,
+        "agility": 1,
+        "vigor": 2,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 3,
+        "fixed_hp": 30,
+        "fixed_defense": 14
+      },
+      "equipment": {
+        "weapon": "mutant_claws"
+      },
+      "extends": "mutant",
+      "look": {
+        "body": "large",
+        "skin": "#6c9a3a",
+        "eyes": "#f1c40f",
+        "grime": true
+      },
+      "meta": {
+        "quips": [
+          "Unsub... scribe...",
+          "Hit... the bell..."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 160
+        }
+      ]
+    },
+    "security_drone": {
+      "name": "Security Drone",
+      "glyph": "d",
+      "color": "#95a5a6",
+      "faction": "enemy",
+      "level": 6,
+      "attributes": {
+        "might": 0,
+        "agility": 3,
+        "vigor": 0,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 3,
+        "fixed_hp": 26,
+        "fixed_defense": 15
+      },
+      "equipment": {
+        "weapon": "drone_laser"
+      },
+      "extends": "robot",
+      "look": {
+        "body": "insect",
+        "skin": "#95a5a6",
+        "eyes": "#e74c3c"
+      },
+      "meta": {
+        "quips": [
+          "BATTERY LOW. DIGNITY LOWER.",
+          "RECORDING ENDS."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 180
+        }
+      ]
+    },
+    "tech_sergeant": {
+      "name": "Tech Sergeant",
+      "glyph": "S",
+      "color": "#4b5320",
+      "faction": "enemy",
+      "level": 6,
+      "attributes": {
+        "might": 3,
+        "agility": 2,
+        "vigor": 2,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 3,
+        "fixed_hp": 34,
+        "fixed_defense": 15
+      },
+      "equipment": {
+        "weapon": "scrap_rifle",
+        "armor": "kevlar"
+      },
+      "extends": "human",
+      "look": {
+        "outfit": "#4b5320",
+        "headgear": "helmet",
+        "gear": [
+          "vest",
+          "bandolier"
+        ],
+        "build": "broad"
+      },
+      "meta": {
+        "quips": [
+          "Tell the General... I read the manual...",
+          "Nobody... reads the manual..."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 200
+        },
+        {
+          "type": "giveItem",
+          "item": "coin",
+          "qty": "2d10"
+        }
+      ]
+    },
+    "blustermans_bodyguard": {
+      "name": "Blusterman's Bodyguard",
+      "glyph": "B",
+      "color": "#1b2631",
+      "faction": "enemy",
+      "level": 4,
+      "attributes": {
+        "might": 3,
+        "agility": 1,
+        "vigor": 3,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 3,
+        "fixed_hp": 45,
+        "fixed_defense": 14
+      },
+      "equipment": {
+        "weapon": "bodyguard_fists"
+      },
+      "extends": "human",
+      "tags": [
+        "boss",
+        "resist_embarrassment"
+      ],
+      "actions": [
+        "bodyguard_tackle"
+      ],
+      "look": {
+        "outfit": "#1b2631",
+        "trim": "#ecf0f1",
+        "build": "broad",
+        "headgear": "none",
+        "hair": "#1b1b1b",
+        "hairStyle": "short"
+      },
+      "meta": {
+        "quips": [
+          "I took... a bullet... for HIM?",
+          "Earpiece says... I'm fired..."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 400
+        },
+        {
+          "type": "giveItem",
+          "item": "coin",
+          "qty": 60
+        }
+      ]
+    },
+    "cutts_director_bot": {
+      "name": "Cutt's Director Bot",
+      "glyph": "D",
+      "color": "#bdc3c7",
+      "faction": "enemy",
+      "level": 5,
+      "attributes": {
+        "might": 0,
+        "agility": 2,
+        "vigor": 0,
+        "wits": 2,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 3,
+        "fixed_hp": 50,
+        "fixed_defense": 15
+      },
+      "equipment": {
+        "weapon": "director_megaphone"
+      },
+      "extends": "robot",
+      "tags": [
+        "boss"
+      ],
+      "actions": [
+        "directors_cut"
+      ],
+      "look": {
+        "body": "large",
+        "skin": "#bdc3c7",
+        "eyes": "#e74c3c",
+        "headgear": "hat"
+      },
+      "meta": {
+        "quips": [
+          "THAT'S A WRAP. ON ME.",
+          "NOTES: TOO MUCH DYING."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 500
+        }
+      ]
+    },
+    "kayleighs_mutant_mob": {
+      "name": "Kayleigh's Mutant Mob",
+      "glyph": "M",
+      "color": "#1e8449",
+      "faction": "enemy",
+      "level": 6,
+      "attributes": {
+        "might": 4,
+        "agility": 1,
+        "vigor": 3,
+        "wits": -1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 3,
+        "fixed_hp": 60,
+        "fixed_defense": 13
+      },
+      "equipment": {
+        "weapon": "mob_claws"
+      },
+      "extends": "mutant",
+      "tags": [
+        "boss",
+        "swarm"
+      ],
+      "actions": [
+        "mob_swarm"
+      ],
+      "look": {
+        "body": "blob",
+        "skin": "#1e8449",
+        "eyes": "#f1c40f"
+      },
+      "meta": {
+        "quips": [
+          "We... were... the audience...",
+          "Smash... that... like..."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 600
+        }
+      ]
+    },
+    "general_hack": {
+      "name": "General Ironside Hack",
+      "glyph": "H",
+      "color": "#4b5320",
+      "faction": "enemy",
+      "level": 7,
+      "attributes": {
+        "might": 3,
+        "agility": 2,
+        "vigor": 3,
+        "wits": 1,
+        "will": 0,
+        "charm": -1,
+        "training_bonus": 4,
+        "fixed_hp": 65,
+        "fixed_defense": 16
+      },
+      "equipment": {
+        "weapon": "hack_rifle",
+        "armor": "kevlar"
+      },
+      "extends": "human",
+      "tags": [
+        "boss"
+      ],
+      "actions": [
+        "airstrike_app"
+      ],
+      "look": {
+        "outfit": "#4b5320",
+        "trim": "#f1c40f",
+        "headgear": "helmet",
+        "gear": [
+          "vest",
+          "bandolier"
+        ],
+        "build": "broad",
+        "beard": true
+      },
+      "meta": {
+        "quips": [
+          "A coup... is just... a vibe shift...",
+          "History will... read the manual..."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 700
+        }
+      ]
+    },
+    "last_scientist": {
+      "name": "The Last Scientist",
+      "glyph": "Z",
+      "color": "#ecf0f1",
+      "faction": "enemy",
+      "level": 9,
+      "attributes": {
+        "might": 0,
+        "agility": 2,
+        "vigor": 2,
+        "wits": 5,
+        "will": 3,
+        "charm": -1,
+        "training_bonus": 4,
+        "fixed_hp": 70,
+        "fixed_defense": 15
+      },
+      "equipment": {
+        "weapon": "peer_review"
+      },
+      "extends": "human",
+      "tags": [
+        "boss",
+        "resist_radiation"
+      ],
+      "actions": [
+        "grant_rejection"
+      ],
+      "look": {
+        "outfit": "#ecf0f1",
+        "trim": "#3498db",
+        "hair": "#bdc3c7",
+        "hairStyle": "spiky",
+        "headgear": "goggles"
+      },
+      "meta": {
+        "quips": [
+          "My hypothesis... was correct...",
+          "Peer review... is brutal..."
+        ]
+      },
+      "rewards": [
+        {
+          "type": "giveXP",
+          "amount": 1200
+        }
+      ]
+    },
+    "prop_podium": {
+      "name": "Podium",
+      "glyph": "P",
+      "color": "#8b5a2b",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 18,
+          "d": 12,
+          "h": 24,
+          "color": "#8b5a2b",
+          "pattern": "wood"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": -1,
+          "z": 24,
+          "w": 20,
+          "d": 14,
+          "h": 3,
+          "color": "#5a3d22",
+          "pattern": "wood"
+        },
+        {
+          "type": "cylinder",
+          "x": 4,
+          "y": 0,
+          "z": 27,
+          "w": 1.5,
+          "d": 1.5,
+          "h": 8,
+          "color": "#3b3f42",
+          "pattern": "metal"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "A podium. Somebody carved \"WE WON\" into it. Nobody says who."
+        }
+      ]
+    },
+    "prop_mic_stand": {
+      "name": "Microphone Stand",
+      "glyph": "i",
+      "color": "#bdc3c7",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 10,
+          "d": 10,
+          "h": 1.5,
+          "color": "#3b3f42",
+          "pattern": "metal"
+        },
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 0,
+          "z": 1.5,
+          "w": 1.5,
+          "d": 1.5,
+          "h": 26,
+          "color": "#bdc3c7",
+          "pattern": "metal"
+        },
+        {
+          "type": "sphere",
+          "x": 0,
+          "y": 0,
+          "z": 27,
+          "w": 4,
+          "d": 4,
+          "h": 5,
+          "color": "#2b2d2f",
+          "pattern": "metal"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "You tap the mic. Somewhere, a crowd that is not there cheers."
+        }
+      ]
+    },
+    "prop_camera_rig": {
+      "name": "Camera Rig",
+      "glyph": "c",
+      "color": "#2b2d2f",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "cylinder",
+          "x": -6,
+          "y": 0,
+          "z": 0,
+          "w": 2,
+          "d": 2,
+          "h": 20,
+          "color": "#3b3f42",
+          "pattern": "metal"
+        },
+        {
+          "type": "cylinder",
+          "x": 6,
+          "y": 0,
+          "z": 0,
+          "w": 2,
+          "d": 2,
+          "h": 20,
+          "color": "#3b3f42",
+          "pattern": "metal"
+        },
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 6,
+          "z": 0,
+          "w": 2,
+          "d": 2,
+          "h": 20,
+          "color": "#3b3f42",
+          "pattern": "metal"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 20,
+          "w": 14,
+          "d": 10,
+          "h": 9,
+          "color": "#1b1b1b",
+          "pattern": "metal"
+        },
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 6,
+          "z": 22,
+          "w": 5,
+          "d": 6,
+          "h": 5,
+          "color": "#5dade2",
+          "pattern": "glow"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "The camera is still rolling. It has been rolling since 2026."
+        }
+      ]
+    },
+    "prop_ring_light": {
+      "name": "Ring Light",
+      "glyph": "o",
+      "color": "#f9e79f",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 8,
+          "d": 8,
+          "h": 2,
+          "color": "#3b3f42",
+          "pattern": "metal"
+        },
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 0,
+          "z": 2,
+          "w": 1.5,
+          "d": 1.5,
+          "h": 22,
+          "color": "#7f8c8d",
+          "pattern": "metal"
+        },
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 0,
+          "z": 24,
+          "w": 18,
+          "d": 2,
+          "h": 18,
+          "color": "#fdfefe",
+          "pattern": "glow"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "A ring light. Your skin looks flawless and your soul looks tired."
+        }
+      ]
+    },
+    "prop_movie_poster": {
+      "name": "Movie Poster",
+      "glyph": "p",
+      "color": "#c0392b",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 2,
+          "d": 2,
+          "h": 8,
+          "color": "#5a3d22",
+          "pattern": "wood"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 8,
+          "w": 18,
+          "d": 2,
+          "h": 24,
+          "color": "#c0392b",
+          "pattern": "cloth"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "\"EXPLOSION 9: THE EXPLODENING\". Rated R for Rubble."
+        }
+      ]
+    },
+    "prop_bunker_door": {
+      "name": "Bunker Door",
+      "glyph": "O",
+      "color": "#7f8c8d",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 34,
+          "d": 6,
+          "h": 34,
+          "color": "#7f8c8d",
+          "pattern": "metal"
+        },
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": -1,
+          "z": 4,
+          "w": 26,
+          "d": 6,
+          "h": 26,
+          "color": "#5d6d7e",
+          "pattern": "metal"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": -4,
+          "z": 15,
+          "w": 14,
+          "d": 2,
+          "h": 4,
+          "color": "#c0392b",
+          "pattern": "metal"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "BUNKER 101. \"Shelter for the Essential\". The essential, it turns out, were influencers."
+        }
+      ]
+    },
+    "prop_sandbags": {
+      "name": "Sandbags",
+      "glyph": "s",
+      "color": "#a68a64",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 30,
+          "d": 10,
+          "h": 6,
+          "color": "#a68a64",
+          "pattern": "cloth"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 6,
+          "w": 26,
+          "d": 10,
+          "h": 6,
+          "color": "#b59b72",
+          "pattern": "cloth"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 12,
+          "w": 20,
+          "d": 10,
+          "h": 5,
+          "color": "#a68a64",
+          "pattern": "cloth"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "Sandbags. Someone wrote \"THIS SIDE TOWARD ENEMY\" on both sides."
+        }
+      ]
+    },
+    "prop_terminal": {
+      "name": "Terminal",
+      "glyph": "K",
+      "color": "#5cc46a",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 14,
+          "d": 10,
+          "h": 18,
+          "color": "#4a4f55",
+          "pattern": "metal"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 2,
+          "z": 18,
+          "w": 14,
+          "d": 6,
+          "h": 10,
+          "color": "#3b3f42",
+          "pattern": "metal"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 5.2,
+          "z": 20,
+          "w": 10,
+          "d": 0.6,
+          "h": 6,
+          "color": "#5cc46a",
+          "pattern": "glow"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "C:\\> _ (You do not know what to type. Nobody does anymore.)"
+        }
+      ]
+    },
+    "prop_billboard": {
+      "name": "Billboard",
+      "glyph": "b",
+      "color": "#f4d03f",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": -10,
+          "y": 0,
+          "z": 0,
+          "w": 2,
+          "d": 2,
+          "h": 30,
+          "color": "#5a3d22",
+          "pattern": "wood"
+        },
+        {
+          "type": "box",
+          "x": 10,
+          "y": 0,
+          "z": 0,
+          "w": 2,
+          "d": 2,
+          "h": 30,
+          "color": "#5a3d22",
+          "pattern": "wood"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 24,
+          "w": 32,
+          "d": 2,
+          "h": 18,
+          "color": "#f4d03f",
+          "pattern": "cloth"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "A billboard: \"VOTE BLUSTERMAN: HE'S STILL HERE\". Under it, smaller: \"so are you\"."
+        }
+      ]
+    },
+    "prop_cryo_pod": {
+      "name": "Cryo Pod",
+      "glyph": "Q",
+      "color": "#85c1e9",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 16,
+          "d": 30,
+          "h": 8,
+          "color": "#5d6d7e",
+          "pattern": "metal"
+        },
+        {
+          "type": "cylinder",
+          "x": 0,
+          "y": 0,
+          "z": 8,
+          "w": 14,
+          "d": 28,
+          "h": 10,
+          "color": "#85c1e9",
+          "pattern": "glow"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "Your cryo pod. The label says \"OCCUPANT: [REDACTED]. NOTES: wake in emergency or 2050, whichever is funnier.\""
+        }
+      ]
+    },
+    "prop_locker": {
+      "name": "Locker",
+      "glyph": "L",
+      "color": "#7f8c8d",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 14,
+          "d": 10,
+          "h": 34,
+          "color": "#7f8c8d",
+          "pattern": "metal"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 5.2,
+          "z": 22,
+          "w": 8,
+          "d": 0.6,
+          "h": 2,
+          "color": "#2b2d2f",
+          "pattern": "metal"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "An empty locker."
+        }
+      ]
+    },
+    "prop_cot": {
+      "name": "Army Cot",
+      "glyph": "z",
+      "color": "#556b2f",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 30,
+          "d": 14,
+          "h": 6,
+          "color": "#556b2f",
+          "pattern": "cloth"
+        },
+        {
+          "type": "box",
+          "x": -12,
+          "y": 0,
+          "z": 6,
+          "w": 6,
+          "d": 12,
+          "h": 3,
+          "color": "#ecf0f1",
+          "pattern": "cloth"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "You lie down for a bit. 24 years of sleep, and you are still tired."
+        },
+        {
+          "type": "rest",
+          "rest": "long"
+        }
+      ]
+    },
+    "prop_fridge": {
+      "name": "Fridge",
+      "glyph": "F",
+      "color": "#ecf0f1",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 16,
+          "d": 14,
+          "h": 34,
+          "color": "#ecf0f1",
+          "pattern": "metal"
+        },
+        {
+          "type": "box",
+          "x": 6,
+          "y": 7.2,
+          "z": 14,
+          "w": 1,
+          "d": 0.6,
+          "h": 10,
+          "color": "#7f8c8d",
+          "pattern": "metal"
+        }
+      ],
+      "interact": [
+        {
+          "type": "log",
+          "text": "The fridge hums. The fridge has always hummed."
+        }
+      ]
+    },
+    "prop_travel_post": {
+      "name": "Bus Stop",
+      "glyph": "&",
+      "color": "#f1c40f",
+      "faction": "neutral",
+      "ai": "passive",
+      "tags": [
+        "object"
+      ],
+      "model": [
+        {
+          "type": "box",
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "w": 3,
+          "d": 3,
+          "h": 30,
+          "color": "#7f8c8d",
+          "pattern": "metal"
+        },
+        {
+          "type": "box",
+          "x": 0,
+          "y": 2,
+          "z": 22,
+          "w": 16,
+          "d": 2,
+          "h": 10,
+          "color": "#f1c40f",
+          "pattern": "cloth"
+        },
+        {
+          "type": "box",
+          "x": 8,
+          "y": -6,
+          "z": 0,
+          "w": 18,
+          "d": 6,
+          "h": 4,
+          "color": "#5a3d22",
+          "pattern": "wood"
+        }
+      ],
+      "interact": [
+        {
+          "type": "emit",
+          "event": "travel:open"
+        },
+        {
+          "type": "startDialogue",
+          "dialogue": "bus_stop"
+        }
+      ]
+    }
+  }
+}

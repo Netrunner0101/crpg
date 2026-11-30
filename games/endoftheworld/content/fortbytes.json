@@ -1,0 +1,1778 @@
+{
+  "id": "eotw.fortbytes",
+  "name": "EndOfTheWorld: Fort Bytes",
+  "ruleset": "eotw",
+  "description": "The tech-soldier base: General Ironside Hack's coup, three side quests, the Quartermaster and three endings.",
+  "items": {
+    "military_battery": {
+      "name": "Military Battery",
+      "value": 40,
+      "description": "Powers a tank, or a very ambitious toaster."
+    },
+    "clue_fortbytes": {
+      "name": "Clue: Requisition Form (2026)",
+      "value": 0,
+      "clue": true,
+      "description": "Form 77-X, March 2026: \"Disable all early-warning systems for routine maintenance. Authorized: Dr. [REDACTED], Science Liaison.\" Maintenance lasted one week. The war lasted one week."
+    }
+  },
+  "templates": {
+    "general_hack_npc": {
+      "extends": "general_hack",
+      "faction": "neutral",
+      "ai": "basic",
+      "dialogue": "general_hack"
+    },
+    "adjutant_pratt": {
+      "name": "Adjutant Pratt",
+      "glyph": "A",
+      "color": "#6b8e23",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#c68e5e",
+        "outfit": "#6b8e23",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "hat"
+      },
+      "dialogue": "adjutant_pratt",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "mechanic_mabel": {
+      "name": "Mechanic Mabel",
+      "glyph": "M",
+      "color": "#d35400",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#c68e5e",
+        "outfit": "#d35400",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "goggles",
+        "gear": [
+          "backpack"
+        ]
+      },
+      "dialogue": "mechanic_mabel",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "quartermaster_quinn": {
+      "name": "Quartermaster Quinn",
+      "glyph": "Q",
+      "color": "#7d6608",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#c68e5e",
+        "outfit": "#7d6608",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "broad",
+        "headgear": "hat"
+      },
+      "dialogue": "quartermaster_quinn",
+      "tags": [
+        "humanoid",
+        "npc"
+      ],
+      "items": [
+        {
+          "id": "scrap_rifle",
+          "qty": 2
+        },
+        {
+          "id": "kevlar",
+          "qty": 2
+        },
+        {
+          "id": "riot_shield",
+          "qty": 1
+        },
+        {
+          "id": "laser",
+          "qty": 1
+        },
+        {
+          "id": "shotgun",
+          "qty": 1
+        },
+        {
+          "id": "energy_drink",
+          "qty": 8
+        },
+        {
+          "id": "mega_drink",
+          "qty": 3
+        },
+        {
+          "id": "coin",
+          "qty": 250
+        }
+      ],
+      "meta": {
+        "shop": {
+          "buyMult": 1.2,
+          "sellMult": 0.45,
+          "faction": "techsoldiers"
+        }
+      }
+    },
+    "corporal_swapsy": {
+      "name": "Corporal Swapsy",
+      "glyph": "X",
+      "color": "#2c3e50",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#c68e5e",
+        "outfit": "#2c3e50",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "beanie"
+      },
+      "dialogue": "corporal_swapsy",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "drill_sergeant": {
+      "name": "Drill Sergeant Snarl",
+      "glyph": "D",
+      "color": "#556b2f",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#c68e5e",
+        "outfit": "#556b2f",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "broad",
+        "headgear": "hat"
+      },
+      "dialogue": "drill_sergeant",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "bunk_warden": {
+      "name": "Bunk Warden",
+      "glyph": "w",
+      "color": "#7f8c8d",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#c68e5e",
+        "outfit": "#7f8c8d",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "beanie"
+      },
+      "dialogue": "bunk_warden",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "gate_sentry": {
+      "extends": "fort_bytes_recruit",
+      "name": "Gate Sentry",
+      "faction": "neutral",
+      "ai": "passive",
+      "aggro": 0,
+      "interact": [
+        {
+          "type": "log",
+          "text": "\"Visitors welcome! The General loves visitors. Visitors become recruits. Recruits become... busy.\""
+        }
+      ]
+    },
+    "armory_recruit": {
+      "extends": "fort_bytes_recruit",
+      "name": "Armory Guard",
+      "aggro": 3
+    },
+    "sentry_nine": {
+      "extends": "malfunctioning_turret",
+      "name": "SENTRY-9",
+      "level": 4,
+      "aggro": 0,
+      "faction": "neutral",
+      "attributes": {
+        "fixed_hp": 28,
+        "fixed_defense": 14,
+        "training_bonus": 3,
+        "agility": 2
+      },
+      "interact": [
+        {
+          "type": "log",
+          "text": "SENTRY-9: \"HALT. WHO GOES THERE. HALT. WHO GOES THERE. HALT.\" (It has been saying this since 2026.)"
+        }
+      ],
+      "meta": {
+        "quips": [
+          "HALT... WHO GOES... THERE...",
+          "FINALLY. A BREAK."
+        ]
+      }
+    },
+    "sentry_panel": {
+      "extends": "prop_terminal",
+      "name": "SENTRY-9 Control Panel",
+      "dialogue": "sentry_panel",
+      "interact": null
+    },
+    "records_terminal": {
+      "extends": "prop_terminal",
+      "name": "Personnel Records",
+      "dialogue": "records_terminal",
+      "interact": null
+    },
+    "uplink_terminal": {
+      "extends": "prop_terminal",
+      "name": "OPERATION REBOOT Uplink",
+      "dialogue": "uplink_terminal",
+      "interact": null
+    },
+    "fort_flag": {
+      "extends": "prop_mic_stand",
+      "name": "Fort Bytes Flag",
+      "interact": [
+        {
+          "type": "log",
+          "text": "The flag: a skull wearing a VR headset. Motto: \"WE READ THE MANUAL (ONCE)\"."
+        }
+      ]
+    },
+    "armory_locker": {
+      "extends": "prop_locker",
+      "name": "Armory Locker",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.battery_taken",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "battery_taken"
+            },
+            {
+              "type": "giveItem",
+              "item": "military_battery"
+            },
+            {
+              "type": "giveItem",
+              "item": "energy_drink",
+              "qty": 2
+            },
+            {
+              "type": "log",
+              "text": "A military battery the size of a toaster, and two energy drinks someone hid here \"for emergencies\"."
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Empty. Someone took the emergencies."
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "dialogues": {
+    "adjutant_pratt": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.fort_ending",
+              "goto": "after"
+            },
+            {
+              "if": "quests.fort_main.started",
+              "goto": "remind"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Adjutant Pratt",
+          "text": "Visitor! The General is VERY keen on visitors. He says Fort Bytes produces \"tech skill\". Mostly we produce forms about tech skill. Go on in, he's in the War Room. Do not touch the big terminal.",
+          "options": [
+            {
+              "text": "Why not touch the terminal?",
+              "goto": "why"
+            },
+            {
+              "text": "I'll see the General.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "fort_main",
+                  "stage": "briefing"
+                }
+              ]
+            }
+          ]
+        },
+        "why": {
+          "text": "\"Operation Reboot.\" I am not cleared to know what it is. I am cleared to know it is going to happen at midnight. Every midnight. It hasn't worked yet.",
+          "do": [
+            {
+              "type": "quest",
+              "quest": "fort_main",
+              "stage": "briefing"
+            }
+          ],
+          "next": "go"
+        },
+        "go": {
+          "text": "Through the door on the right. Salute. He likes salutes. He likes them a lot.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "remind": {
+          "speaker": "Adjutant Pratt",
+          "text": "The General is in the War Room. Please don't start a coup. Or do. I'm not cleared to have an opinion.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "after": {
+          "speaker": "Adjutant Pratt",
+          "text": "{flags.fort_ending == \"command\" ? \"Orders, Commander? I've been waiting 24 years for good ones.\" : flags.fort_ending == \"join\" ? \"The coup is ON. I've been promoted to Adjutant-Plus.\" : \"The uplink is slag. The General is sulking. Best day of my career.\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "general_hack": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.fort_ending",
+              "goto": "after"
+            },
+            {
+              "if": "flags.fort_joined",
+              "goto": "joined_remind"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "General Ironside Hack",
+          "text": "AT EASE. Or don't. Ease is for civilians. I am General Ironside Hack, and Fort Bytes is the only place left that knows what a USB port is. Which end goes in. Usually.",
+          "options": [
+            {
+              "text": "What is Operation Reboot?",
+              "goto": "reboot"
+            },
+            {
+              "text": "[Soldier] (Salute.) General.",
+              "if": "self.hasTag('origin_soldier')",
+              "showDisabled": true,
+              "goto": "salute"
+            }
+          ]
+        },
+        "salute": {
+          "text": "A REAL salute! Elbow at forty-five degrees! You, I can tell things. Classified things.",
+          "next": "reboot"
+        },
+        "reboot": {
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "met_hack"
+            }
+          ],
+          "text": "Operation Reboot. At midnight the uplink sends a signal to every gadget in every hub. Podium's microphones. Reelsville's projectors. Clickburg's phones. Everything goes dark, then comes back on with ME as the admin. A coup against everyone. Bloodless. Mostly. Are you in?",
+          "options": [
+            {
+              "text": "I'm in. What do you need?",
+              "goto": "join",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "fort_joined"
+                }
+              ]
+            },
+            {
+              "text": "Your coup ends here, General.",
+              "goto": "fight"
+            },
+            {
+              "text": "Let me think about it.",
+              "end": true
+            }
+          ]
+        },
+        "join": {
+          "text": "GOOD. Arm the uplink. The big terminal, there. Password is \"password\". Nobody guesses it. Nobody can spell it.",
+          "options": [
+            {
+              "text": "Yes, sir.",
+              "end": true
+            }
+          ]
+        },
+        "joined_remind": {
+          "speaker": "General Ironside Hack",
+          "text": "The uplink, soldier. \"password\". Two s's. I think.",
+          "options": [
+            {
+              "text": "Yes, sir.",
+              "end": true
+            },
+            {
+              "text": "Actually, your coup ends here.",
+              "goto": "fight"
+            }
+          ]
+        },
+        "fight": {
+          "text": "\"MUTINY! Sergeant! SERGEANT!\" A Tech Sergeant kicks open a door that was not locked. The General unslings a rifle that clearly has an app.",
+          "options": [
+            {
+              "text": "Bring it.",
+              "end": true,
+              "do": [
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "target",
+                    "tech_sergeant"
+                  ],
+                  "onVictory": [
+                    {
+                      "type": "setFlag",
+                      "flag": "fort_ending",
+                      "value": "'command'"
+                    },
+                    {
+                      "type": "giveItem",
+                      "item": "clue_fortbytes"
+                    },
+                    {
+                      "type": "setFlag",
+                      "flag": "fort_done"
+                    },
+                    {
+                      "type": "rep",
+                      "faction": "techsoldiers",
+                      "amount": 3
+                    },
+                    {
+                      "type": "rep",
+                      "faction": "politicians",
+                      "amount": 1
+                    },
+                    {
+                      "type": "giveItem",
+                      "item": "power_suit"
+                    },
+                    {
+                      "type": "log",
+                      "text": "Hack surrenders by uploading himself to a USB stick and handing it to you. The troops look at you. You are in command.",
+                      "kind": "story"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "after": {
+          "speaker": "General Ironside Hack",
+          "text": "{flags.fort_ending == \"join\" ? \"Reboot at midnight! Glorious! ...Any minute now.\" : \"(He is stuck in a USB stick. It is muttering.)\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "uplink_terminal": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.fort_ending",
+              "goto": "done"
+            },
+            {
+              "if": "quests.fort_main.started",
+              "goto": "menu"
+            },
+            {
+              "goto": "locked"
+            }
+          ]
+        },
+        "locked": {
+          "speaker": "OPERATION REBOOT",
+          "text": "ACCESS DENIED. SPEAK TO THE GENERAL. HE LOVES TO BE SPOKEN TO.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "menu": {
+          "speaker": "OPERATION REBOOT",
+          "text": "UPLINK STATUS: READY. TARGETS: PODIUM, REELSVILLE, CLICKBURG, \"SECRET FACILITY\" (???). ENTER COMMAND.",
+          "options": [
+            {
+              "text": "Arm the uplink. (Join the coup)",
+              "if": "flags.fort_joined",
+              "goto": "armed",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "fort_ending",
+                  "value": "'join'"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "clue_fortbytes"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "fort_done"
+                },
+                {
+                  "type": "rep",
+                  "faction": "techsoldiers",
+                  "amount": 4
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": -3
+                },
+                {
+                  "type": "rep",
+                  "faction": "influencers",
+                  "amount": -1
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": -1
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 100
+                }
+              ]
+            },
+            {
+              "text": "[Tech] Sabotage the uplink.",
+              "check": {
+                "id": "tech",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "sabotage",
+                "failure": "alarm"
+              }
+            },
+            {
+              "text": "Smash it with a chair.",
+              "goto": "alarm"
+            },
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "armed": {
+          "text": "UPLINK ARMED. REBOOT AT MIDNIGHT. (A hidden log line scrolls by: \"...AND SECRET FACILITY: FAILED. FIREWALL: 'SCIENCE'.\") In the tray, an old requisition form the General kept as a trophy.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "sabotage": {
+          "text": "You rename \"Operation Reboot\" to \"Operation Nap\" and set it to run in the year 3000. Nobody will ever notice. Then the alarm goes off anyway, because someone noticed.",
+          "next": "alarm"
+        },
+        "alarm": {
+          "text": "ALARM. \"INTRUDER AT THE UPLINK.\" Two Tech Sergeants come running, one still holding a manual.",
+          "options": [
+            {
+              "text": "Fight.",
+              "end": true,
+              "do": [
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "tech_sergeant",
+                    "tech_sergeant"
+                  ],
+                  "onVictory": [
+                    {
+                      "type": "setFlag",
+                      "flag": "fort_ending",
+                      "value": "'sabotage'"
+                    },
+                    {
+                      "type": "giveItem",
+                      "item": "clue_fortbytes"
+                    },
+                    {
+                      "type": "setFlag",
+                      "flag": "fort_done"
+                    },
+                    {
+                      "type": "rep",
+                      "faction": "techsoldiers",
+                      "amount": -3
+                    },
+                    {
+                      "type": "rep",
+                      "faction": "politicians",
+                      "amount": 2
+                    },
+                    {
+                      "type": "rep",
+                      "faction": "cinema",
+                      "amount": 1
+                    },
+                    {
+                      "type": "rep",
+                      "faction": "influencers",
+                      "amount": 1
+                    },
+                    {
+                      "type": "giveXP",
+                      "amount": 200
+                    },
+                    {
+                      "type": "log",
+                      "text": "The uplink smokes. Operation Reboot is dead. In the wreck, a requisition form from 2026, fireproof.",
+                      "kind": "story"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "done": {
+          "speaker": "OPERATION REBOOT",
+          "text": "{flags.fort_ending == \"join\" ? \"REBOOT PENDING.\" : \"...BZZT.\"}",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "mechanic_mabel": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "quests.fort_turret.done",
+              "goto": "thanks"
+            },
+            {
+              "if": "quests.fort_turret.started",
+              "goto": "remind"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Mechanic Mabel",
+          "text": "SENTRY-9. Smartest gun on base. Stuck in a loop since the war: \"HALT, WHO GOES THERE\". Nobody can get to the jeeps. Fix it or kill it. I don't care. I want my jeeps.",
+          "options": [
+            {
+              "text": "I'll handle SENTRY-9.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "fort_turret",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "The control panel is by the jeeps. Or just shoot it. It shoots back, though.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "remind": {
+          "speaker": "Mechanic Mabel",
+          "text": "\"HALT. WHO GOES THERE.\" I hear it in my sleep.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "thanks": {
+          "speaker": "Mechanic Mabel",
+          "text": "My jeeps! None of them work, but they're MINE.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "sentry_panel": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.sentry_fixed",
+              "goto": "done"
+            },
+            {
+              "goto": "menu"
+            }
+          ]
+        },
+        "menu": {
+          "speaker": "SENTRY-9 Control Panel",
+          "text": "SENTRY-9 STATUS: LOOP. LAST INPUT: 2026-03-14 \"WHO GOES THERE?\" ANSWER EXPECTED.",
+          "options": [
+            {
+              "text": "[Tech] Answer the question: \"A friend.\"",
+              "check": {
+                "id": "tech",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "fixed",
+                "failure": "angry"
+              }
+            },
+            {
+              "text": "Pull every cable.",
+              "goto": "angry"
+            },
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "fixed": {
+          "text": "\"...FRIEND. ACKNOWLEDGED. THANK YOU. I HAVE BEEN SO LONELY.\" SENTRY-9 powers down to standby and plays a little tune.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "sentry_fixed"
+            },
+            {
+              "type": "rep",
+              "faction": "techsoldiers",
+              "amount": 1
+            }
+          ],
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "angry": {
+          "text": "\"INTRUDER.\" SENTRY-9 swivels. A security drone wakes up in the jeep.",
+          "options": [
+            {
+              "text": "Fight.",
+              "end": true,
+              "do": [
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "sentry_nine",
+                    "security_drone"
+                  ],
+                  "onVictory": [
+                    {
+                      "type": "setFlag",
+                      "flag": "sentry_fixed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "done": {
+          "text": "STANDBY. (A tiny heart blinks on the screen.)",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "corporal_swapsy": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.blackmarket_resolved",
+              "goto": "done"
+            },
+            {
+              "if": "quests.fort_blackmarket.started",
+              "goto": "deal"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Corporal Swapsy",
+          "text": "Psst. Black-market tech. I buy what the base can't requisition, I sell what it can't find. Right now I need a power source. A military battery, from the armory. Or... a smart toaster. Smart toasters have the best AI chips. Don't ask.",
+          "options": [
+            {
+              "text": "I'll find you something.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "fort_blackmarket",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "Armory's got guards. They're bored. Bored guards shoot first.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "deal": {
+          "speaker": "Corporal Swapsy",
+          "text": "Got it?",
+          "options": [
+            {
+              "text": "One smart toaster.",
+              "if": "has('smart_toaster')",
+              "goto": "paid",
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "smart_toaster"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "laser"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 40
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "blackmarket_resolved"
+                },
+                {
+                  "type": "rep",
+                  "faction": "techsoldiers",
+                  "amount": -1
+                }
+              ]
+            },
+            {
+              "text": "One military battery.",
+              "if": "has('military_battery')",
+              "goto": "paid",
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "military_battery"
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 90
+                },
+                {
+                  "type": "giveItem",
+                  "item": "mega_drink"
+                },
+                {
+                  "type": "setFlag",
+                  "flag": "blackmarket_resolved"
+                },
+                {
+                  "type": "rep",
+                  "faction": "techsoldiers",
+                  "amount": -1
+                }
+              ]
+            },
+            {
+              "text": "I'm reporting you to the MPs.",
+              "goto": "reported",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "blackmarket_resolved"
+                },
+                {
+                  "type": "rep",
+                  "faction": "techsoldiers",
+                  "amount": 2
+                },
+                {
+                  "type": "pp",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "paid": {
+          "text": "\"Pleasure. Here's a laser pointer that was military before it was a pointer. Or after. Don't ask that either.\"",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "reported": {
+          "text": "\"...Seriously? Fine. FINE. I'll go quietly.\" He does not go quietly. He goes loudly and takes two crates.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Corporal Swapsy",
+          "text": "Business is business.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "drill_sergeant": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.bootcamp_passed",
+              "goto": "passed"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Drill Sergeant Snarl",
+          "text": "YOU. MAGGOT. You want respect in Fort Bytes? Pass the Boot-Camp Trial. Three of my recruits. In the yard. Now. Last one standing gets lunch.",
+          "options": [
+            {
+              "text": "Line them up.",
+              "end": true,
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "fort_bootcamp",
+                  "stage": "started"
+                },
+                {
+                  "type": "log",
+                  "text": "\"RECRUITS! FALL IN! AND THEN FALL DOWN!\"",
+                  "kind": "story"
+                },
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "fort_bytes_recruit",
+                    "fort_bytes_recruit",
+                    "fort_bytes_recruit"
+                  ],
+                  "onVictory": [
+                    {
+                      "type": "setFlag",
+                      "flag": "bootcamp_passed"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "passed": {
+          "speaker": "Drill Sergeant Snarl",
+          "text": "NOT BAD, MAGGOT. You may now be called \"Maggot, First Class\".",
+          "options": [
+            {
+              "text": "Sir, yes, sir.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "records_terminal": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.dex_discharged",
+              "goto": "done"
+            },
+            {
+              "if": "quests.dex_papers.started",
+              "goto": "dex"
+            },
+            {
+              "goto": "idle"
+            }
+          ]
+        },
+        "idle": {
+          "speaker": "Personnel Records",
+          "text": "SEARCH PERSONNEL: _",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "dex": {
+          "speaker": "Personnel Records",
+          "text": "HOLLIS, DEXTER. STATUS: DESERTED. REASON: \"REFUSED TO SALUTE TOASTER\". PENALTY: TOASTER DUTY, LIFE.",
+          "options": [
+            {
+              "text": "Change status to HONORABLY DISCHARGED.",
+              "goto": "fixed",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "dex_discharged"
+                }
+              ]
+            },
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "fixed": {
+          "text": "STATUS UPDATED. The printer prints a certificate. Dex, if he's here, reads it four times and pretends something is in his eye.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Personnel Records",
+          "text": "HOLLIS, DEXTER: HONORABLY DISCHARGED. HAVE A NICE LIFE.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "quartermaster_quinn": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Quartermaster Quinn",
+          "text": "Quartermaster. Everything requires Form 27-B/6. {flags.gerald_filed ? \"Your Gerald filed it in triplicate. I love him.\" : \"You don't have one. Nobody does. I sell anyway, I just sigh about it.\"} {hostile(\"techsoldiers\") ? \"...Not to traitors though.\" : \"\"}",
+          "options": [
+            {
+              "text": "[Gerald] Let Gerald handle the paperwork.",
+              "if": "flags.recruited_gerald && !flags.gerald_filed",
+              "goto": "gerald",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "gerald_filed"
+                }
+              ]
+            },
+            {
+              "text": "Show me the stock. (trade)",
+              "if": "!hostile('techsoldiers')",
+              "do": [
+                {
+                  "type": "openShop"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Energy Drink ({price(target, \"energy_drink\")} coin)",
+              "if": "!hostile('techsoldiers')",
+              "disabledIf": "!canBuy(target, 'energy_drink')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "energy_drink"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Kevlar Vest ({price(target, \"kevlar\")} coin)",
+              "if": "!hostile('techsoldiers') && target.hasItem('kevlar')",
+              "disabledIf": "!canBuy(target, 'kevlar')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "kevlar"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Scrap Rifle ({price(target, \"scrap_rifle\")} coin)",
+              "if": "!hostile('techsoldiers') && target.hasItem('scrap_rifle')",
+              "disabledIf": "!canBuy(target, 'scrap_rifle')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "scrap_rifle"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "gerald": {
+          "text": "Gerald steps forward, eyes shining. Forty minutes later Form 27-B/6 exists, stamped, signed, cross-referenced and laminated. Quinn weeps openly. Gerald has never looked more alive.",
+          "next": "hi"
+        }
+      }
+    },
+    "bunk_warden": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Bunk Warden",
+          "text": "Bunks. Lights out at 2100, lights on at 2101 because the switch is broken. 10 coin{friendly(\"techsoldiers\") || flags.bootcamp_passed ? \", free for our own\" : \"\"}.",
+          "options": [
+            {
+              "text": "A bunk. (Free)",
+              "if": "friendly('techsoldiers') || flags.bootcamp_passed",
+              "goto": "slept",
+              "do": [
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "A bunk. (10 coin)",
+              "if": "!friendly('techsoldiers') && !flags.bootcamp_passed",
+              "disabledIf": "!has('coin', 10)",
+              "showDisabled": true,
+              "goto": "slept",
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "coin",
+                  "qty": 10
+                },
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "slept": {
+          "text": "You sleep to the sound of someone reading a manual aloud, slowly, in the next bunk.",
+          "next": "hi"
+        }
+      }
+    }
+  },
+  "quests": {
+    "fort_main": {
+      "name": "Operation Reboot",
+      "stages": {
+        "briefing": {
+          "text": "See General Hack in the War Room. Find out what Operation Reboot is.",
+          "objectives": [
+            {
+              "type": "expr",
+              "if": "flags.met_hack || flags.fort_ending",
+              "text": "Talk to General Hack"
+            }
+          ]
+        },
+        "decide": {
+          "text": "Hack is planning a coup against everyone. Join it (arm the uplink), sabotage it (the uplink, the hard way), or take command (the General, the harder way).",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "fort_ending",
+              "text": "Stop or join the coup"
+            }
+          ]
+        },
+        "done": {
+          "text": "Fort Bytes has chosen. Among the General's trophies: a requisition form from 2026.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 400
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            },
+            {
+              "type": "log",
+              "text": "Clue found: a 2026 requisition form.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    },
+    "fort_turret": {
+      "name": "SENTRY-9",
+      "stages": {
+        "started": {
+          "text": "A malfunctioning AI turret has the motor pool locked down. Fix it at its panel, or destroy it.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "sentry_fixed",
+              "text": "Deal with SENTRY-9"
+            }
+          ]
+        },
+        "done": {
+          "text": "SENTRY-9 is quiet. Mabel has her jeeps.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "giveItem",
+              "item": "coin",
+              "qty": 40
+            },
+            {
+              "type": "rep",
+              "faction": "techsoldiers",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    "fort_blackmarket": {
+      "name": "Black-Market Tech",
+      "stages": {
+        "started": {
+          "text": "Corporal Swapsy wants a power source: a military battery (armory) or a smart toaster. Or turn him in.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "blackmarket_resolved",
+              "text": "Trade with Swapsy, or report him"
+            }
+          ]
+        },
+        "done": {
+          "text": "The black market is settled.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            }
+          ]
+        }
+      }
+    },
+    "fort_bootcamp": {
+      "name": "Boot-Camp Trial",
+      "stages": {
+        "started": {
+          "text": "Beat three recruits in the yard to earn Fort Bytes' respect.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "bootcamp_passed",
+              "text": "Pass the trial"
+            }
+          ]
+        },
+        "done": {
+          "text": "You are \"Maggot, First Class\". The bunks are free now.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "rep",
+              "faction": "techsoldiers",
+              "amount": 2
+            },
+            {
+              "type": "giveItem",
+              "item": "participation_trophy"
+            }
+          ]
+        }
+      }
+    },
+    "dex_papers": {
+      "name": "Discharge Papers (Dex)",
+      "stages": {
+        "started": {
+          "text": "Dex deserted Fort Bytes. His file is in the Records Office there. Maybe it could say something kinder.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "dex_discharged",
+              "text": "Fix Dex's record"
+            }
+          ]
+        },
+        "done": {
+          "text": "Dex is honorably discharged. He walks taller. Literally: his posture fixed itself.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "attribute",
+              "attribute": "vigor",
+              "amount": 1,
+              "on": "dex"
+            },
+            {
+              "type": "log",
+              "text": "Dex Hollis gains +1 vigor.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    },
+    "gerald_form": {
+      "name": "Form 27-B/6 (Gerald)",
+      "stages": {
+        "started": {
+          "text": "Gerald has heard that Fort Bytes' Quartermaster requires Form 27-B/6 for everything, and nobody has ever filed one. He is vibrating.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "gerald_filed",
+              "text": "Let Gerald file Form 27-B/6"
+            }
+          ]
+        },
+        "done": {
+          "text": "Gerald filed it. He will talk about this until the heat death of the universe.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "attribute",
+              "attribute": "will",
+              "amount": 1,
+              "on": "gerald"
+            },
+            {
+              "type": "log",
+              "text": "Gerald Formsworth gains +1 will.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "maps": {
+    "fortbytes": {
+      "name": "Fort Bytes",
+      "light": "dungeon",
+      "layout": [
+        "%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%",
+        "%#########.##############.#########%",
+        "%#mmmmmmm#.#mmm#mmmmmmmm#.#_______#%",
+        "%#mTmmmmm#.#Amm#mmmHmmmU#.#_z___z_#%",
+        "%#mmmmmmm#.#mmm#mmmmmmmm#.#_______#%",
+        "%#mmmmmkm#.#mmm+mmmmmmmm#.#_______#%",
+        "%#mmmmmmm#.#mfm#mmmmmqmm#.#____w__#%",
+        "%####+####.#mmm#mmmmmmmm#.#_______#%",
+        "%..........######+#######.####+####%",
+        "%.................................X%",
+        "%,,,,,,,,,,,.#########..###########%",
+        "%,,,,,,,,,M,.#mmmmmmm#..#mmmmmmmmL#%",
+        "%,,S,,,,,,,,.#mmmQmmm#..#mmmmrmmmm#%",
+        "%,,,,,,,,,,,.#mmmmmmm#..+mmmmmmmmm#%",
+        "%,,,,,,,,,,,.#mmmmmmm#..#mmmmmmmmm#%",
+        "%,,,,,,,P,,,.#mmmmmmm#..#mmmmmmrmm#%",
+        "%,,,,,,,,,,,.####+####..#mmmmmmmmm#%",
+        "%,,,,c,,,,,,............###########%",
+        "%..................................%",
+        "%.........,,,,,s,,,,,,,,,,,,,,.....%",
+        "%.........,,,,,,,,,,D,,,,,,,,,.....%",
+        "%.........,,,,,,,,,,,,,,,,,,,,.....%",
+        "%.........,,s,,,,,,,,,,,,,,s,,.....%",
+        "%.........,,,,,,,,,,,,,,,,,,,,.....%",
+        "%...............g..g...............%",
+        "%%%%%%%%%%%%%%%%%,,%%%%%%%%%%%%%%%%%",
+        ",,,,,,@,,,,,,,,,,,,,,,,,,,,,,,,,,,,,",
+        ",,,&,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,"
+      ],
+      "legend": {
+        ".": "concrete",
+        ",": "asphalt",
+        "#": "steel_wall",
+        "%": "fence",
+        "+": "bunker_door",
+        "m": "marble_floor",
+        "_": "wood_floor",
+        "@": {
+          "tile": "asphalt",
+          "start": true
+        },
+        "T": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "records_terminal",
+            "id": "records_terminal"
+          }
+        },
+        "k": {
+          "tile": "marble_floor",
+          "spawn": "prop_locker"
+        },
+        "A": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "adjutant_pratt",
+            "id": "adjutant_pratt"
+          }
+        },
+        "H": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "general_hack_npc",
+            "id": "general_hack"
+          }
+        },
+        "U": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "uplink_terminal",
+            "id": "uplink_terminal"
+          }
+        },
+        "q": {
+          "tile": "marble_floor",
+          "spawn": "prop_terminal"
+        },
+        "f": {
+          "tile": "marble_floor",
+          "spawn": "fort_flag"
+        },
+        "z": {
+          "tile": "wood_floor",
+          "spawn": "prop_cot"
+        },
+        "w": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "bunk_warden",
+            "id": "bunk_warden"
+          }
+        },
+        "S": {
+          "tile": "asphalt",
+          "spawn": {
+            "template": "sentry_nine",
+            "id": "sentry_nine"
+          }
+        },
+        "P": {
+          "tile": "asphalt",
+          "spawn": {
+            "template": "sentry_panel",
+            "id": "sentry_panel"
+          }
+        },
+        "M": {
+          "tile": "asphalt",
+          "spawn": {
+            "template": "mechanic_mabel",
+            "id": "mechanic_mabel"
+          }
+        },
+        "c": {
+          "tile": "asphalt",
+          "spawn": "prop_sandbags"
+        },
+        "Q": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "quartermaster_quinn",
+            "id": "quartermaster_quinn"
+          }
+        },
+        "r": {
+          "tile": "marble_floor",
+          "spawn": "armory_recruit"
+        },
+        "L": {
+          "tile": "marble_floor",
+          "spawn": {
+            "template": "armory_locker",
+            "id": "armory_locker"
+          }
+        },
+        "X": {
+          "tile": "concrete",
+          "spawn": {
+            "template": "corporal_swapsy",
+            "id": "corporal_swapsy"
+          }
+        },
+        "D": {
+          "tile": "asphalt",
+          "spawn": {
+            "template": "drill_sergeant",
+            "id": "drill_sergeant"
+          }
+        },
+        "s": {
+          "tile": "asphalt",
+          "spawn": "prop_sandbags"
+        },
+        "g": {
+          "tile": "concrete",
+          "spawn": "gate_sentry"
+        },
+        "&": {
+          "tile": "asphalt",
+          "spawn": {
+            "template": "prop_travel_post",
+            "id": "fortbytes_bus_stop"
+          }
+        }
+      },
+      "areas": {
+        "war_room": {
+          "name": "War Room",
+          "x": 16,
+          "y": 2,
+          "w": 8,
+          "h": 6
+        },
+        "motor_pool": {
+          "name": "Motor Pool",
+          "x": 1,
+          "y": 10,
+          "w": 11,
+          "h": 8
+        },
+        "yard": {
+          "name": "Training Yard",
+          "x": 10,
+          "y": 19,
+          "w": 20,
+          "h": 5
+        }
+      },
+      "triggers": [
+        {
+          "id": "gate",
+          "on": "enter",
+          "area": {
+            "x": 1,
+            "y": 1,
+            "w": 34,
+            "h": 24
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "Fort Bytes. Torches on poles, because the floodlights need a password and the password was on a sticky note that blew away in 2027.",
+              "kind": "story"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "story": {
+    "beats": [
+      {
+        "id": "fort_arrive",
+        "when": {
+          "event": "enterMap",
+          "map": "fortbytes"
+        },
+        "title": "FORT BYTES",
+        "text": "The last military base, where tech skill is produced in the same way sausages are: nobody wants to see it, and something always gets stuck in the machine."
+      },
+      {
+        "id": "dex_quest",
+        "when": {
+          "event": "flag",
+          "flag": "recruited_dex"
+        },
+        "do": [
+          {
+            "type": "quest",
+            "quest": "dex_papers",
+            "stage": "started"
+          }
+        ]
+      },
+      {
+        "id": "gerald_quest",
+        "when": {
+          "event": "flag",
+          "flag": "recruited_gerald"
+        },
+        "do": [
+          {
+            "type": "quest",
+            "quest": "gerald_form",
+            "stage": "started"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url)).replace(/[/\\]+$/, '');
 /** Only these top-level folders (plus /index.html) are public. */
-const PUBLIC_DIRS = new Set(['src', 'rulesets', 'examples', 'tools', 'docs']);
+const PUBLIC_DIRS = new Set(['src', 'rulesets', 'examples', 'games', 'tools', 'docs']);
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8', '.md': 'text/markdown; charset=utf-8',

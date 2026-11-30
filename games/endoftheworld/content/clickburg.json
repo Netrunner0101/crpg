@@ -1,0 +1,1777 @@
+{
+  "id": "eotw.clickburg",
+  "name": "EndOfTheWorld: Clickburg",
+  "ruleset": "eotw",
+  "description": "The influencer hub: a dead mall in neon, Kayleigh Vibe's stage above and her mutant subscribers below, three side quests, a merch drop and three endings.",
+  "items": {
+    "cancel_key": {
+      "name": "Cancel Room Key",
+      "value": 0,
+      "description": "Shaped like a thumbs-down."
+    },
+    "fake_metrics": {
+      "name": "Fake Metrics Report",
+      "value": 0,
+      "description": "\"Real viewers: 41. Reported: 41 million. Bots: everyone else.\""
+    },
+    "clue_clickburg": {
+      "name": "Clue: Sponsor Contract (2026)",
+      "value": 0,
+      "clue": true,
+      "description": "Kayleigh's first sponsor contract: \"Keep them scrolling. Keep them laughing. Keep them from asking questions. —The Foundation for Calm, Dr. [REDACTED]\""
+    }
+  },
+  "templates": {
+    "kayleigh": {
+      "name": "Kayleigh Vibe",
+      "glyph": "K",
+      "color": "#ff69b4",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#f3d2b3",
+        "outfit": "#ff69b4",
+        "trim": "#5dade2",
+        "hairStyle": "ponytail",
+        "build": "slim",
+        "hair": "#f8f9f9"
+      },
+      "dialogue": "kayleigh",
+      "tags": [
+        "humanoid",
+        "npc",
+        "essential"
+      ]
+    },
+    "moderator_mo": {
+      "name": "Moderator Mo",
+      "glyph": "M",
+      "color": "#5dade2",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#f3d2b3",
+        "outfit": "#2e86c1",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "normal",
+        "headgear": "goggles"
+      },
+      "dialogue": "moderator_mo",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "brayden": {
+      "name": "Brayden (age 31)",
+      "glyph": "B",
+      "color": "#58d68d",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#f3d2b3",
+        "outfit": "#58d68d",
+        "trim": "#f1c40f",
+        "hairStyle": "spiky",
+        "build": "slim",
+        "headgear": "hat"
+      },
+      "dialogue": "brayden",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "giveaway_gary": {
+      "name": "Giveaway Gary",
+      "glyph": "G",
+      "color": "#f4d03f",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#f3d2b3",
+        "outfit": "#f4d03f",
+        "trim": "#f1c40f",
+        "hairStyle": "short",
+        "build": "broad"
+      },
+      "dialogue": "giveaway_gary",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "nap_attendant": {
+      "name": "Nap Pod Attendant",
+      "glyph": "n",
+      "color": "#a569bd",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#f3d2b3",
+        "outfit": "#a569bd",
+        "trim": "#f1c40f",
+        "hairStyle": "long",
+        "build": "slim"
+      },
+      "dialogue": "nap_attendant",
+      "tags": [
+        "humanoid",
+        "npc"
+      ]
+    },
+    "brand_ambassador": {
+      "name": "Brand Ambassador Bree",
+      "glyph": "v",
+      "color": "#e74c3c",
+      "faction": "neutral",
+      "ai": "passive",
+      "look": {
+        "skin": "#f3d2b3",
+        "outfit": "#e74c3c",
+        "trim": "#f1c40f",
+        "hairStyle": "long",
+        "build": "slim",
+        "hair": "#1b1b1b"
+      },
+      "dialogue": "brand_ambassador",
+      "tags": [
+        "humanoid",
+        "npc"
+      ],
+      "items": [
+        {
+          "id": "protein_bar",
+          "qty": 6
+        },
+        {
+          "id": "mega_drink",
+          "qty": 3
+        },
+        {
+          "id": "energy_drink",
+          "qty": 6
+        },
+        {
+          "id": "ring_light_bulb",
+          "qty": 2
+        },
+        {
+          "id": "sequined_vest",
+          "qty": 1
+        },
+        {
+          "id": "laser",
+          "qty": 1
+        },
+        {
+          "id": "coin",
+          "qty": 180
+        }
+      ],
+      "meta": {
+        "shop": {
+          "buyMult": 1.35,
+          "sellMult": 0.35,
+          "faction": "influencers"
+        }
+      }
+    },
+    "click_billboard": {
+      "extends": "prop_billboard",
+      "name": "Hologram Billboard",
+      "interact": [
+        {
+          "type": "log",
+          "text": "A hologram of Kayleigh, ten feet tall: \"LIKE. SUBSCRIBE. STAY ABOVE GROUND.\" The last part flickers."
+        }
+      ]
+    },
+    "kayleigh_laptop": {
+      "extends": "prop_terminal",
+      "name": "Kayleigh's Laptop",
+      "dialogue": "kayleigh_laptop",
+      "interact": null
+    },
+    "confession_booth": {
+      "extends": "prop_terminal",
+      "name": "Confession Booth",
+      "dialogue": "confession_booth",
+      "interact": null
+    },
+    "basement_stairs": {
+      "extends": "prop_locker",
+      "name": "Stairs Up",
+      "interact": [
+        {
+          "type": "teleport",
+          "x": 20,
+          "y": 2
+        }
+      ]
+    },
+    "stream_console": {
+      "extends": "prop_terminal",
+      "name": "Livestream Console",
+      "dialogue": "stream_console",
+      "interact": null
+    },
+    "giveaway_bait": {
+      "extends": "prop_fridge",
+      "name": "Giveaway Prize Crate",
+      "interact": [
+        {
+          "type": "if",
+          "cond": "!flags.bait_looted",
+          "then": [
+            {
+              "type": "setFlag",
+              "flag": "bait_looted"
+            },
+            {
+              "type": "giveItem",
+              "item": "mega_drink",
+              "qty": 2
+            },
+            {
+              "type": "giveItem",
+              "item": "ad_coupon"
+            },
+            {
+              "type": "giveItem",
+              "item": "participation_trophy"
+            },
+            {
+              "type": "log",
+              "text": "The \"prize\": two MEGA drinks, a coupon and a participation trophy. Technically not a lie."
+            }
+          ],
+          "else": [
+            {
+              "type": "log",
+              "text": "Empty. The confetti remains."
+            }
+          ]
+        }
+      ]
+    },
+    "penned_mutant": {
+      "extends": "mutant_subscriber",
+      "name": "Penned Subscriber",
+      "faction": "enemy",
+      "aggro": 0
+    }
+  },
+  "dialogues": {
+    "kayleigh": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.click_ending",
+              "goto": "after"
+            },
+            {
+              "if": "flags.click_survived",
+              "goto": "verdict"
+            },
+            {
+              "if": "quests.click_main.started",
+              "goto": "reminder"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Kayleigh Vibe",
+          "text": "OMG hiiii! Wait, are you NEW? New is SO in. I'm Kayleigh Vibe, I run Clickburg, I have 41 million followers, and you have, like, a face for content. Collab with me?",
+          "options": [
+            {
+              "text": "What kind of collab?",
+              "goto": "collab"
+            },
+            {
+              "text": "[Street Smarts] (Look at her follower counter.)",
+              "check": {
+                "id": "street_smarts",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "fake",
+                "failure": "collab"
+              }
+            }
+          ]
+        },
+        "fake": {
+          "text": "(The counter goes up by exactly 1,000 every three seconds. It went up while she blinked. It went up while the power flickered off. It's a clock, not a count.)",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "knows_kayleigh_fake"
+            }
+          ],
+          "next": "collab"
+        },
+        "collab": {
+          "text": "A LIVE STREAM. In the basement! Lights off! Survival content! My fans LOVE when people... survive. Mostly. Go downstairs backstage, start the stream, and just... stay alive for the views?",
+          "options": [
+            {
+              "text": "I'll go live.",
+              "goto": "yes",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "click_main",
+                  "stage": "live"
+                }
+              ]
+            },
+            {
+              "text": "Hard pass.",
+              "end": true
+            }
+          ]
+        },
+        "yes": {
+          "text": "YAY! Backstage stairs, behind me. Don't forget to smile. They can smell fear. I mean the FANS can. Haha.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "reminder": {
+          "speaker": "Kayleigh Vibe",
+          "text": "Backstage, babe. The basement. The STREAM. Views don't make themselves. Well. Mine do. Shh.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "verdict": {
+          "speaker": "Kayleigh Vibe",
+          "text": "You SURVIVED! Do you know how rare that is? The views were... okay, I'll be honest, the views were 41. They're always 41. And the things down there... they were my subscribers. They did the Rad Water Challenge. All of them. Please don't tell anyone.",
+          "options": [
+            {
+              "text": "Hand me your audience. All 41 of them.",
+              "goto": "end_audience",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "click_ending",
+                  "value": "'audience'"
+                },
+                {
+                  "type": "rep",
+                  "faction": "influencers",
+                  "amount": 4
+                },
+                {
+                  "type": "pp",
+                  "amount": 2
+                },
+                {
+                  "type": "giveItem",
+                  "item": "coin",
+                  "qty": 80
+                }
+              ]
+            },
+            {
+              "text": "Free the mutants. They're people.",
+              "goto": "end_free",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "click_ending",
+                  "value": "'free'"
+                },
+                {
+                  "type": "rep",
+                  "faction": "influencers",
+                  "amount": -3
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": 1
+                },
+                {
+                  "type": "giveXP",
+                  "amount": 150
+                }
+              ]
+            },
+            {
+              "text": "Go dark, Kayleigh. Show them the real numbers.",
+              "if": "has('fake_metrics')",
+              "showDisabled": true,
+              "goto": "end_dark",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "click_ending",
+                  "value": "'dark'"
+                },
+                {
+                  "type": "rep",
+                  "faction": "influencers",
+                  "amount": -2
+                },
+                {
+                  "type": "rep",
+                  "faction": "politicians",
+                  "amount": 1
+                },
+                {
+                  "type": "rep",
+                  "faction": "cinema",
+                  "amount": 1
+                },
+                {
+                  "type": "pp",
+                  "amount": 1
+                }
+              ]
+            },
+            {
+              "text": "[Persuasion] Go dark, Kayleigh. You don't need this.",
+              "if": "!has('fake_metrics')",
+              "check": {
+                "id": "persuasion",
+                "dc": 15
+              },
+              "outcomes": {
+                "success": "dark_talk",
+                "failure": "dark_fail"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] Go dark, Kayleigh. You don't need this. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "persuasion",
+                "dc": 15
+              },
+              "outcomes": {
+                "success": "dark_talk",
+                "failure": "dark_fail"
+              }
+            }
+          ]
+        },
+        "dark_fail": {
+          "text": "\"Go DARK? I'd die. Like, literally, I think. Let's do something else.\"",
+          "next": "verdict"
+        },
+        "dark_talk": {
+          "text": "Kayleigh stares at her phone for a long time. Then she turns it off. The whole mall gasps. The counter stops.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "click_ending",
+              "value": "'dark'"
+            },
+            {
+              "type": "rep",
+              "faction": "influencers",
+              "amount": -2
+            },
+            {
+              "type": "rep",
+              "faction": "politicians",
+              "amount": 1
+            },
+            {
+              "type": "rep",
+              "faction": "cinema",
+              "amount": 1
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            }
+          ],
+          "next": "end_dark"
+        },
+        "end_audience": {
+          "text": "Kayleigh logs you in to her account. 41 real followers. They all comment \"first\". In her drafts: a scan of an old contract she's never shown anyone.",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_clickburg"
+            },
+            {
+              "type": "setFlag",
+              "flag": "click_done"
+            }
+          ],
+          "options": [
+            {
+              "text": "Like and subscribe.",
+              "end": true
+            }
+          ]
+        },
+        "end_free": {
+          "text": "You open the pens. The mutant subscribers shuffle up the stairs and into the neon. They don't eat anyone. They just want to be seen. Kayleigh hands you an old contract. \"This is how it started. They PAID me to keep everyone scrolling.\"",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_clickburg"
+            },
+            {
+              "type": "setFlag",
+              "flag": "click_done"
+            },
+            {
+              "type": "setFlag",
+              "flag": "mutants_freed"
+            }
+          ],
+          "options": [
+            {
+              "text": "Be free.",
+              "end": true
+            }
+          ]
+        },
+        "end_dark": {
+          "text": "Kayleigh goes dark. For the first time since 2026, the hologram billboard shuts off. In the silence, she gives you the contract that started it all.",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "clue_clickburg"
+            },
+            {
+              "type": "setFlag",
+              "flag": "click_done"
+            }
+          ],
+          "options": [
+            {
+              "text": "Rest well, Kayleigh.",
+              "end": true
+            }
+          ]
+        },
+        "after": {
+          "speaker": "Kayleigh Vibe",
+          "text": "{flags.click_ending == \"audience\" ? \"My audience is YOUR audience! 41 people! Each one a whole person!\" : flags.click_ending == \"free\" ? \"The subscribers are upstairs now. One of them asked me for an autograph. I cried.\" : \"(She is reading a book. A paper one. She looks terrified and happy.)\"}",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "kayleigh_laptop": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.metrics_found",
+              "goto": "done"
+            },
+            {
+              "goto": "login"
+            }
+          ]
+        },
+        "login": {
+          "speaker": "Kayleigh's Laptop",
+          "text": "PASSWORD HINT: \"my name + 1\".",
+          "options": [
+            {
+              "text": "[Tech] Try \"kayleigh1\".",
+              "check": {
+                "id": "tech",
+                "dc": 11
+              },
+              "outcomes": {
+                "success": "in",
+                "failure": "locked"
+              }
+            },
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "locked": {
+          "text": "WRONG. HINT: \"it's not that hard, babe\".",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "in": {
+          "text": "A spreadsheet: real viewers 41, reported 41,000,000. Bots: everyone. You print it. The printer works. Nobody knows why.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "metrics_found"
+            },
+            {
+              "type": "giveItem",
+              "item": "fake_metrics"
+            }
+          ],
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "text": "The laptop shows a screensaver: \"STAY ABOVE GROUND\".",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "stream_console": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.click_survived",
+              "goto": "done"
+            },
+            {
+              "if": "quests.click_main.stage == 'live'",
+              "goto": "ready"
+            },
+            {
+              "goto": "done"
+            }
+          ]
+        },
+        "ready": {
+          "speaker": "Livestream Console",
+          "text": "GO LIVE? WARNING: STREAM IS LIGHTS-OFF BY DEFAULT. VIEWERS: 41. VIEWERS BELOW: ???",
+          "options": [
+            {
+              "text": "Go live.",
+              "end": true,
+              "do": [
+                {
+                  "type": "log",
+                  "text": "You go live. The lights go off. The pens rattle. Something big that used to be many people shuffles out of the dark, and the chat goes wild: \"first\", \"first\", \"RIP\".",
+                  "kind": "story"
+                },
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "kayleighs_mutant_mob",
+                    "mutant_subscriber"
+                  ],
+                  "onVictory": [
+                    {
+                      "type": "setFlag",
+                      "flag": "click_survived"
+                    },
+                    {
+                      "type": "log",
+                      "text": "The lights come back on. You are alive. The chat: \"lol\". 41 likes.",
+                      "kind": "story"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Livestream Console",
+          "text": "STREAM ENDED. THANK YOU FOR WATCHING.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "moderator_mo": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "has('cancel_key') || flags.skyler_rescued",
+              "goto": "done"
+            },
+            {
+              "if": "quests.click_cancelled.started",
+              "goto": "deal"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Moderator Mo",
+          "text": "I moderate. I keep the Cancel Room locked. Someone in there said the moon landing was real. Four years ago. We're a very strict community.",
+          "options": [
+            {
+              "text": "Who's in there?",
+              "goto": "who"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "who": {
+          "text": "Skyler Swipe. Used to be big. Now: cancelled. Don't feel bad. Feeling bad is also against the rules.",
+          "do": [
+            {
+              "type": "quest",
+              "quest": "click_cancelled",
+              "stage": "started"
+            }
+          ],
+          "next": "deal"
+        },
+        "deal": {
+          "speaker": "Moderator Mo",
+          "text": "You want the key? Rules are rules. Unless...",
+          "options": [
+            {
+              "text": "[Deceit] I'm from Trust & Safety. Appeal granted.",
+              "check": {
+                "id": "deceit",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "key",
+                "failure": "no"
+              }
+            },
+            {
+              "text": "[Spend 1 PP] I'm from Trust & Safety. Appeal granted. (+2)",
+              "if": "pp() >= 1",
+              "do": [
+                {
+                  "type": "spendPP"
+                }
+              ],
+              "check": {
+                "id": "deceit",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "key",
+                "failure": "no"
+              }
+            },
+            {
+              "text": "[Persuasion] Four years is enough. Even for the internet.",
+              "check": {
+                "id": "persuasion",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "key",
+                "failure": "no"
+              }
+            },
+            {
+              "text": "Here's 30 coin. For the appeals fund.",
+              "disabledIf": "!has('coin', 30)",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "coin",
+                  "qty": 30
+                }
+              ],
+              "goto": "key"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "no": {
+          "text": "\"Appeal denied. Next appeal window: 2054.\"",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "key": {
+          "text": "\"...Fine. Appeal granted. Don't tell the community.\" He hands you a key shaped like a thumbs-down.",
+          "do": [
+            {
+              "type": "giveItem",
+              "item": "cancel_key"
+            }
+          ],
+          "options": [
+            {
+              "text": "Thanks.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Moderator Mo",
+          "text": "I didn't see anything. Seeing things is how you get cancelled.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "brayden": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.challenge_stopped",
+              "goto": "saved"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Brayden (age 31)",
+          "text": "RAD WATER CHALLENGE! Drink from the fountain, get the glow! The trolls say if I do it I'll be famous! Everyone who did it got famous! Well. They went downstairs. Famous downstairs.",
+          "options": [
+            {
+              "text": "[Persuasion] Brayden. Look at me. Touch grass instead.",
+              "check": {
+                "id": "persuasion",
+                "dc": 12
+              },
+              "outcomes": {
+                "success": "talked",
+                "failure": "trolls"
+              },
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "click_challenge",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Who are these trolls? Let me talk to them.",
+              "goto": "trolls",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "click_challenge",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "talked": {
+          "text": "\"Grass? Where?\" You point at the one plastic plant in the mall. He touches it. He weeps. Challenge cancelled.",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "challenge_stopped"
+            },
+            {
+              "type": "rep",
+              "faction": "influencers",
+              "amount": 1
+            }
+          ],
+          "options": [
+            {
+              "text": "Good man.",
+              "end": true
+            }
+          ]
+        },
+        "trolls": {
+          "text": "A swarm of trolls bubbles out of the fountain's comment section: \"do it\", \"coward\", \"ratio\". They notice you.",
+          "options": [
+            {
+              "text": "Logging off. With my fists.",
+              "end": true,
+              "do": [
+                {
+                  "type": "startCombat",
+                  "enemies": [
+                    "troll_swarm",
+                    "troll_swarm"
+                  ],
+                  "onVictory": [
+                    {
+                      "type": "setFlag",
+                      "flag": "challenge_stopped"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "saved": {
+          "speaker": "Brayden (age 31)",
+          "text": "I touched the grass. It was plastic. It was the best day of my life.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "giveaway_gary": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.giveaway_resolved",
+              "goto": "done"
+            },
+            {
+              "goto": "hello"
+            }
+          ]
+        },
+        "hello": {
+          "speaker": "Giveaway Gary",
+          "text": "FREE GIVEAWAY! Totally real! Not a trap! Step in the booth to claim your prize! (He is sweating.)",
+          "options": [
+            {
+              "text": "[Street Smarts] (Look at the booth.)",
+              "check": {
+                "id": "street_smarts",
+                "dc": 13
+              },
+              "outcomes": {
+                "success": "spotted",
+                "failure": "go"
+              },
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "click_giveaway",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Free stuff? Sure.",
+              "goto": "go",
+              "do": [
+                {
+                  "type": "quest",
+                  "quest": "click_giveaway",
+                  "stage": "started"
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "spotted": {
+          "text": "Under the booth: a dozen trolls and two fanboys, waiting. You kick the booth. They scatter like bad comments. Gary bursts into tears. \"They made me do it.\"",
+          "do": [
+            {
+              "type": "setFlag",
+              "flag": "giveaway_exposed"
+            },
+            {
+              "type": "setFlag",
+              "flag": "giveaway_resolved"
+            },
+            {
+              "type": "rep",
+              "faction": "influencers",
+              "amount": 1
+            }
+          ],
+          "options": [
+            {
+              "text": "Bye, Gary.",
+              "end": true
+            }
+          ]
+        },
+        "go": {
+          "text": "Great! Right in there! Close your eyes! (He does not close his.)",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Giveaway Gary",
+          "text": "I'm out of the giveaway business. I sell honest scams now. Insurance.",
+          "options": [
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "confession_booth": {
+      "start": "route",
+      "nodes": {
+        "route": {
+          "route": [
+            {
+              "if": "flags.skyler_apologized",
+              "goto": "done"
+            },
+            {
+              "if": "quests.skyler_apology.started",
+              "goto": "skyler"
+            },
+            {
+              "goto": "closed"
+            }
+          ]
+        },
+        "closed": {
+          "speaker": "Confession Booth",
+          "text": "POST AN APOLOGY? (You have nothing to apologize for. Yet.)",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "skyler": {
+          "speaker": "Confession Booth",
+          "text": "Skyler steps up, shaking. \"Hi. It's me. I said the moon landing was real. I... I still think so. I'm sorry you were upset. I'm not sorry I said it.\" POST?",
+          "options": [
+            {
+              "text": "Post it.",
+              "goto": "posted",
+              "do": [
+                {
+                  "type": "setFlag",
+                  "flag": "skyler_apologized"
+                }
+              ]
+            },
+            {
+              "text": "Not yet.",
+              "end": true
+            }
+          ]
+        },
+        "posted": {
+          "text": "Posted. 41 views. Three likes. One comment: \"based\". Skyler cries for an hour, then hypes the whole party for a week.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        },
+        "done": {
+          "speaker": "Confession Booth",
+          "text": "APOLOGY POSTED. RATIO: ACCEPTABLE.",
+          "options": [
+            {
+              "text": "Log off.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "nap_attendant": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Nap Pod Attendant",
+          "text": "Nap pods! Eight hours of sleep with ads, 10 coin{friendly(\"influencers\") ? \", free for verified friends\" : \"\"}.",
+          "options": [
+            {
+              "text": "A pod. (Free, verified friend)",
+              "if": "friendly('influencers')",
+              "goto": "slept",
+              "do": [
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "A pod. (10 coin)",
+              "if": "!friendly('influencers')",
+              "disabledIf": "!has('coin', 10)",
+              "showDisabled": true,
+              "goto": "slept",
+              "do": [
+                {
+                  "type": "takeItem",
+                  "item": "coin",
+                  "qty": 10
+                },
+                {
+                  "type": "rest",
+                  "rest": "long"
+                }
+              ]
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        },
+        "slept": {
+          "text": "You dream in 15-second clips. You wake up rested and slightly worse as a person.",
+          "next": "hi"
+        }
+      }
+    },
+    "brand_ambassador": {
+      "start": "hi",
+      "nodes": {
+        "hi": {
+          "speaker": "Brand Ambassador Bree",
+          "text": "Merch Drop! Limited edition! Everything is limited edition! {hostile(\"influencers\") ? \"...You've been blocked, though.\" : \"\"}",
+          "options": [
+            {
+              "text": "Show me the drop. (trade)",
+              "if": "!hostile('influencers')",
+              "do": [
+                {
+                  "type": "openShop"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "MEGA Energy Drink ({price(target, \"mega_drink\")} coin)",
+              "if": "!hostile('influencers') && target.hasItem('mega_drink')",
+              "disabledIf": "!canBuy(target, 'mega_drink')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "mega_drink"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Energy Drink ({price(target, \"energy_drink\")} coin)",
+              "if": "!hostile('influencers')",
+              "disabledIf": "!canBuy(target, 'energy_drink')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "energy_drink"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Military Laser Pointer ({price(target, \"laser\")} coin)",
+              "if": "!hostile('influencers') && target.hasItem('laser')",
+              "disabledIf": "!canBuy(target, 'laser')",
+              "showDisabled": true,
+              "do": [
+                {
+                  "type": "buy",
+                  "item": "laser"
+                }
+              ],
+              "goto": "hi"
+            },
+            {
+              "text": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    }
+  },
+  "quests": {
+    "click_main": {
+      "name": "Going Live",
+      "stages": {
+        "live": {
+          "text": "Kayleigh wants a collab: go live in the basement (backstage stairs) and survive.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "click_survived",
+              "text": "Go live in the basement and survive"
+            }
+          ]
+        },
+        "verdict": {
+          "text": "You survived the stream. Talk to Kayleigh about what lives below her stage.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "click_ending",
+              "text": "Decide what Clickburg becomes"
+            }
+          ]
+        },
+        "done": {
+          "text": "Clickburg will never be the same. You have Kayleigh's first sponsor contract.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 400
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            },
+            {
+              "type": "log",
+              "text": "Clue found: a sponsor contract from 2026.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    },
+    "click_challenge": {
+      "name": "The Rad Water Challenge",
+      "stages": {
+        "started": {
+          "text": "Trolls are egging Brayden into drinking from the rad fountain. Stop it.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "challenge_stopped",
+              "text": "Stop the challenge"
+            }
+          ]
+        },
+        "done": {
+          "text": "Brayden did not drink the rad water. A win for 31-year-olds everywhere.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "giveItem",
+              "item": "coin",
+              "qty": 30
+            }
+          ]
+        }
+      }
+    },
+    "click_giveaway": {
+      "name": "Totally Real Giveaway",
+      "stages": {
+        "started": {
+          "text": "Giveaway Gary's booth is \"not a trap\". Deal with it.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "giveaway_resolved",
+              "text": "Survive (or spoil) the giveaway"
+            }
+          ]
+        },
+        "done": {
+          "text": "The giveaway is over. The prize crate is yours.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "pp",
+              "amount": 1
+            }
+          ]
+        }
+      }
+    },
+    "click_cancelled": {
+      "name": "Cancel Culture",
+      "stages": {
+        "started": {
+          "text": "Skyler Swipe has been locked in the Cancel Room for four years. Get Moderator Mo's key and open the door.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "skyler_rescued",
+              "text": "Free Skyler"
+            }
+          ]
+        },
+        "done": {
+          "text": "Skyler is free. They blink at the neon like a newborn influencer.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "rep",
+              "faction": "influencers",
+              "amount": -1
+            }
+          ]
+        }
+      }
+    },
+    "skyler_apology": {
+      "name": "Redemption Arc (Skyler)",
+      "stages": {
+        "started": {
+          "text": "Skyler wants to post an apology at the Confession Booth. A real one. Sort of.",
+          "objectives": [
+            {
+              "type": "flag",
+              "flag": "skyler_apologized",
+              "text": "Help Skyler post an apology"
+            }
+          ]
+        },
+        "done": {
+          "text": "Skyler's arc is complete. They are hyped. Unbearably.",
+          "complete": true,
+          "do": [
+            {
+              "type": "giveXP",
+              "amount": 150
+            },
+            {
+              "type": "attribute",
+              "attribute": "charm",
+              "amount": 1,
+              "on": "skyler"
+            },
+            {
+              "type": "log",
+              "text": "Skyler Swipe gains +1 charm.",
+              "kind": "quest"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "maps": {
+    "clickburg": {
+      "name": "Clickburg",
+      "light": "night",
+      "layout": [
+        "################################",
+        "#WWWWWWWW.:r:::::::r:D.WWWWWWWW#",
+        "#W____p_W.::T::K::::::.W______W#",
+        "#W__v___W.::::::::::::.W___n__W#",
+        "#W______+.:::q::::::::.+______W#",
+        "#Wr_____W.::::::::::::.W_____zW#",
+        "#WWWWWWWW..............WWWWWWWW#",
+        "#......................||||||||#",
+        "#WWWWWWW.....~~~~~....G|......|#",
+        "#W_____W....B~~~~~.....+......|#",
+        "#W_Y___L.....~~~~~.....|....X.|#",
+        "#W_____W.M........b....|......|#",
+        "#W_____W...........C...||||||||#",
+        "#WWWWWWW....................@.&#",
+        "################################",
+        "################################",
+        "#,,,,,,,,,,,,,,,,,,,,U,,,,,,,,,#",
+        "#,,,,,,,,,,,,,,,,,,,,,,,,,,,o,,#",
+        "#,,,,,,,,,,,,,,,S,,,,,,,,,,,,,,#",
+        "#%%%%%%%%%%,,,q,,,r,,,,,,,,,,,,#",
+        "#,,,,,,,,,%,,,,,,,,,,,,,,,o,,,,#",
+        "#,,m,,m,,,%,,,,,,,,,,,,,,,,,,,,#",
+        "#,,,,,,,m,%,,,,,,,,,,,,,,,,,,,,#",
+        "################################"
+      ],
+      "legend": {
+        ".": "mall_tile",
+        ",": "sewer_floor",
+        ":": "neon_floor",
+        "#": "steel_wall",
+        "W": "brick_wall",
+        "|": "glass_wall",
+        "+": "door",
+        "_": "wood_floor",
+        "~": "toxic_water",
+        "%": "fence",
+        "@": {
+          "tile": "mall_tile",
+          "start": true
+        },
+        "L": {
+          "tile": "locked_door",
+          "trigger": {
+            "on": "bump",
+            "do": [
+              {
+                "type": "if",
+                "cond": "has('cancel_key')",
+                "then": [
+                  {
+                    "type": "setTile",
+                    "tile": "door"
+                  },
+                  {
+                    "type": "setFlag",
+                    "flag": "skyler_rescued"
+                  },
+                  {
+                    "type": "log",
+                    "text": "The Cancel Room door clicks open. Inside, someone gasps like they haven't seen a person in four years. They haven't.",
+                    "kind": "story"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "log",
+                    "text": "A door with a sign: \"CANCEL ROOM. DO NOT ENGAGE.\" Moderator Mo has the key."
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "D": {
+          "tile": "neon_floor",
+          "trigger": {
+            "on": "bump",
+            "do": [
+              {
+                "type": "if",
+                "cond": "quests.click_main.stage == 'live'",
+                "then": [
+                  {
+                    "type": "teleport",
+                    "x": 20,
+                    "y": 16
+                  },
+                  {
+                    "type": "log",
+                    "text": "You go backstage and down the stairs. The music above becomes a thump. The thump becomes breathing.",
+                    "kind": "story"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "log",
+                    "text": "Backstage stairs. A sign: \"BASEMENT: KAYLEIGH'S COLLABS ONLY. LIGHTS STAY ON.\""
+                  }
+                ]
+              }
+            ]
+          },
+          "spawn": {
+            "template": "prop_mic_stand",
+            "id": "backstage_sign"
+          }
+        },
+        "U": {
+          "tile": "sewer_floor",
+          "trigger": {
+            "on": "bump",
+            "do": [
+              {
+                "type": "teleport",
+                "x": 20,
+                "y": 2
+              }
+            ]
+          },
+          "spawn": {
+            "template": "basement_stairs",
+            "id": "basement_stairs"
+          }
+        },
+        "v": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "brand_ambassador",
+            "id": "brand_ambassador"
+          }
+        },
+        "r": {
+          "tile": "mall_tile",
+          "spawn": "prop_ring_light"
+        },
+        "p": {
+          "tile": "wood_floor",
+          "spawn": "prop_movie_poster"
+        },
+        "K": {
+          "tile": "neon_floor",
+          "spawn": {
+            "template": "kayleigh",
+            "id": "kayleigh"
+          }
+        },
+        "q": {
+          "tile": "neon_floor",
+          "spawn": "prop_camera_rig"
+        },
+        "T": {
+          "tile": "neon_floor",
+          "spawn": {
+            "template": "kayleigh_laptop",
+            "id": "kayleigh_laptop"
+          }
+        },
+        "n": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "nap_attendant",
+            "id": "nap_attendant"
+          }
+        },
+        "z": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "prop_cot",
+            "id": "nap_pod_prop"
+          }
+        },
+        "Y": {
+          "tile": "wood_floor",
+          "spawn": {
+            "template": "skyler",
+            "id": "skyler"
+          }
+        },
+        "M": {
+          "tile": "mall_tile",
+          "spawn": {
+            "template": "moderator_mo",
+            "id": "moderator_mo"
+          }
+        },
+        "B": {
+          "tile": "mall_tile",
+          "spawn": {
+            "template": "brayden",
+            "id": "brayden"
+          }
+        },
+        "b": {
+          "tile": "mall_tile",
+          "spawn": "click_billboard"
+        },
+        "G": {
+          "tile": "mall_tile",
+          "spawn": {
+            "template": "giveaway_gary",
+            "id": "giveaway_gary"
+          }
+        },
+        "X": {
+          "tile": "mall_tile",
+          "spawn": {
+            "template": "giveaway_bait",
+            "id": "giveaway_bait"
+          }
+        },
+        "C": {
+          "tile": "mall_tile",
+          "spawn": {
+            "template": "confession_booth",
+            "id": "confession_booth"
+          }
+        },
+        "&": {
+          "tile": "mall_tile",
+          "spawn": {
+            "template": "prop_travel_post",
+            "id": "clickburg_bus_stop"
+          }
+        },
+        "S": {
+          "tile": "sewer_floor",
+          "spawn": {
+            "template": "stream_console",
+            "id": "stream_console"
+          }
+        },
+        "m": {
+          "tile": "sewer_floor",
+          "spawn": "penned_mutant"
+        },
+        "o": {
+          "tile": "sewer_floor",
+          "spawn": "prop_sandbags"
+        }
+      },
+      "areas": {
+        "stage": {
+          "name": "Main Stage",
+          "x": 10,
+          "y": 1,
+          "w": 12,
+          "h": 5
+        },
+        "basement": {
+          "name": "The Basement",
+          "x": 1,
+          "y": 16,
+          "w": 30,
+          "h": 7
+        },
+        "booth": {
+          "name": "Giveaway Booth",
+          "x": 24,
+          "y": 8,
+          "w": 6,
+          "h": 4
+        }
+      },
+      "triggers": [
+        {
+          "id": "giveaway_trap",
+          "on": "enter",
+          "area": {
+            "x": 24,
+            "y": 8,
+            "w": 6,
+            "h": 4
+          },
+          "once": true,
+          "if": "!flags.giveaway_exposed",
+          "do": [
+            {
+              "type": "log",
+              "text": "\"CONGRATULATIONS, YOU'VE WON!\" Confetti. Then trolls. Then more trolls. The prize is content: you.",
+              "kind": "story"
+            },
+            {
+              "type": "startCombat",
+              "enemies": [
+                "troll_swarm",
+                "rabid_fanboy",
+                "rabid_fanboy"
+              ],
+              "onVictory": [
+                {
+                  "type": "setFlag",
+                  "flag": "giveaway_resolved"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "neon",
+          "on": "enter",
+          "area": {
+            "x": 10,
+            "y": 6,
+            "w": 12,
+            "h": 8
+          },
+          "once": true,
+          "do": [
+            {
+              "type": "log",
+              "text": "Neon everywhere. A dead mall at night, lit like a slot machine. Every surface has a QR code. None of them go anywhere.",
+              "kind": "story"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "story": {
+    "beats": [
+      {
+        "id": "click_arrive",
+        "when": {
+          "event": "enterMap",
+          "map": "clickburg"
+        },
+        "title": "CLICKBURG",
+        "text": "A dead mall, resurrected by neon. Everyone is filming everyone. The stage is always on. The basement is always off."
+      },
+      {
+        "id": "skyler_quest",
+        "when": {
+          "event": "flag",
+          "flag": "recruited_skyler"
+        },
+        "do": [
+          {
+            "type": "quest",
+            "quest": "skyler_apology",
+            "stage": "started"
+          }
+        ]
+      }
+    ]
+  }
+}

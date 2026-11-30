@@ -1,0 +1,49 @@
+{
+  "description": "Death lines for the funny-deaths system (systems/deaths.js), by cause. {self.name} is whoever died. Enemies may also quip: their template's meta.quips, or one of these generic quips.",
+  "lines": [
+    { "cause": "ballistic", "text": "{self.name} catches a bullet with their face. Bold strategy." },
+    { "cause": "ballistic", "text": "{self.name} has been aerated. Lots of fresh air in there now." },
+    { "cause": "ballistic", "text": "{self.name} learns, briefly, why the gun had a safety." },
+    { "cause": "ballistic", "text": "{self.name} drops like a stock after a CEO tweet." },
+    { "cause": "ballistic", "text": "{self.name} is now 30% lead by weight. A personal best." },
+
+    { "cause": "fire", "text": "{self.name} goes out in a blaze of glory. Mostly blaze." },
+    { "cause": "fire", "text": "{self.name} is well done. Nobody asked how they wanted it." },
+    { "cause": "fire", "text": "{self.name} is now a campfire. Someone should bring marshmallows." },
+    { "cause": "fire", "text": "{self.name} smells, finally, like barbecue instead of fear." },
+    { "cause": "fire", "text": "{self.name} burns out faster than a sequel franchise." },
+
+    { "cause": "radiation", "text": "{self.name} glows warmly, then stops. Night-light retired." },
+    { "cause": "radiation", "text": "{self.name} grows a third arm just to wave goodbye." },
+    { "cause": "radiation", "text": "{self.name} reaches their half-life. The other half is not coming." },
+    { "cause": "radiation", "text": "{self.name} is now legally a hazardous material." },
+    { "cause": "radiation", "text": "{self.name} microwaves from the inside. Ding." },
+
+    { "cause": "embarrassment", "text": "{self.name} dies of embarrassment. Literally. The coroner is mortified too." },
+    { "cause": "embarrassment", "text": "{self.name} is ratioed into the afterlife." },
+    { "cause": "embarrassment", "text": "{self.name} reads the comments. All of them. It is fatal." },
+    { "cause": "embarrassment", "text": "{self.name} cringes so hard their soul leaves out of spite." },
+    { "cause": "embarrassment", "text": "{self.name} is cancelled. Permanently. By the universe." },
+
+    { "cause": "bleeding_out", "text": "{self.name} bleeds out, slowly, dramatically, and a little too long for the audience." },
+    { "cause": "bleeding_out", "text": "{self.name} gives a moving final speech. Nobody was listening." },
+    { "cause": "bleeding_out", "text": "{self.name} runs out of blood. Should have read the warning label on being alive." },
+    { "cause": "bleeding_out", "text": "{self.name}: 'Tell my followers...' (They had none.)" },
+    { "cause": "bleeding_out", "text": "{self.name} dies the way they lived: slowly, and in everyone's way." },
+
+    { "cause": "generic", "text": "{self.name} has stopped. Forever. Rude." },
+    { "cause": "generic", "text": "{self.name} is no longer a going concern." },
+    { "cause": "generic", "text": "{self.name} exits, stage left, horizontally." },
+    { "cause": "generic", "text": "{self.name} has been permanently written out of the script." },
+    { "cause": "generic", "text": "{self.name} dies. The world, already ended, barely notices." }
+  ],
+  "quips": [
+    "Worth it.",
+    "Tell my agent... I want points on the back end...",
+    "I regret nothing! ...Except this.",
+    "Is this... the director's cut?",
+    "I should have stayed in the bunker.",
+    "Rosebud... no wait, wrong movie.",
+    "At least... I'm trending..."
+  ]
+}

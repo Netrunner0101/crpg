@@ -221,6 +221,36 @@ Merge rules: objects deep-merge, arrays concatenate, scalars are overridden by l
 
 **Rules packs.** A module with `"patch": true` deep-merges into existing definitions instead of replacing them. That lets one ruleset-neutral story module get stats from a per-ruleset pack (see `examples/adventure/`).
 
+### Appearance (`look`)
+
+Any character, NPC or enemy template may carry a `look`. The isometric view draws it with canvas shapes, so no image files are needed. Every field is optional:
+
+```json
+"look": {
+  "body": "humanoid",    // humanoid | small | large | beast | critter | insect | blob | skeleton
+  "build": "normal",     // slim | normal | broad
+  "skin": "#e0b48a",     // skin, fur, scales or slime
+  "hair": "#7a2e1e", "hairStyle": "spiky",   // none | short | long | ponytail | spiky | mohawk
+  "beard": false,
+  "headgear": "none",    // none | hood | helmet | crown | horns | hat | bandana
+                         // wasteland: gasmask | goggles | beanie | facewrap
+  "outfit": "#3a6ea5", "trim": "#c0392b", "cape": true,
+  "gear": ["pads", "backpack"],   // pads | vest | bandolier | backpack
+  "grime": false,        // dirt, a patch and a torn hem
+  "ears": "round",       // round | pointy
+  "eyes": "#1b1b1b"
+}
+```
+
+Without a `look` (or for missing fields) the engine guesses from the name and creature-type tags (`beast`, `undead`, `ooze`, `vermin`, `giant`): a "Wolf" is a beast, a "Goblin" is small with pointy ears and green skin, a "Skeleton" is bones, and the old `color` becomes the outfit or fur. The equipped weapon (sword, dagger, axe, mace, staff, bow, and for modern or post-apocalyptic games pistol, rifle or pipe, recognised from the item's id or name) and a shield are shown in the figure's hands. Figures turn to face the way they walk.
+
+**Post-apocalyptic.** Names also pick wasteland defaults: a *Raider* gets a mohawk, spiked scrap pads and grime; a *Scavenger* goggles and a backpack; a *Survivor* a beanie; a *Soldier* or *Guard* a helmet and vest; a *Stalker* or *Cultist* a gas mask and bandolier; a *Ghoul* sickly skin and rags; a *Mutant* is large. *Radroach*, *Giant Ant* and other bugs get an insect body, a *Rad Dog* a beast body. Example:
+
+```json
+"raider_boss": { "name": "Raider Boss", "look": { "hairStyle": "mohawk", "hair": "#c0392b", "beard": true,
+  "build": "broad", "gear": ["pads", "bandolier"], "grime": true, "outfit": "#3d2b22", "trim": "#8a3324" } }
+``` The logic is in `src/render/look.js` and the drawing in `src/render/figure.js`.
+
 ## Maps
 
 ```js

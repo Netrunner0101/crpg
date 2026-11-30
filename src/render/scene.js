@@ -7,7 +7,8 @@
  *     mapId, width, height,
  *     tileAt(x, y) → { id, passable, opaque, color, glyph, moveCost } | null,
  *     entities: [{ key, x, y, glyph, color, name, kind: 'party'|'ally'|'enemy'|'npc'|'object',
- *                  hp (0..1, optional), active, target, leader }],
+ *                  hp (0..1, optional), active, target, leader,
+ *                  look, template, tags, weapon: 'sword'|'bow'|…, shield }],
  *     overlays: [{ kind: 'exit'|'zone'|'start'|'area', x, y, w, h, label }],
  *     focus: { x, y } | null,          // camera follows this
  *     eyes: [{ x, y }] | null,         // fog of war: who sees (null = no fog)
@@ -15,6 +16,7 @@
  *   }
  */
 import { vitality } from '../ui/Sheet.js';
+import { weaponShape } from './look.js';
 
 export function entityKind(engine, e) {
   if (engine.state.party.includes(e.id)) return 'party';
@@ -23,6 +25,8 @@ export function entityKind(engine, e) {
   if (e.faction === (engine.ruleset.playerFaction ?? 'party')) return 'ally';
   return 'npc';
 }
+
+function withId(id, def) { return def ? { id, ...def } : null; }
 
 /** Build a scene from a running engine. `targets` are entities to mark (e.g. valid targets of the chosen action). */
 export function sceneFromEngine(engine, { targets = [], path = null, fog = true } = {}) {
@@ -39,6 +43,8 @@ export function sceneFromEngine(engine, { targets = [], path = null, fog = true 
       hp: combat && combat.combatants.includes(e) ? vitality(engine, e) : null,
       active: e === actor, target: targets.includes(e), leader: e === engine.leader,
       sprite: e.sprite ?? null,
+      look: e.look ?? null, template: e.template, tags: [...(e.tags ?? [])],
+      weapon: weaponShape(withId(e.equipment?.weapon, e.equipped?.('weapon'))), shield: !!e.equipment?.shield,
     });
   }
   const overlays = [];
@@ -78,8 +84,10 @@ export function sceneFromMapSpec(creator, m, { palette, objectKinds = {}, highli
     if (list === 'characters') kind = spec.role === 'player' ? 'start' : spec.role === 'companion' ? 'ally' : 'npc';
     else if (list === 'enemies') { kind = 'enemy'; glyph = spec.glyph || spec.name?.[0]?.toLowerCase() || 'e'; color ||= '#e74c3c'; }
     else if (list === 'objects') { kind = 'object'; glyph = spec.glyph || objectKinds[spec.kind]?.glyph || 'o'; color ||= objectKinds[spec.kind]?.color; }
+    const w = spec.weapon ? creator.find(spec.weapon)?.spec : null;
     entities.push({ key: `${pl.ref}@${pl.x},${pl.y}`, ref: pl.ref, x: pl.x, y: pl.y, glyph, color: color || '#f5cba7', name: spec.name, kind,
-      target: highlight === pl.ref });
+      target: highlight === pl.ref, look: spec.look ?? null, template: spec.id, tags: String(spec.tags ?? '').split(',').map((t) => t.trim()).filter(Boolean),
+      weapon: w ? weaponShape({ id: w.id, name: w.name, ranged: w.kind === 'ranged', kind: w.kind }) : 'none' });
   }
   const overlays = [
     ...(m.exits ?? []).map((ex) => ({ kind: 'exit', x: ex.x, y: ex.y, w: 1, h: 1 })),

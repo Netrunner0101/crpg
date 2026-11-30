@@ -2,10 +2,9 @@
 import { Engine, validateModule, sheet, vitality, createStore } from '../../src/index.js';
 import { rulesets } from '../../rulesets/index.js';
 import { loadAdventure } from '../adventure/index.js';
+import { AsciiRenderer, IsoRenderer, sceneFromEngine, isoDirection } from '../../src/render/index.js';
 
-const TILE = 24;
 const canvas = document.getElementById('map');
-const ctx = canvas.getContext('2d');
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -43,48 +42,56 @@ async function newGame(save) {
   });
   if (save) engine.load(save);
   else engine.newGame();
+  renderer?.resetMemory?.();
+  walking = null;
   selectedAction = null;
   render();
 }
 
 // ------------------------------------------------------------ drawing
+// The map is drawn by a renderer: the isometric view or the classic ASCII view.
+// Both draw the same "scene" built from the engine, so you can switch any time (V).
+const VIEW_KEY = 'crpg-view';
+let viewMode = (() => { try { return localStorage.getItem(VIEW_KEY) ?? 'iso'; } catch { return 'iso'; } })();
+if (params.get('view')) viewMode = params.get('view') === 'ascii' ? 'ascii' : 'iso';
+let renderer = null;
+let hoverCell = null;
+
+function makeRenderer() {
+  renderer?.destroy();
+  renderer = viewMode === 'iso' ? new IsoRenderer(canvas, { height: Math.max(360, Math.min(640, innerHeight - 140)) }) : new AsciiRenderer(canvas);
+  $('viewToggle').textContent = viewMode === 'iso' ? '▦ ASCII view' : '◇ Isometric view';
+  canvas.classList.toggle('iso', viewMode === 'iso');
+}
+
+function setView(mode) {
+  viewMode = mode;
+  try { localStorage.setItem(VIEW_KEY, mode); } catch { /* ignore */ }
+  makeRenderer();
+  render();
+}
+
+/** Route preview: where a click would walk (outside combat) or move (in combat, no action chosen). */
+function previewPath() {
+  if (!hoverCell || !engine.leader?.position || engine.dialogue.active) return null;
+  const c = engine.combat;
+  if (c && (selectedAction || !engine.state.party.includes(c.current?.id))) return null;
+  const mover = c ? c.current : engine.leader;
+  if (!mover?.position) return null;
+  const target = engine.world.entitiesOnMap(hoverCell.x, hoverCell.y).find((e) => !e.isDefeated && e !== mover);
+  const path = engine.world.findPath(mover.position, hoverCell, { mover, adjacent: !!target });
+  return path?.length ? path.slice(0, 40) : null;
+}
+
 function drawMap() {
   const w = engine.world;
   if (!w.map) return;
   $('title').textContent = w.map.name ?? w.map.id;
-  canvas.width = w.width * TILE;
-  canvas.height = w.height * TILE;
-  ctx.font = `${TILE - 4}px ui-monospace, Menlo, monospace`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
   const combat = engine.combat;
   const actor = combat?.current;
   const targets = combat && selectedAction && actor ? combat.targetsFor(actor, engine.actions.get(selectedAction)) : [];
-  for (let y = 0; y < w.height; y++) {
-    for (let x = 0; x < w.width; x++) {
-      const t = w.tileAt(x, y);
-      ctx.fillStyle = t.passable ? '#1b1714' : '#0b0908';
-      ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
-      ctx.fillStyle = t.color ?? '#4a4038';
-      ctx.fillText(t.glyph ?? '?', x * TILE + TILE / 2, y * TILE + TILE / 2 + 1);
-    }
-  }
-  for (const e of w.entitiesOnMap()) {
-    if (e.isDefeated) continue;
-    const { x, y } = e.position;
-    ctx.fillStyle = '#1b1714';
-    ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
-    if (e === actor) { ctx.strokeStyle = '#e0a040'; ctx.lineWidth = 2; ctx.strokeRect(x * TILE + 1, y * TILE + 1, TILE - 2, TILE - 2); }
-    if (targets.includes(e)) { ctx.strokeStyle = '#e05a4a'; ctx.lineWidth = 2; ctx.strokeRect(x * TILE + 1, y * TILE + 1, TILE - 2, TILE - 2); }
-    ctx.fillStyle = e.color ?? '#fff';
-    ctx.fillText(e.glyph, x * TILE + TILE / 2, y * TILE + TILE / 2 + 1);
-    if (combat && combat.combatants.includes(e)) {
-      const frac = vitality(engine, e);
-      ctx.fillStyle = '#000'; ctx.fillRect(x * TILE + 2, y * TILE + TILE - 4, TILE - 4, 3);
-      ctx.fillStyle = frac > 0.5 ? '#5cc46a' : frac > 0.25 ? '#e0a040' : '#e05a4a';
-      ctx.fillRect(x * TILE + 2, y * TILE + TILE - 4, (TILE - 4) * frac, 3);
-    }
-  }
+  renderer.setScene(sceneFromEngine(engine, { targets, path: previewPath(), fog: viewMode === 'iso' }));
+  renderer.setHover(hoverCell);
 }
 
 function drawParty() {
@@ -174,10 +181,21 @@ const KEYS = {
   w: [0, -1], ArrowUp: [0, -1], s: [0, 1], ArrowDown: [0, 1], a: [-1, 0], ArrowLeft: [-1, 0], d: [1, 0], ArrowRight: [1, 0],
   q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1],
 };
+/** In the isometric view the arrow keys follow the screen: up walks toward the top of the screen. */
+function gridDir(key) {
+  const dir = KEYS[key];
+  if (!dir || viewMode !== 'iso') return dir;
+  const diagonal = (engine.ruleset.distance ?? 'chebyshev') !== 'manhattan';
+  return isoDirection(dir[0], dir[1], diagonal);
+}
+
 addEventListener('keydown', (ev) => {
-  const dir = KEYS[ev.key];
+  if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
+  if (ev.key === 'v' || ev.key === 'V') { setView(viewMode === 'iso' ? 'ascii' : 'iso'); return; }
+  const dir = gridDir(ev.key);
   if (!dir) return;
   ev.preventDefault();
+  walking = null;
   if (engine.combat) {
     const actor = engine.combat.current;
     act(() => engine.combat.moveTo(actor, actor.position.x + dir[0], actor.position.y + dir[1]));
@@ -187,17 +205,54 @@ addEventListener('keydown', (ev) => {
   }
 });
 
+// Click to walk (outside combat): the party follows the path one step at a time,
+// so triggers, ambushes and enemies spotting you all still happen. Clicking a
+// person or object walks up to it and talks to it / uses it.
+let walking = null;
+function walkTo(cell) {
+  const leader = engine.leader;
+  if (!leader?.position) return;
+  const target = engine.world.entitiesOnMap(cell.x, cell.y).find((e) => !e.isDefeated && !engine.state.party.includes(e.id));
+  if (!target && !engine.world.tileAt(cell.x, cell.y)?.passable) return;
+  const path = engine.world.findPath(leader.position, cell, { mover: leader, adjacent: !!target });
+  if (!path) { engine.log('You can\'t find a way there.'); render(); return; }
+  walking = { path, target, map: engine.world.map.id };
+  stepWalk();
+}
+function stepWalk() {
+  const w = walking;
+  if (!w || engine.combat || engine.dialogue.active || engine.world.map?.id !== w.map) { walking = null; render(); return; }
+  const p = engine.leader.position;
+  const next = w.path.shift();
+  if (next) {
+    if (!engine.world.moveParty(next.x - p.x, next.y - p.y)) { walking = null; render(); return; }
+  } else {
+    // arrived: bump into the target to talk / open / fight
+    if (w.target?.position) engine.world.moveParty(Math.sign(w.target.position.x - p.x), Math.sign(w.target.position.y - p.y));
+    walking = null;
+  }
+  render();
+  if (walking) setTimeout(stepWalk, viewMode === 'iso' ? 120 : 70);
+}
+
 canvas.addEventListener('click', (ev) => {
+  if (renderer.didPan) return;
+  const { x, y } = renderer.pick(ev.clientX, ev.clientY);
   const c = engine.combat;
-  if (!c) return;
-  const r = canvas.getBoundingClientRect();
-  const x = Math.floor(((ev.clientX - r.left) * (canvas.width / r.width)) / TILE);
-  const y = Math.floor(((ev.clientY - r.top) * (canvas.height / r.height)) / TILE);
+  if (!c) { if (!engine.dialogue.active) walkTo({ x, y }); return; }
   const actor = c.current;
   const target = engine.world.entitiesOnMap(x, y).find((e) => !e.isDefeated);
   if (selectedAction && target) act(() => c.perform(actor, selectedAction, target));
   else if (!target) act(() => c.moveTo(actor, x, y));
 });
+canvas.addEventListener('pointermove', (ev) => {
+  const cell = renderer.pick(ev.clientX, ev.clientY);
+  if (hoverCell && cell.x === hoverCell.x && cell.y === hoverCell.y) return;
+  hoverCell = cell;
+  drawMap();
+});
+canvas.addEventListener('pointerleave', () => { hoverCell = null; drawMap(); });
+$('viewToggle').onclick = () => setView(viewMode === 'iso' ? 'ascii' : 'iso');
 
 $('save').onclick = async () => {
   try {
@@ -211,4 +266,5 @@ $('load').onclick = async () => {
 };
 $('restart').onclick = () => newGame();
 
+makeRenderer();
 await newGame();

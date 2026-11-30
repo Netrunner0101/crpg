@@ -8,10 +8,14 @@
     :root { --bg: #14110f; --panel: #1f1a17; --ink: #e8dcc8; --dim: #8a7f70; --accent: #e0a040; --bad: #e05a4a; --good: #5cc46a; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 ui-monospace, Menlo, Consolas, monospace; }
-    main { display: grid; grid-template-columns: auto 360px; gap: 12px; padding: 12px; max-width: 1200px; margin: auto; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 12px; padding: 12px; max-width: 1440px; margin: auto; }
     @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
     h1 { font-size: 15px; margin: 0 0 8px; color: var(--accent); }
-    canvas { background: #000; border: 1px solid #3a322c; max-width: 100%; image-rendering: pixelated; cursor: crosshair; }
+    canvas { display: block; background: #000; border: 1px solid #3a322c; max-width: 100%; image-rendering: pixelated; cursor: crosshair; }
+    canvas.iso { image-rendering: auto; border-radius: 4px; }
+    .maphead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .maphead h1 { margin: 0; flex: 1; }
+    .maphead button { display: inline-block; width: auto; margin: 0; padding: 3px 10px; }
     .panel { background: var(--panel); border: 1px solid #3a322c; padding: 10px; margin-bottom: 10px; border-radius: 4px; }
     .bar { height: 6px; background: #3a322c; margin: 2px 0 6px; }
     .bar > i { display: block; height: 100%; background: var(--good); }
@@ -32,9 +36,9 @@
 <body>
 <main>
   <section>
-    <h1 id="title">CRPG Engine</h1>
+    <div class="maphead"><h1 id="title">CRPG Engine</h1><button id="viewToggle" title="Switch view (V)">▦ ASCII view</button></div>
     <canvas id="map" width="720" height="300"></canvas>
-    <p class="hint">Move: WASD / arrows (Q E Z C for diagonals). Walk into people to talk. In combat, pick an action and then click a target, or click a floor tile to move.</p>
+    <p class="hint">Click a tile to walk there; click a person or object to talk to it or use it. Keys: WASD / arrows (Q E Z C diagonals). Drag to look around, mouse wheel to zoom, V switches between isometric and ASCII. In combat, pick an action and then click a target, or click a floor tile to move.</p>
   </section>
   <aside>
     <div class="panel" id="party"></div>

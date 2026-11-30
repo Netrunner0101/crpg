@@ -12,7 +12,15 @@ export function exampleProject(ruleset) {
   const armory = kit.armory?.() ?? {};
   const fitd = ruleset.id === 'fitd';
 
-  const c = new Creator(ruleset, { name: 'The Bandit Camp', description: 'Bandits have made camp east of Riverside. Drive them out.' });
+  const c = new Creator(ruleset, {
+    name: 'The Bandit Camp', description: 'Bandits have made camp east of Riverside. Drive them out.',
+    story: {
+      intro: { title: 'The Bandit Camp', text: 'Riverside has been robbed three times this month. The mayor is looking for help.' },
+      chapters: [{ id: 'camp', title: 'Into the Camp', text: 'The bandit camp lies ahead. Mind the tripwires.', when: { event: 'enterMap', map: 'bandit_camp' } }],
+      endings: [{ id: 'safe', title: 'The End', text: 'With the bandits gone, Riverside sleeps soundly again. (You can keep exploring.)', when: { event: 'questDone', quest: 'bandits' } }],
+      flags: [],
+    },
+  });
 
   // ---- gear
   c.weapon({ name: 'Bandit Cleaver', kind: 'medium', value: 5 });
@@ -24,8 +32,25 @@ export function exampleProject(ruleset) {
   // ---- story
   c.quest({
     name: 'Bandits',
-    stages: ['Drive the bandits out of their camp east of town.', 'The bandit leader is beaten. Tell the mayor.', 'Riverside is safe again.'],
+    description: 'Bandits camp east of town. Drive them out and the mayor will pay you.',
+    stages: [
+      // objectives move the quest along by themselves
+      { id: 's1', text: 'Drive the bandits out of their camp east of town.', objectives: [{ type: 'defeat', ref: 'bandit_leader' }] },
+      // this one is finished by a conversation topic (Mayor Edda: "The bandits are dealt with.")
+      { id: 's2', text: 'The bandit leader is beaten. Tell the mayor.' },
+      { id: 's3', text: 'Riverside is safe again.', end: 'complete' },
+    ],
     reward: { xp: fitd ? 2 : 300, gold: 30 },
+  });
+  c.quest({
+    name: 'The Strongbox',
+    description: 'The bandits keep their loot locked away.',
+    start: { how: 'enterMap', map: 'bandit_camp' },
+    stages: [
+      { id: 'key', text: 'The bandit loot is behind a locked door. Find the key.', objectives: [{ type: 'collect', ref: 'iron_key' }] },
+      { id: 'open', text: 'You have the key. Open the strongbox.', objectives: [{ type: 'use', ref: 'bandit_strongbox' }] },
+      { id: 'done', text: 'The strongbox is yours.', end: 'complete', reward: { xp: fitd ? 1 : 50 } },
+    ],
   });
 
   // ---- people
@@ -51,7 +76,7 @@ export function exampleProject(ruleset) {
   c.enemy({ name: 'Bandit Archer', tier: 'minion', level: 1, weapon: 'old_bow', aggro: 5, glyph: 'a' });
   c.enemy({
     name: 'Bandit Leader', tier: 'boss', level: 1, weapon: 'bandit_cleaver', armor: 'padded_coat', glyph: 'B', aggro: 3,
-    gold: '3d6', loot: [{ item: 'iron_key' }], onDefeat: { quest: 'bandits', stage: 2 },
+    gold: '3d6', loot: [{ item: 'iron_key' }],
   });
   c.enemy({ name: 'Wolf', tier: 'minion', level: 1, weapon: armory.bite ? 'bite' : undefined, glyph: 'w', color: '#aab7b8', aggro: 0 });
 

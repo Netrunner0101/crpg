@@ -238,8 +238,12 @@ for (const id of RULESETS) {
     engine.world.interact(engine.leader, chest.position.x, chest.position.y);
     assert.ok(engine.state.flags.opened_bandit_strongbox);
     walkTo(engine, 0, 5);
+    // the side quest started by itself on arrival and followed the key and the chest
+    assert.equal(engine.state.quests.the_strongbox.done, true);
+    assert.ok(engine.state.flags.chapter_camp);
     talkTo(engine, 'mayor_edda', ['The bandits are dealt with.']);
     assert.equal(engine.state.quests.bandits.done, true);
+    assert.equal(engine.state.story.ended, 'ending_safe');
   });
 }
 

@@ -61,38 +61,38 @@ test('random: same seed, same sequence', () => {
 const mod = {
   items: {
     sword: { name: 'Sword', slot: 'weapon', damage: '1d8' },
-    plate: { name: 'Plate', slot: 'armor', modifiers: { ac: 6 } },
+    plate: { name: 'Plate', slot: 'armor', modifiers: { defense: 6 } },
     potion: { name: 'Potion', consumable: true, use: [{ type: 'heal', amount: '100' }] },
   },
   templates: {
-    dwarf: { attributes: { con: 14 }, tags: ['dwarf'], actions: [] },
-    fighter: { attributes: { str: 16, hd: 10 }, equipment: { weapon: 'sword' } },
-    brokk: { extends: ['dwarf', 'fighter'], name: 'Brokk', attributes: { con: 16 } },
-    dummy: { name: 'Dummy', attributes: { hd: 4, base_ac: 5 }, faction: 'enemy', rewards: [{ type: 'giveXP', amount: 300 }] },
+    dwarf: { attributes: { vigor: 2 }, tags: ['dwarf'], actions: [] },
+    fighter: { attributes: { might: 3, life_die: 10 }, equipment: { weapon: 'sword' } },
+    brokk: { extends: ['dwarf', 'fighter'], name: 'Brokk', attributes: { vigor: 3 } },
+    dummy: { name: 'Dummy', attributes: { life_die: 4, base_defense: 5 }, faction: 'enemy', rewards: [{ type: 'giveXP', amount: 300 }] },
   },
 };
 
 test('templates compose with extends; later layers override', () => {
   const e = new Engine({ ruleset: d20, seed: 1 }).loadModule(mod);
   const b = e.createEntity('brokk');
-  assert.equal(b.attributes.str, 16);
-  assert.equal(b.attributes.con, 16);
+  assert.equal(b.attributes.might, 3);
+  assert.equal(b.attributes.vigor, 3);
   assert.ok(b.hasTag('dwarf'));
   assert.equal(b.equipment.weapon, 'sword');
-  assert.equal(b.stat('str_mod'), 3);
-  assert.equal(b.resources.hp, 10 + 3); // hd + con_mod at level 1
+  assert.equal(b.stat('atk_bonus'), 5); // training 2 + might 3
+  assert.equal(b.resources.hp, 10 + 3); // life die + vigor at level 1
   assert.deepEqual(mergeTemplates({ a: [1], o: { x: 1 } }, { a: [2], o: { y: 2 } }), { a: [1, 2], o: { x: 1, y: 2 } });
 });
 
 test('items: equipment modifiers, consumables', () => {
   const e = new Engine({ ruleset: d20, seed: 1 }).loadModule(mod);
   const b = e.createEntity('brokk');
-  const ac = b.stat('ac');
+  const def = b.stat('defense');
   b.addItem('plate');
   b.equip('plate');
-  assert.equal(b.stat('ac'), ac + 6);
+  assert.equal(b.stat('defense'), def + 6);
   b.unequip('armor');
-  assert.equal(b.stat('ac'), ac);
+  assert.equal(b.stat('defense'), def);
   b.resources.hp = 1;
   b.addItem('potion', 2);
   e.useItem(b, 'potion');
@@ -103,10 +103,10 @@ test('items: equipment modifiers, consumables', () => {
 test('conditions: modifiers, damage over time, expiry', () => {
   const e = new Engine({ ruleset: d20, seed: 5 }).loadModule(mod);
   const b = e.createEntity('brokk');
-  const ac = b.stat('ac');
+  const def = b.stat('defense');
   e.applyCondition(b, 'stunned');
   assert.ok(b.hasTag('incapacitated'));
-  assert.equal(b.stat('ac'), ac - 2);
+  assert.equal(b.stat('defense'), def - 2);
   e.tickConditions(b, 'turnEnd');
   assert.ok(!b.hasCondition('stunned'));
   const hp = b.resources.hp;
@@ -277,7 +277,7 @@ test('dialogue: conditions, checks, effects, routing', () => {
             text: 'Halt, {self.name}!',
             options: [
               { text: 'Bribe', if: "self.hasItem('sword')", do: [{ type: 'setFlag', flag: 'open' }], goto: 'open' },
-              { text: 'Lift the gate', check: { id: 'skill', stat: 'str', dc: 1 }, outcomes: { success: 'open', failure: 'ask' } },
+              { text: 'Lift the gate', check: { id: 'skill', stat: 'might', dc: 1 }, outcomes: { success: 'open', failure: 'ask' } },
               { text: 'Secret', if: 'false' },
               { text: 'Greyed', disabledIf: 'true', showDisabled: true },
             ],

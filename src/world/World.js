@@ -24,6 +24,7 @@
  * Trigger `on` kinds fired by the world: enter, exit, step, interact, bump.
  * Plugins can fire their own with `world.fire('myKind', entity, x, y)`.
  */
+import { heightIn } from './terrain.js';
 export class World {
   constructor(engine) {
     this.engine = engine;
@@ -156,6 +157,17 @@ export class World {
     return this.tileAt(x, y)?.moveCost ?? 1;
   }
 
+  /** Ground height at (x, y): 0-9 from the map's optional `heights` rows. */
+  heightAt(x, y) {
+    return heightIn(this.map?.heights, x, y);
+  }
+
+  /** Can someone step from one tile to the next? Not up or down a cliff (more than `map.climb` levels, default 1). */
+  canStep(from, to) {
+    if (!this.map?.heights) return true;
+    return Math.abs(this.heightAt(to.x, to.y) - this.heightAt(from.x, from.y)) <= (this.map.climb ?? 1);
+  }
+
   /** Grid distance, using the ruleset's metric (chebyshev by default, so diagonals cost 1). */
   distance(a, b) {
     const dx = Math.abs(a.x - b.x);
@@ -163,7 +175,7 @@ export class World {
     switch (this.engine.ruleset.distance ?? 'chebyshev') {
       case 'manhattan': return dx + dy;
       case 'euclidean': return Math.round(Math.hypot(dx, dy));
-      case 'diagonal5e10': return Math.max(dx, dy) + Math.floor(Math.min(dx, dy) / 2);
+      case 'alternating': // every second diagonal step costs 2 return Math.max(dx, dy) + Math.floor(Math.min(dx, dy) / 2);
       default: return Math.max(dx, dy);
     }
   }
@@ -225,6 +237,7 @@ export class World {
       for (const [dx, dy] of dirs) {
         const nx = cur.x + dx; const ny = cur.y + dy;
         if (!this.isPassable(nx, ny, mover) && !(nx === to.x && ny === to.y && !adjacent)) continue;
+        if (!this.canStep(cur, { x: nx, y: ny })) continue;
         const ng = cur.g + this.moveCost(nx, ny);
         if (ng > maxCost) continue;
         const k = key(nx, ny);
@@ -255,6 +268,10 @@ export class World {
   move(entity, dx, dy) {
     const { x, y } = entity.position;
     const nx = x + dx; const ny = y + dy;
+    if (this.inBounds(nx, ny) && !this.canStep({ x, y }, { x: nx, y: ny })) {
+      this.engine.events.emit('move:blocked', { entity, x: nx, y: ny, cliff: true });
+      return false;
+    }
     if (!this.isPassable(nx, ny, entity)) {
       const blocker = this.entitiesOnMap(nx, ny).find((o) => this.blocks(entity, o));
       this.engine.events.emit('move:blocked', { entity, x: nx, y: ny, blocker });

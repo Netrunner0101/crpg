@@ -96,7 +96,7 @@ export class Combat {
       }
       const actor = this.current;
       if (actor.isDefeated) {
-        // e.g. 5e death saving throws for downed characters
+        // e.g. bleeding-out rolls for downed characters
         if (this.rules.onDefeatedTurn) {
           this.engine.runEffects(this.rules.onDefeatedTurn, { self: actor, target: actor, combat: this });
           if (this.checkEnd()) return;

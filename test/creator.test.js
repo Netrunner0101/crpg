@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Engine, Creator, exampleProject, slug } from '../src/index.js';
 import { rulesets } from '../rulesets/index.js';
 
-const RULESETS = ['srd5e', 'fitd'];
+const RULESETS = ['heroic', 'pool'];
 
 function play(ruleset, project, seed = 1, difficulty = 'normal') {
   const c = new Creator(ruleset, project);
@@ -73,35 +73,35 @@ test('slug() makes safe ids', () => {
 });
 
 test('ids are made from names and stay unique', () => {
-  const c = new Creator(rulesets.srd5e);
+  const c = new Creator(rulesets.heroic);
   assert.equal(c.enemy({ name: 'Goblin' }).id, 'goblin');
   assert.equal(c.enemy({ name: 'Goblin' }).id, 'goblin_2');
   assert.equal(c.weapon({ name: 'Goblin' }).id, 'goblin_3');
 });
 
-test('5e kit: simple specs become proper 5e stats', () => {
-  const c = new Creator(rulesets.srd5e, { name: 'T' });
+test('Heroic kit: simple specs become proper d20 stats', () => {
+  const c = new Creator(rulesets.heroic, { name: 'T' });
   c.weapon({ name: 'Flame Tongue', kind: 'medium', damageType: 'fire', bonus: 1 });
   c.armor({ name: 'Elven Mail', weight: 'medium', bonus: 1 });
-  c.player({ name: 'Hero', class: 'rogue', level: 3, weapon: 'flame_tongue', armor: 'elven_mail' });
-  c.enemy({ name: 'Ogre', tier: 'elite', level: 3, weapon: 'greataxe' });
+  c.player({ name: 'Hero', class: 'scout', level: 3, weapon: 'flame_tongue', armor: 'elven_mail' });
+  c.enemy({ name: 'Ogre', tier: 'elite', level: 3, weapon: 'great_axe' });
   c.map({ name: 'M', rows: ['#####', '#...#', '#####'], placements: [{ ref: 'hero', x: 1, y: 1 }, { ref: 'ogre', x: 3, y: 1 }] });
-  const e = new Engine({ ruleset: rulesets.srd5e, seed: 1 });
+  const e = new Engine({ ruleset: rulesets.heroic, seed: 1 });
   e.loadModule(c.build());
   e.newGame();
   const hero = e.leader;
   assert.equal(hero.level, 3);
-  assert.ok(hero.hasTag('sneak_attack'));
-  assert.equal(hero.stat('ac'), 15 + 2); // medium 14 +1 magic, DEX capped at +2
-  assert.equal(hero.stat('atk_bonus'), 2 + 0 + 1); // prof + STR (a medium weapon isn't finesse) + magic bonus
+  assert.ok(hero.hasTag('ambusher'));
+  assert.equal(hero.stat('defense'), 10 + 5 + 2); // medium guard 4 +1 magic, agility capped at +2
+  assert.equal(hero.stat('atk_bonus'), 2 + 0 + 1); // training + might (a medium weapon isn't light) + magic bonus
   const ogre = e.world.entitiesOnMap().find((x) => x.template === 'ogre');
   assert.equal(ogre.resources.hp, 32); // elite 16 × (1 + 0.5 × 2)
   assert.equal(ogre.equipped('weapon').damage, '1d12');
 });
 
-test('FitD kit: tiers become mooks, tough foes and clock bosses', () => {
-  const c = new Creator(rulesets.fitd);
-  c.player({ name: 'Kit', class: 'hound' });
+test('Pool kit: tiers become mooks, tough foes and clock bosses', () => {
+  const c = new Creator(rulesets.pool);
+  c.player({ name: 'Kit', class: 'marksman' });
   c.enemy({ name: 'Thug', tier: 'minion' });
   c.enemy({ name: 'Captain', tier: 'elite' });
   c.enemy({ name: 'Demon', tier: 'boss', level: 2 });
@@ -109,7 +109,7 @@ test('FitD kit: tiers become mooks, tough foes and clock bosses', () => {
   assert.ok(mod.templates.thug.tags.includes('mook'));
   assert.equal(mod.templates.captain.attributes.out_at, 3);
   assert.equal(mod.templates.demon.meta.clock, 8);
-  assert.equal(mod.templates.kit.attributes.hunt, 2);
+  assert.equal(mod.templates.kit.attributes.shoot, 2);
 });
 
 test('objects: chest pays once, locked door needs its key, lever opens a wall, trap springs', () => {
@@ -120,7 +120,7 @@ test('objects: chest pays once, locked door needs its key, lever opens a wall, t
     c.object({ name: 'Box', kind: 'chest', gold: 7, loot: [{ item: 'brass_key' }] });
     c.object({ name: 'Gate', kind: 'door', key: 'brass_key' });
     c.object({ name: 'Lever', kind: 'lever', opensX: 6, opensY: 1 });
-    c.object({ name: 'Spikes', kind: 'trap', damage: id === 'fitd' ? 1 : '4' });
+    c.object({ name: 'Spikes', kind: 'trap', damage: id === 'pool' ? 1 : '4' });
     c.map({ name: 'Vault', rows: ['########', '#......#', '########'],
       placements: [{ ref: 'p', x: 1, y: 1 }, { ref: 'box', x: 2, y: 1 }, { ref: 'gate', x: 4, y: 1 }, { ref: 'lever', x: 1, y: 2 }, { ref: 'spikes', x: 3, y: 1 }] });
     c.project.maps[0].rows[2] = '########';
@@ -139,7 +139,7 @@ test('objects: chest pays once, locked door needs its key, lever opens a wall, t
     e.world.place(p, 3, 1); // stand next to the gate... and on the trap tile: use move to trigger
     e.world.place(p, 2, 1);
     e.world.remove(e.entity('box'));
-    const harmed = () => (id === 'fitd' ? p.stat('harm_level') > 0 || p.resources.stress > 0 : p.resources.hp < p.resourceMax('hp'));
+    const harmed = () => (id === 'pool' ? p.stat('wound_level') > 0 || p.resources.strain > 0 : p.resources.hp < p.resourceMax('hp'));
     e.world.moveParty(1, 0); // onto the trap
     assert.ok(harmed(), `${id}: trap should hurt`);
     e.world.moveParty(1, 0); // bump the gate with the key
@@ -148,7 +148,7 @@ test('objects: chest pays once, locked door needs its key, lever opens a wall, t
 });
 
 test('companions: pay to recruit; NPC topics start and complete quests', () => {
-  const c = new Creator(rulesets.srd5e);
+  const c = new Creator(rulesets.heroic);
   c.quest({ name: 'Rats', stages: ['Kill the rats', 'Report back'], reward: { gold: 9 } });
   c.player({ name: 'P', gold: 3 });
   c.companion({ name: 'Sell Sword', cost: 5 });
@@ -160,7 +160,7 @@ test('companions: pay to recruit; NPC topics start and complete quests', () => {
   c.map({ name: 'Inn', rows: ['#######', '#.....#', '#######'],
     placements: [{ ref: 'p', x: 1, y: 1 }, { ref: 'inn_keeper', x: 2, y: 1 }, { ref: 'sell_sword', x: 5, y: 1 }] });
   assert.deepEqual(c.validate(), []);
-  const e = new Engine({ ruleset: rulesets.srd5e, seed: 1 });
+  const e = new Engine({ ruleset: rulesets.heroic, seed: 1 });
   e.loadModule(c.build());
   e.newGame();
   const choose = (text) => {
@@ -188,7 +188,7 @@ test('companions: pay to recruit; NPC topics start and complete quests', () => {
 });
 
 test('rename() changes an id and every reference to it', () => {
-  const c = new Creator(rulesets.srd5e);
+  const c = new Creator(rulesets.heroic);
   c.item({ name: 'New Item', kind: 'key' });
   c.object({ name: 'Gate', kind: 'door', key: 'new_item' });
   c.enemy({ name: 'New Enemy', loot: [{ item: 'new_item' }] });
@@ -203,7 +203,7 @@ test('rename() changes an id and every reference to it', () => {
 });
 
 test('validation explains what is missing', () => {
-  const c = new Creator(rulesets.srd5e);
+  const c = new Creator(rulesets.heroic);
   assert.ok(c.validate().some((p) => p.includes('player character')));
   c.player({ name: 'P' });
   c.npc({ name: 'N', topics: [{ ask: 'Quest?', action: 'startQuest', quest: 'nope' }] });
@@ -216,9 +216,9 @@ test('validation explains what is missing', () => {
 });
 
 test('projects round-trip as JSON', () => {
-  const p = exampleProject(rulesets.srd5e);
-  const again = new Creator(rulesets.srd5e, JSON.parse(JSON.stringify(p)));
-  assert.deepEqual(again.build(), new Creator(rulesets.srd5e, p).build());
+  const p = exampleProject(rulesets.heroic);
+  const again = new Creator(rulesets.heroic, JSON.parse(JSON.stringify(p)));
+  assert.deepEqual(again.build(), new Creator(rulesets.heroic, p).build());
 });
 
 for (const id of RULESETS) {
@@ -249,7 +249,7 @@ for (const id of RULESETS) {
 
 test('world building: map sizes, ground, resize with anchor, props, usages', async () => {
   const { MAP_SIZES, blankRows } = await import('../src/index.js');
-  const c = new Creator(rulesets.srd5e, { name: 'Sizes' });
+  const c = new Creator(rulesets.heroic, { name: 'Sizes' });
   const m = c.map({ name: 'Field', size: 'medium', ground: 'outdoors' });
   assert.equal(m.rows.length, MAP_SIZES.medium.h);
   assert.equal(m.rows[0].length, MAP_SIZES.medium.w);
@@ -275,4 +275,25 @@ test('world building: map sizes, ground, resize with anchor, props, usages', asy
   assert.ok(m.placements.some((p) => p.ref === hero.id));
   assert.deepEqual(c.usages(hero.id).map((u) => u.what), ['placed']);
   assert.deepEqual(c.validate(), []);
+});
+
+test('old projects made with the removed rulesets open with the new ones', async () => {
+  const { migrateProject } = await import('../src/index.js');
+  const old = {
+    name: 'Old', ruleset: 'srd5e',
+    characters: [{ id: 'a', name: 'A', role: 'player', class: 'fighter', weapon: 'greataxe', armor: 'scale_mail' }],
+    enemies: [{ id: 'g', name: 'G', tier: 'normal', weapon: 'scimitar', tags: 'vuln_radiant, pack_tactics' }],
+    weapons: [{ id: 'w', name: 'W', kind: 'medium', damageType: 'radiant' }],
+  };
+  const p = migrateProject(old);
+  assert.equal(p.ruleset, 'heroic');
+  assert.equal(p.characters[0].class, 'warrior');
+  assert.equal(p.characters[0].weapon, 'great_axe');
+  assert.equal(p.enemies[0].weapon, 'sabre');
+  assert.equal(p.enemies[0].tags, 'weak_radiant, pack_hunter');
+  assert.equal(p.weapons[0].damageType, 'light');
+  assert.equal(old.ruleset, 'srd5e', 'the original is not changed');
+  assert.equal(migrateProject({ ruleset: 'fitd', characters: [{ class: 'whisper' }] }).characters[0].class, 'adept');
+  const c = new Creator(rulesets.heroic, old);
+  assert.equal(c.project.characters[0].class, 'warrior');
 });

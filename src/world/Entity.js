@@ -31,6 +31,7 @@ export class Entity {
     this.glyph = data.glyph ?? '?';
     this.color = data.color ?? null;
     this.look = data.look ?? null; // optional appearance (see src/render/look.js)
+    this.model = data.model ?? null; // optional 3D-shape model for objects (see src/render/model.js)
     this.dialogue = data.dialogue ?? null;
     this.interact = data.interact ?? null; // effects run when the party interacts / bumps
     this.aggro = data.aggro ?? 0; // enemies: notice the party within this many tiles (0 = never)
@@ -263,6 +264,7 @@ export class Entity {
       color: this.color,
       sprite: this.sprite,
       look: this.look,
+      model: this.model,
       dialogue: this.dialogue,
       interact: this.interact,
       aggro: this.aggro,

@@ -14,6 +14,8 @@
  */
 import { resolveLook } from './look.js';
 import { drawFigure, shadowSize } from './figure.js';
+import { drawModel } from './model.js';
+import { LEVEL_H, LIGHTS } from '../world/terrain.js';
 import { TILE_W, TILE_H, WALL_H, toScreen, pickTile, mapBounds, tileStyle, shade, noise, depthKey, occludes, visibleTiles } from './iso.js';
 
 const RING = { party: '#5cc46a', start: '#e0a040', ally: '#5ca0e0', enemy: '#e05a4a', npc: '#e0c040' };
@@ -148,12 +150,26 @@ export class IsoRenderer {
 
   pick(clientX, clientY) {
     const p = this.screenToWorld(clientX, clientY);
+    // raised ground: the highest tile drawn under the pointer wins
+    const s = this.scene;
+    if (s?.heightAt) {
+      for (let h = 9; h >= 1; h--) {
+        const c = pickTile(p.x, p.y + h * LEVEL_H);
+        if (c.x >= 0 && c.y >= 0 && c.x < s.width && c.y < s.height && s.heightAt(c.x, c.y) === h) return c;
+      }
+    }
     return pickTile(p.x, p.y);
+  }
+
+  /** How far a tile is lifted on screen by the map's height levels. */
+  lift(x, y) {
+    const s = this.scene;
+    return s?.heightAt ? s.heightAt(Math.round(x), Math.round(y)) * LEVEL_H : 0;
   }
 
   tileCenter(x, y) {
     const s = toScreen(x, y);
-    return { x: s.x, y: s.y + TILE_H / 2 };
+    return { x: s.x, y: s.y + TILE_H / 2 - this.lift(x, y) };
   }
 
   centerOn(pos, instant = false) {
@@ -188,6 +204,9 @@ export class IsoRenderer {
         // turn to face the way we walk (screen x grows with x - y)
         const sx = (e.x - d.x) - (e.y - d.y);
         if (Math.abs(sx) > 0.05) d.facing = Math.sign(sx);
+        // walking up the screen shows the figure's back
+        const sy = (e.x - d.x) + (e.y - d.y);
+        if (Math.abs(sy) > 0.05) d.back = sy < 0;
         d.x += (e.x - d.x) * k; d.y += (e.y - d.y) * k;
         moving = true;
       } else { d.x = e.x; d.y = e.y; }
@@ -203,7 +222,7 @@ export class IsoRenderer {
       }
     }
     // gentle animation (water, the active fighter's ring) at a low frame rate
-    const animated = s.entities.some((e) => e.active) || (s.overlays ?? []).some((o) => o.kind === 'exit') || this.hasWater;
+    const animated = !!s.light || s.entities.some((e) => e.active || e.model?.some((sh) => sh.type === 'flame')) || (s.overlays ?? []).some((o) => o.kind === 'exit') || this.hasWater;
     if (animated && this.time - (this.lastAnim ?? 0) > 0.08) { this.lastAnim = this.time; moving = true; }
     return moving;
   }
@@ -235,6 +254,9 @@ export class IsoRenderer {
     const known = (x, y) => !explored || explored.has(`${x},${y}`);
     const standing = [];
     this.hasWater = false;
+    const decor = new Map();
+    for (const d of s.decor ?? []) (decor.get(`${d.x},${d.y}`) ?? decor.set(`${d.x},${d.y}`, []).get(`${d.x},${d.y}`)).push(d.k);
+    const glows = [];
 
     // ---- 1. ground, back to front
     for (let sum = 0; sum <= s.width + s.height - 2; sum++) {
@@ -245,10 +267,15 @@ export class IsoRenderer {
         const st = tileStyle(tile);
         if (st.kind === 'void') continue;
         const p = toScreen(x, y);
+        const up = this.lift(x, y);
+        if (up) { this.cliffs(p, up, x, y, tile); p.y -= up; }
         if (st.kind === 'water') { this.hasWater = true; this.water(p, tile, st, x, y); }
         else if (st.kind === 'block') this.diamond(p.x, p.y, shade(tile.color, 0.35));
         else this.ground(p, tile, st, x, y);
-        if (st.kind === 'block' || st.kind === 'tree' || st.kind === 'doorway') standing.push({ d: depthKey(x, y, 0), x, y, tile, st });
+        if (tile.glow) { this.hasWater = true; glows.push({ x, y, r: 0.6, color: tile.color }); }
+        const here = decor.get(`${x},${y}`);
+        if (here) for (const k of here) { this.decor(p, k, x, y); if (k === 'candles') { this.hasWater = true; glows.push({ x, y, r: 0.45 }); } }
+        if (st.kind === 'block' || st.kind === 'tree' || st.kind === 'doorway') standing.push({ d: depthKey(x, y, 0), x, y, tile, st, up });
         if (!seen(x, y)) this.diamond(p.x, p.y, 'rgba(5,4,3,0.55)');
       }
     }
@@ -262,7 +289,7 @@ export class IsoRenderer {
     }
     if (this.hover && !this.hover.rect && this.hover.x >= 0 && this.hover.y >= 0 && this.hover.x < s.width && this.hover.y < s.height) {
       const p = toScreen(this.hover.x, this.hover.y);
-      this.diamondPath(p.x, p.y);
+      this.diamondPath(p.x, p.y - this.lift(this.hover.x, this.hover.y));
       ctx.strokeStyle = 'rgba(232,220,200,0.8)'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.lineWidth = 1;
     }
     if (this.hover?.rect) this.rectOutline(this.hover.rect, '#e0a040', 'rgba(224,160,64,0.15)');
@@ -287,13 +314,17 @@ export class IsoRenderer {
       if (it.entity) { this.creature(it.entity, it.at); continue; }
       ctx.globalAlpha = fade(it.x, it.y) ? 0.28 : seen(it.x, it.y) ? 1 : 0.45;
       const p = toScreen(it.x, it.y);
+      p.y -= it.up ?? 0;
       if (it.st.kind === 'block') this.block(p, it.tile, it.st, it.x, it.y);
       else if (it.st.kind === 'tree') this.tree(p, it.tile, it.x, it.y);
       else if (it.st.kind === 'doorway') this.doorway(p, it.tile);
       ctx.globalAlpha = 1;
     }
 
-    // ---- 4. labels on top
+    // ---- 4. darkness and light
+    if (s.light && LIGHTS[s.light]?.alpha) this.lighting(s, LIGHTS[s.light], glows, z, dpr, w, h);
+
+    // ---- 5. labels on top
     if (this.hover) {
       const e = s.entities.find((x) => x.x === this.hover.x && x.y === this.hover.y && (x.kind === 'party' || seen(x.x, x.y)));
       if (e?.name) this.label(e, this.disp.get(e.key) ?? e);
@@ -321,6 +352,7 @@ export class IsoRenderer {
   }
 
   ground(p, tile, st, x, y) {
+    if (st.pattern) { this.patternGround(p, tile, st, x, y); return; }
     const { ctx } = this;
     const id = String(tile.id ?? '');
     const n = noise(x, y);
@@ -347,6 +379,224 @@ export class IsoRenderer {
       ctx.stroke();
     }
     if (st.marker === 'exit' || /exit|stairs/.test(id)) this.exitMarker(p);
+  }
+
+  /** Ground with a surface pattern (custom tiles). */
+  patternGround(p, tile, st, x, y) {
+    const { ctx } = this;
+    const c = tile.color ?? '#7a7268';
+    const n = noise(x, y);
+    const pat = st.pattern;
+    const glow = pat === 'lava' || pat === 'toxic';
+    this.diamond(p.x, p.y, shade(c, (glow ? 0.85 + Math.sin(this.time * 2 + n * 6) * 0.08 : 0.78) + n * 0.08), 'rgba(0,0,0,0.16)');
+    const cx = p.x; const cy = p.y + TILE_H / 2;
+    const at = (i, sx = 0.55, sy = 0.5) => [cx + (noise(x, y, i + 11) - 0.5) * TILE_W * sx, cy + (noise(x, y, i + 23) - 0.5) * TILE_H * sy];
+    ctx.save();
+    this.diamondPath(p.x, p.y); ctx.clip();
+    switch (pat) {
+      case 'grass': case 'moss': {
+        ctx.strokeStyle = shade(c, pat === 'moss' ? 1.15 : 1.25);
+        ctx.beginPath();
+        for (let i = 0; i < (pat === 'moss' ? 2 : 5); i++) { const [gx, gy] = at(i); ctx.moveTo(gx, gy); ctx.lineTo(gx - 1.5, gy - 4); ctx.moveTo(gx, gy); ctx.lineTo(gx + 1.5, gy - 4); }
+        ctx.stroke();
+        if (pat === 'moss') { ctx.fillStyle = shade(c, 0.7); for (let i = 0; i < 4; i++) { const [mx, my] = at(i + 5, 0.7, 0.6); ctx.beginPath(); ctx.ellipse(mx, my, 4, 2, 0, 0, Math.PI * 2); ctx.fill(); } }
+        break;
+      }
+      case 'dirt': case 'sand': case 'snow': case 'rock': {
+        ctx.fillStyle = pat === 'snow' ? 'rgba(255,255,255,0.7)' : shade(c, pat === 'sand' ? 1.2 : 0.6);
+        for (let i = 0; i < (pat === 'rock' ? 5 : 9); i++) { const [dx, dy] = at(i, 0.8, 0.7); const r = pat === 'rock' ? 2 + noise(x, y, i) * 2 : 0.9; ctx.beginPath(); ctx.ellipse(dx, dy, r * 1.4, r, 0, 0, Math.PI * 2); ctx.fill(); }
+        break;
+      }
+      case 'stone': case 'flagstone': {
+        ctx.strokeStyle = shade(c, 0.55); ctx.lineWidth = 1;
+        const step = pat === 'stone' ? 8 : 16;
+        ctx.beginPath();
+        for (let i = -64; i <= 64; i += step) {
+          ctx.moveTo(cx + i - 32, cy - 16 + i / 2 + 16); ctx.lineTo(cx + i + 32, cy + 16 + i / 2 - 16 + 32);
+          ctx.moveTo(cx + i + 32, cy - 16 - i / 2 + 16); ctx.lineTo(cx + i - 32, cy + 16 - i / 2 - 16 + 32);
+        }
+        ctx.stroke();
+        break;
+      }
+      case 'tiles': case 'carpet': case 'metal': {
+        ctx.strokeStyle = pat === 'carpet' ? shade(c, 1.35) : shade(c, pat === 'metal' ? 1.3 : 0.6);
+        ctx.lineWidth = pat === 'carpet' ? 1.5 : 1;
+        ctx.beginPath();
+        const inset = pat === 'carpet' ? 0.75 : 1;
+        if (pat === 'carpet') { this.diamondPath(p.x, p.y, (TILE_W / 2) * inset, (TILE_H / 2) * inset); ctx.stroke(); break; }
+        ctx.moveTo(cx - 16, cy - 8); ctx.lineTo(cx + 16, cy + 8); ctx.moveTo(cx + 16, cy - 8); ctx.lineTo(cx - 16, cy + 8);
+        ctx.stroke();
+        if (pat === 'metal') { ctx.fillStyle = shade(c, 0.55); for (const [rx, ry] of [[0, -11], [22, 0], [0, 11], [-22, 0]]) { ctx.beginPath(); ctx.arc(cx + rx, cy + ry, 1.2, 0, Math.PI * 2); ctx.fill(); } }
+        break;
+      }
+      case 'planks': {
+        ctx.strokeStyle = shade(c, 0.6); ctx.beginPath();
+        for (let i = -3; i <= 3; i++) { ctx.moveTo(cx + i * 9 - 24, cy - 12 + i * 4.5 + 0); ctx.lineTo(cx + i * 9 + 24, cy + 12 + i * 4.5 - 0); }
+        ctx.stroke();
+        break;
+      }
+      case 'cracks': {
+        ctx.strokeStyle = shade(c, 0.5); ctx.beginPath();
+        let [kx, ky] = at(1, 0.4, 0.4); ctx.moveTo(kx, ky);
+        for (let i = 0; i < 4; i++) { kx += (noise(x, y, i + 40) - 0.5) * 18; ky += (noise(x, y, i + 50) - 0.5) * 9; ctx.lineTo(kx, ky); }
+        ctx.stroke();
+        break;
+      }
+      case 'ice': {
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath();
+        const [ix, iy] = at(2, 0.4, 0.4); ctx.moveTo(ix - 8, iy - 2); ctx.lineTo(ix + 8, iy + 2); ctx.moveTo(ix - 3, iy + 4); ctx.lineTo(ix + 5, iy + 6);
+        ctx.stroke();
+        break;
+      }
+      case 'lava': case 'toxic': {
+        ctx.strokeStyle = shade(c, 1.6); ctx.lineWidth = 1.5; ctx.globalAlpha = 0.7;
+        const t = this.time * 0.6 + n * 6;
+        ctx.beginPath();
+        for (let i = 0; i < 2; i++) { const ox = Math.sin(t + i * 2) * 7; ctx.moveTo(cx - 10 + ox, cy + (i - 0.5) * 8); ctx.quadraticCurveTo(cx + ox, cy + (i - 0.5) * 8 - 3, cx + 10 + ox, cy + (i - 0.5) * 8); }
+        ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = 1;
+        break;
+      }
+      default: break;
+    }
+    ctx.restore();
+  }
+
+  /** Cliff faces under a raised tile, down to its lower neighbours in front. */
+  cliffs(p, up, x, y, tile) {
+    const { ctx } = this;
+    const hw = TILE_W / 2; const hh = TILE_H / 2;
+    const c = shade(tile?.color ?? '#7a7268', 0.9);
+    const L = [p.x - hw, p.y + hh]; const B = [p.x, p.y + TILE_H]; const R = [p.x + hw, p.y + hh];
+    const drop = (nx, ny) => Math.max(0, up - this.lift(nx, ny));
+    const left = drop(x, y + 1); const right = drop(x + 1, y);
+    if (left) {
+      ctx.fillStyle = shade(c, 0.62);
+      ctx.beginPath(); ctx.moveTo(L[0], L[1] - up); ctx.lineTo(B[0], B[1] - up); ctx.lineTo(B[0], B[1] - up + left); ctx.lineTo(L[0], L[1] - up + left); ctx.closePath(); ctx.fill();
+    }
+    if (right) {
+      ctx.fillStyle = shade(c, 0.45);
+      ctx.beginPath(); ctx.moveTo(B[0], B[1] - up); ctx.lineTo(R[0], R[1] - up); ctx.lineTo(R[0], R[1] - up + right); ctx.lineTo(B[0], B[1] - up + right); ctx.closePath(); ctx.fill();
+    }
+    if (left || right) {
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+      ctx.beginPath();
+      for (let yy = 6; yy < Math.max(left, right); yy += 6) {
+        if (yy < left) { ctx.moveTo(L[0], L[1] - up + yy); ctx.lineTo(B[0], B[1] - up + yy); }
+        if (yy < right) { ctx.moveTo(B[0], B[1] - up + yy); ctx.lineTo(R[0], R[1] - up + yy); }
+      }
+      ctx.stroke();
+    }
+  }
+
+  /** A little thing on the ground: grass, flowers, pebbles... */
+  decor(p, k, x, y) {
+    const { ctx } = this;
+    const cx = p.x; const cy = p.y + TILE_H / 2;
+    const at = (i) => [cx + (noise(x, y, i + 61) - 0.5) * TILE_W * 0.5, cy + (noise(x, y, i + 71) - 0.5) * TILE_H * 0.45];
+    switch (k) {
+      case 'grass': {
+        ctx.strokeStyle = '#6f9a4a'; ctx.beginPath();
+        for (let i = 0; i < 4; i++) { const [gx, gy] = at(i); for (const d of [-2, 0, 2]) { ctx.moveTo(gx, gy); ctx.lineTo(gx + d, gy - 6 - Math.abs(d)); } }
+        ctx.stroke(); break;
+      }
+      case 'flowers': {
+        for (let i = 0; i < 5; i++) { const [fx, fy] = at(i); ctx.fillStyle = ['#e74c3c', '#f1c40f', '#ecf0f1', '#9b59b6'][i % 4]; ctx.beginPath(); ctx.arc(fx, fy - 2, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        break;
+      }
+      case 'pebbles': case 'rocks': {
+        const big = k === 'rocks';
+        for (let i = 0; i < (big ? 2 : 6); i++) {
+          const [rx, ry] = at(i); const r = big ? 4 + noise(x, y, i) * 3 : 1.4;
+          ctx.fillStyle = '#7a7268'; ctx.beginPath(); ctx.ellipse(rx, ry, r * 1.3, r, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#a8a094'; ctx.beginPath(); ctx.ellipse(rx - r * 0.3, ry - r * 0.35, r * 0.6, r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        break;
+      }
+      case 'debris': {
+        for (let i = 0; i < 4; i++) { const [dx, dy] = at(i); ctx.fillStyle = ['#6b6560', '#8a5a3a', '#4a4f55'][i % 3]; ctx.fillRect(dx - 3, dy - 1.5, 6 - i, 3); }
+        break;
+      }
+      case 'bones': {
+        ctx.strokeStyle = '#e8e2cf'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        for (let i = 0; i < 2; i++) { const [bx, by] = at(i); ctx.beginPath(); ctx.moveTo(bx - 5, by + 1); ctx.lineTo(bx + 5, by - 1); ctx.stroke(); }
+        const [sx, sy] = at(3); ctx.fillStyle = '#e8e2cf'; ctx.beginPath(); ctx.arc(sx, sy - 2, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 1; ctx.lineCap = 'butt';
+        break;
+      }
+      case 'mushrooms': {
+        for (let i = 0; i < 3; i++) { const [mx, my] = at(i); ctx.fillStyle = '#e8e2cf'; ctx.fillRect(mx - 0.8, my - 4, 1.6, 4); ctx.fillStyle = i % 2 ? '#c0392b' : '#d4a017'; ctx.beginPath(); ctx.ellipse(mx, my - 4, 3, 1.8, 0, Math.PI, 0); ctx.fill(); }
+        break;
+      }
+      case 'leaves': {
+        for (let i = 0; i < 6; i++) { const [lx, ly] = at(i); ctx.fillStyle = ['#c0392b', '#d35400', '#d4a017'][i % 3]; ctx.beginPath(); ctx.ellipse(lx, ly, 2.4, 1.2, noise(x, y, i) * 3, 0, Math.PI * 2); ctx.fill(); }
+        break;
+      }
+      case 'puddle': {
+        const [px, py] = at(1); ctx.fillStyle = 'rgba(70,110,150,0.55)'; ctx.beginPath(); ctx.ellipse(px, py, 11, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(px - 2, py - 1, 5, 1.6, 0, Math.PI, Math.PI * 1.8); ctx.stroke();
+        break;
+      }
+      case 'cracks': {
+        ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath();
+        let [kx, ky] = at(1); ctx.moveTo(kx, ky);
+        for (let i = 0; i < 4; i++) { kx += (noise(x, y, i + 81) - 0.5) * 16; ky += (noise(x, y, i + 91) - 0.5) * 8; ctx.lineTo(kx, ky); }
+        ctx.stroke(); break;
+      }
+      case 'stains': {
+        const [sx, sy] = at(2); ctx.fillStyle = 'rgba(110,20,20,0.45)'; ctx.beginPath(); ctx.ellipse(sx, sy, 7, 3, 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(sx + 6, sy + 2, 2, 1, 0, 0, Math.PI * 2); ctx.fill();
+        break;
+      }
+      case 'candles': {
+        for (let i = 0; i < 3; i++) {
+          const [lx, ly] = at(i);
+          ctx.fillStyle = '#ecf0f1'; ctx.fillRect(lx - 1.2, ly - 6, 2.4, 6);
+          const f = Math.sin(this.time * 10 + i) * 0.6;
+          ctx.fillStyle = '#f39c12'; ctx.shadowColor = '#f39c12'; ctx.shadowBlur = 6;
+          ctx.beginPath(); ctx.ellipse(lx, ly - 8 - f, 1.3, 2.4 + f, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+        break;
+      }
+      default: break;
+    }
+  }
+
+  /** Darken the scene with a colored tint, with light around the party and glowing things. */
+  lighting(s, preset, glows, z, dpr, w, h) {
+    const main = this.ctx;
+    const doc = globalThis.document;
+    if (!doc && typeof OffscreenCanvas === 'undefined') return;
+    const W = this.canvas.width; const H = this.canvas.height;
+    this.dark ??= doc ? doc.createElement('canvas') : new OffscreenCanvas(W, H);
+    const dark = this.dark;
+    if (dark.width !== W || dark.height !== H) { dark.width = W; dark.height = H; }
+    const d = dark.getContext('2d');
+    d.setTransform(1, 0, 0, 1, 0, 0);
+    d.globalCompositeOperation = 'source-over';
+    d.clearRect(0, 0, W, H);
+    d.fillStyle = preset.tint; d.globalAlpha = preset.alpha; d.fillRect(0, 0, W, H); d.globalAlpha = 1;
+    d.setTransform(z, 0, 0, z, dpr * w / 2 - this.cam.x * z, dpr * h / 2 - this.cam.y * z);
+    d.globalCompositeOperation = 'destination-out';
+    const flicker = 1 + Math.sin(this.time * 7) * 0.03;
+    const hole = (x, y, r) => {
+      const g = d.createRadialGradient(x, y, r * 0.15, x, y, r);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      d.fillStyle = g; d.beginPath(); d.arc(x, y, r, 0, Math.PI * 2); d.fill();
+    };
+    const R = preset.radius ?? 140;
+    for (const e of s.entities) {
+      const at = this.disp.get(e.key) ?? e;
+      const c = this.tileCenter(at.x, at.y);
+      if (e.kind === 'party' || e.kind === 'start') hole(c.x, c.y - 14, R * flicker);
+      else if (e.model?.some((sh) => sh.type === 'flame' || sh.pattern === 'glow')) hole(c.x, c.y - 10, R * 0.8 * flicker);
+    }
+    for (const gl of glows) { const c = this.tileCenter(gl.x, gl.y); hole(c.x, c.y, R * gl.r * flicker); }
+    main.save();
+    main.setTransform(1, 0, 0, 1, 0, 0);
+    main.drawImage(dark, 0, 0);
+    if (preset.warm) { main.globalCompositeOperation = 'soft-light'; main.fillStyle = 'rgba(255,150,60,0.12)'; main.fillRect(0, 0, W, H); }
+    main.restore();
   }
 
   water(p, tile, st, x, y) {
@@ -381,14 +631,44 @@ export class IsoRenderer {
     this.diamondPath(p.x, p.y - H);
     ctx.fillStyle = shade(c, 0.95 + noise(x, y) * 0.1); ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.stroke();
+    if (st.pattern && st.pattern !== 'bricks') { this.blockPattern(p, st.pattern, c, H, x, y); return; }
     // brick courses on built walls
-    if (/wall|brick|stone/.test(String(tile.id)) && H > 20) {
+    if ((st.pattern === 'bricks' || /wall|brick|stone/.test(String(tile.id))) && H > 20) {
       ctx.strokeStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath();
       for (let yy = 10; yy < H; yy += 10) {
         ctx.moveTo(L[0], L[1] - yy); ctx.lineTo(B[0], B[1] - yy); ctx.lineTo(R[0], R[1] - yy);
       }
       ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.moveTo(B[0], B[1] - H); ctx.lineTo(B[0], B[1]); ctx.stroke();
+  }
+
+  /** Metal plates, planks, rough rock or leaves on a block's faces. */
+  blockPattern(p, pat, c, H, x, y) {
+    const { ctx } = this;
+    const hw = TILE_W / 2; const hh = TILE_H / 2;
+    const L = [p.x - hw, p.y + hh]; const B = [p.x, p.y + TILE_H]; const R = [p.x + hw, p.y + hh];
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath();
+    if (pat === 'metal') {
+      for (const f of [0.5]) { ctx.moveTo(L[0] + (B[0] - L[0]) * f, L[1] + (B[1] - L[1]) * f - H); ctx.lineTo(L[0] + (B[0] - L[0]) * f, L[1] + (B[1] - L[1]) * f); ctx.moveTo(B[0] + (R[0] - B[0]) * f, B[1] + (R[1] - B[1]) * f - H); ctx.lineTo(B[0] + (R[0] - B[0]) * f, B[1] + (R[1] - B[1]) * f); }
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      for (const [a, b] of [[L, B], [B, R]]) for (const f of [0.15, 0.85]) for (const v of [0.15, 0.85]) { ctx.beginPath(); ctx.arc(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - H * v, 1, 0, Math.PI * 2); ctx.fill(); }
+    } else if (pat === 'planks') {
+      for (let i = 1; i < 4; i++) { const f = i / 4; for (const [a, b] of [[L, B], [B, R]]) { ctx.moveTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - H); ctx.lineTo(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f); } }
+      ctx.stroke();
+    } else if (pat === 'rock' || pat === 'stone' || pat === 'cracks') {
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      for (let i = 0; i < 8; i++) {
+        const [a, b] = i % 2 ? [L, B] : [B, R]; const f = noise(x, y, i + 3); const v = noise(x, y, i + 9);
+        ctx.beginPath(); ctx.ellipse(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f - H * v, 3, 2, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (pat === 'grass' || pat === 'moss') {
+      ctx.fillStyle = shade(c, 1.25);
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(p.x + (noise(x, y, i) - 0.5) * 36, p.y + hh - H + (noise(x, y, i + 5) - 0.5) * 12, 4, 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.strokeStyle = 'rgba(0,0,0,0.3)';
     ctx.beginPath(); ctx.moveTo(B[0], B[1] - H); ctx.lineTo(B[0], B[1]); ctx.stroke();
@@ -496,12 +776,16 @@ export class IsoRenderer {
       ctx.beginPath(); ctx.ellipse(c.x, c.y, 17, 8.5, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash([]); ctx.lineWidth = 1; ctx.globalAlpha = 1;
     }
-    if (e.kind === 'object') { this.prop(e, c, color); return; }
+    if (e.kind === 'object') {
+      if (e.model?.length) drawModel(ctx, e.model, c.x, c.y, { time: this.time });
+      else this.prop(e, c, color);
+      return;
+    }
 
     // a little figure drawn from its look (skin, hair, outfit, weapon...)
     const look = this.lookOf(e);
     const bob = this.disp.has(e.key) && (Math.abs(at.x - e.x) + Math.abs(at.y - e.y) > 0.05) ? Math.sin(this.time * 18) * 1.5 : 0;
-    const top = drawFigure(ctx, look, c.x, c.y, { facing: this.facingOf(e, at), bob, time: this.time, weapon: e.weapon ?? 'none', shield: !!e.shield });
+    const top = drawFigure(ctx, look, c.x, c.y, { facing: this.facingOf(e, at), back: !!this.disp.get(e.key)?.back, bob, time: this.time, weapon: e.weapon ?? 'none', shield: !!e.shield });
     this.tops.set(e.key, top - c.y);
     if (e.hp !== null && e.hp !== undefined) {
       const by = top - 8;

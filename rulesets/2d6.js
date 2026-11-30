@@ -1,5 +1,5 @@
 /**
- * Lantern 2d6: a narrative-leaning ruleset in the style of "Powered by the Apocalypse".
+ * Lantern 2d6: a narrative-leaning 2d6 ruleset where a weak hit succeeds at a cost.
  *
  * - Four stats from -1 to +3, rolled as 2d6 + stat.
  * - 10+ is a strong hit, 7-9 a weak hit (success at a cost), 6- a miss.
@@ -11,6 +11,7 @@
 export default {
   id: '2d6',
   name: 'Lantern 2d6',
+  dice: ['d6'],
 
   attributes: {
     might: { default: 0 },

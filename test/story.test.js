@@ -15,8 +15,8 @@ const base = {
   tiles: { grass: { passable: true, glyph: ',' } },
   items: { idol: { name: 'Idol' }, gold: { name: 'Gold', stackable: true } },
   templates: {
-    hero: { name: 'Hero', faction: 'party', controller: 'player', attributes: { str: 18, hd: 30 }, level: 5 },
-    rat: { name: 'Rat', faction: 'enemy', attributes: { hd: 1 } },
+    hero: { name: 'Hero', faction: 'party', controller: 'player', attributes: { might: 4, life_die: 30 }, level: 5 },
+    rat: { name: 'Rat', faction: 'enemy', attributes: { life_die: 1 } },
     elder: { name: 'Elder', faction: 'neutral' },
   },
   maps: {
@@ -115,8 +115,8 @@ test('validation catches broken objectives, branches and beats', () => {
 });
 
 test('Creator: quest givers, objectives linked to things, branches on choices, chapters and endings', () => {
-  const c = new Creator(rulesets.srd5e, { name: 'Choices' });
-  c.player({ name: 'Ash', class: 'fighter' });
+  const c = new Creator(rulesets.heroic, { name: 'Choices' });
+  c.player({ name: 'Ash', class: 'warrior' });
   c.npc({ name: 'Warden', greeting: 'Hm?', topics: [
     { ask: 'Spare the chief.', answer: 'Mercy, then.', action: 'setFlag', flag: 'Spared the chief' },
   ] });
@@ -143,7 +143,7 @@ test('Creator: quest givers, objectives linked to things, branches on choices, c
   assert.ok(c.allFlags().includes('spared_the_chief'));
   assert.deepEqual(c.usages('chief').map((u) => u.what), ['placed', 'stage 1: talk to']);
 
-  const engine = new Engine({ ruleset: rulesets.srd5e, seed: 2 });
+  const engine = new Engine({ ruleset: rulesets.heroic, seed: 2 });
   engine.loadModule(c.build());
   engine.newGame();
   const talk = (id, ask) => {
@@ -169,7 +169,7 @@ test('Creator: quest givers, objectives linked to things, branches on choices, c
 });
 
 test('Creator warnings: unstartable quests, unplaced targets, unreachable stages', () => {
-  const c = new Creator(rulesets.srd5e, { name: 'Hints' });
+  const c = new Creator(rulesets.heroic, { name: 'Hints' });
   c.player({ name: 'Ash' });
   c.enemy({ name: 'Ghoul' });
   c.item({ name: 'Relic', kind: 'treasure' });

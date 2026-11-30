@@ -58,7 +58,7 @@ test('helpers', () => {
 });
 
 test('a scene is built from a running game', async () => {
-  const engine = new Engine({ ruleset: rulesets.srd5e, seed: 1 });
+  const engine = new Engine({ ruleset: rulesets.heroic, seed: 1 });
   await loadAdventure(engine, async (f) => JSON.parse(await readFile(new URL(`../examples/adventure/${f}`, import.meta.url))));
   engine.newGame();
   const s = sceneFromEngine(engine);
@@ -98,7 +98,7 @@ test('looks: designer fields win, the rest is filled in', async () => {
 });
 
 test('scenes carry looks and held weapons', async () => {
-  const engine = new Engine({ ruleset: rulesets.srd5e, seed: 1 });
+  const engine = new Engine({ ruleset: rulesets.heroic, seed: 1 });
   await loadAdventure(engine, async (f) => JSON.parse(await readFile(new URL(`../examples/adventure/${f}`, import.meta.url))));
   engine.newGame();
   const leader = sceneFromEngine(engine).entities.find((e) => e.leader);
@@ -112,7 +112,7 @@ test('scenes carry looks and held weapons', async () => {
 
 test('the Creator passes a chosen look into the game', async () => {
   const { Creator } = await import('../src/index.js');
-  const c = new Creator(rulesets.srd5e);
+  const c = new Creator(rulesets.heroic);
   const e = c.enemy({ name: 'Ogre', look: { skin: '#8a7a5a', headgear: 'horns', hair: '' } });
   const mod = c.build();
   assert.deepEqual(mod.templates[e.id].look, { skin: '#8a7a5a', headgear: 'horns' });
@@ -139,4 +139,78 @@ test('post-apocalyptic looks: gear, guns and wasteland creatures', async () => {
   assert.equal(weaponShape({ id: 'pipe_rifle' }), 'rifle');
   assert.equal(weaponShape({ name: 'Lead Pipe' }), 'pipe');
   assert.equal(weaponShape({ name: 'Machete' }), 'dagger');
+});
+
+test('Character Studio: sliders are clamped, extras filtered, presets and random looks resolve', async () => {
+  const { resolveLook, randomLook, LOOK_PRESETS, BODIES, EXTRAS } = await import('../src/render/look.js');
+  const l = resolveLook({ name: 'X', look: { height: 9, width: 0.1, head: 'big', limbs: 1.2, extras: ['wings', 'laser'] } });
+  assert.equal(l.height, 1.3);
+  assert.equal(l.width, 0.75);
+  assert.equal(l.head, 1);
+  assert.equal(l.limbs, 1.2);
+  assert.deepEqual(l.extras, ['wings']);
+  assert.equal(resolveLook({ name: 'X', look: { build: 'broad' } }).width, 1.22); // build sets the default width
+  for (const [id, p] of Object.entries(LOOK_PRESETS)) {
+    const r = resolveLook({ name: p.label, look: p.look });
+    assert.equal(r.body, p.look.body, id);
+  }
+  let seed = 1;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 50; i++) {
+    const body = BODIES[i % BODIES.length];
+    const r = resolveLook({ name: 'R', look: randomLook(rand, { body }) });
+    assert.equal(r.body, body);
+    assert.ok(r.extras.every((x) => EXTRAS.includes(x)));
+  }
+});
+
+test('every preset draws from every side, in every animation', async () => {
+  const { resolveLook, LOOK_PRESETS } = await import('../src/render/look.js');
+  const { drawFigure } = await import('../src/render/figure.js');
+  // a stand-in 2D context: every method is a no-op, every property can be set
+  const ctx = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true; } });
+  for (const p of Object.values(LOOK_PRESETS)) {
+    const L = resolveLook({ name: p.label, look: p.look });
+    for (const back of [false, true]) for (const facing of [1, -1]) for (const anim of [undefined, 'idle', 'walk', 'attack', 'hit']) {
+      const top = drawFigure(ctx, L, 100, 100, { facing, back, anim, time: 0.37, weapon: 'sword', shield: true });
+      assert.ok(Number.isFinite(top) && top < 100, `${p.label}: figure top ${top}`);
+    }
+  }
+});
+
+test('Object Studio: shapes are cleaned up and every preset model draws from every angle', async () => {
+  const { drawModel, MODEL_PRESETS, normalizeShape, defaultModel, SHAPES } = await import('../src/render/model.js');
+  assert.deepEqual(normalizeShape({ type: 'nonsense', w: -4, color: 'red', pattern: 'x' }),
+    { type: 'box', x: 0, y: 0, z: 0, w: 1, d: 12, h: 12, turn: 0, color: '#9a8a7a', pattern: 'plain' });
+  const calls = { fill: 0 };
+  const ctx = new Proxy({}, {
+    get: (t, k) => (k in t ? t[k] : k === 'fill' ? () => { calls.fill++; } : k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}),
+    set: (t, k, v) => { t[k] = v; return true; },
+  });
+  for (const [id, p] of Object.entries(MODEL_PRESETS)) {
+    for (const rot of [0, 45, 90, 200, 315]) {
+      const before = calls.fill;
+      const top = drawModel(ctx, p.model, 100, 100, { rot, time: 0.5, selected: 0 });
+      assert.ok(top < 100, `${id}: has height`);
+      assert.ok(calls.fill > before, `${id}: draws faces at ${rot}°`);
+    }
+  }
+  for (const type of Object.keys(SHAPES)) drawModel(ctx, [{ type }], 0, 0);
+  assert.ok(defaultModel('door').length >= 1);
+});
+
+test('object models travel from the Creator to the game and survive a save', async () => {
+  const { Creator, Engine, exampleProject } = await import('../src/index.js');
+  const { sceneFromEngine } = await import('../src/render/scene.js');
+  const c = new Creator(rulesets.heroic, exampleProject(rulesets.heroic));
+  const mod = c.build();
+  assert.ok(mod.templates.bandit_strongbox.model.length >= 3);
+  const e = new Engine({ ruleset: rulesets.heroic, seed: 1 });
+  e.loadModule(mod);
+  e.newGame();
+  const bed = [...e.entities.values()].find((x) => x.template === 'bed');
+  assert.ok(bed.model.length >= 3);
+  assert.ok(JSON.parse(JSON.stringify(bed.toJSON())).model.length >= 3);
+  const scene = sceneFromEngine(e, { fog: false });
+  assert.ok(scene.entities.find((x) => x.key === bed.id).model);
 });

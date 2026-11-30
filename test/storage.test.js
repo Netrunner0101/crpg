@@ -15,8 +15,8 @@ class FakeStorage {
 
 async function contract(store) {
   assert.equal(await store.get('projects', 'nope'), null);
-  await store.put('projects', 'p1', { name: 'A', n: 1 }, { name: 'A', ruleset: 'srd5e' });
-  await store.put('projects', 'p2', { name: 'B' }, { name: 'B', ruleset: 'fitd' });
+  await store.put('projects', 'p1', { name: 'A', n: 1 }, { name: 'A', ruleset: 'heroic' });
+  await store.put('projects', 'p2', { name: 'B' }, { name: 'B', ruleset: 'pool' });
   await store.put('saves', 's1', { x: 1 });
   assert.deepEqual(await store.get('projects', 'p1'), { name: 'A', n: 1 });
   const list = await store.list('projects');

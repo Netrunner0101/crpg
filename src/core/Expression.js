@@ -14,7 +14,7 @@
  *   math:  + - * / %  and unary -
  *   logic: == != < <= > >=  && || !  (and/or/not also work)  cond ? a : b  a ?? b
  *   paths: self.stats.str, target.hp, flags.quest_stage
- *   calls: min(a,b) max floor ceil round abs clamp(v,lo,hi) count(list, v) sum(list)
+ *   calls: min(a,b) max floor ceil round abs clamp(v,lo,hi) count(list, v) atLeast(list, v) sum(list)
  *          roll('2d6') dice(n, sides)
  *          plus any function you put in the scope, and method calls such as self.hasTag('x').
  *
@@ -211,6 +211,8 @@ export const BUILTINS = {
   /** count(list, value): how many entries equal value, e.g. count(dice, 6) */
   count: (list, value) => (list ?? []).filter((x) => x === value).length,
   sum: (list) => (list ?? []).reduce((a, b) => a + b, 0),
+  /** How many values in the list are at least `value` (dice pools: hits). */
+  atLeast: (list, value) => (list ?? []).filter((x) => x >= value).length,
 };
 
 /** Read one property, honouring the `resolveVar` protocol that entities implement. */
